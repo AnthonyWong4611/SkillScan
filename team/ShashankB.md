@@ -1,0 +1,1 @@
+I'm Shashank and I'm flexible with whatever idea and tech stack we choose to use.
