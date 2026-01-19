@@ -5,5 +5,3 @@
 - Maybe develop a log in page 
 - Find out how Gemini's API call works for PDF upload (IOS picture upload later)
 - Our MVP is an app that allows you to upload a pdf of a resume  
- 
-

@@ -1,3 +1,17 @@
-Shiyuan Wang
-in #platform-react-native
+## Shiyuan Wang
+- in #platform-react-native
 published:https://github.com/facebook/react-native?tab=readme-ov-file the offical git repo to learn react native
+
+## Shashank Bhagwani
+
+- **Platform:** React Native
+- **Learning Resource:** Get Started with React Native – Environment Setup  
+  https://reactnative.dev/docs/environment-setup
+- **Slack Post:**  
+  https://ucsb-cs184-w26.slack.com/archives/C0A8URR7S91/p1768603312049229
+Record for Slack interaction for Section 02.
+
+## Junjie
+- Joined "platform-react-native" and reacted to React Native learning resource posted by Shiyuan Wang
+- Joined "platform-flutter" (secondary platform) and reacted to Flutter tutorial shared by Wilson Lau
+- Slack post: https://ucsb-cs184-w26.slack.com/archives/C0A8XQA8JFP/p1768603971921989
