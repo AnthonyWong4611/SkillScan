@@ -6,6 +6,16 @@ This project is a cross-platform mobile application that helps users evaluate an
 ## Platform
 React Native
 
-## User Roles (WIP)
+## Roles
+#### Product Owner - Shiyuan Wang
+#### Scrum Master - Fred Zheng
+#### Scribe - Fred Zheng
 
-## Roles and Permissions (WIP)
+## Team Members
+- Shiyuan Wang
+- Fred Zheng
+- Derrick Lee
+- Shashank Bhagwani
+- Anthony Wong
+- Ayala Wang
+- Junjie Liu
