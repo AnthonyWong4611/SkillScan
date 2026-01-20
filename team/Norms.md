@@ -16,7 +16,7 @@ This document outlines the agreed-upon behaviors and processes for our team.
 - Actively update the team on progress
 
 ## Communication Norms
-- Use Slack for team communication
+- Use Slack and Discord for team communication
 - Respond to messages within 24 hours during weekdays
 - Update the team on progress regularly
 - Share important decisions or changes in team channels
