@@ -13,7 +13,7 @@ This document lists the assigned SCRUM roles for our team.
 - Makes final decisions on feature acceptance
 
 ### Scrum Master
-**Name**: [To be assigned]
+**Name**: Fred Zheng
 **Responsibilities**:
 - Facilitates daily standups and sprint meetings
 - Removes blockers and impediments
@@ -42,4 +42,4 @@ This document lists the assigned SCRUM roles for our team.
 
 **Note**: Please assign roles during your next team meeting and update this document.
 
-*Last Updated: [Date]*
+*Last Updated: [2026/1/20]*
