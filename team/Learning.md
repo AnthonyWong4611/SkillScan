@@ -15,3 +15,8 @@ Record for Slack interaction for Section 02.
 - Joined "platform-react-native" and reacted to React Native learning resource posted by Shiyuan Wang
 - Joined "platform-flutter" (secondary platform) and reacted to Flutter tutorial shared by Wilson Lau
 - Slack post: https://ucsb-cs184-w26.slack.com/archives/C0A8XQA8JFP/p1768603971921989
+
+## Fred Zheng
+- Joined "platform-react-native" and reacted to React Native learning resource posted by Vala Bahram
+- reacted to React Native learning resource posted by Nathan Ngo and Siddhant Subramanian
+- slack post: https://ucsb-cs184-w26.slack.com/archives/C0A8URR7S91/p1768942160703389
