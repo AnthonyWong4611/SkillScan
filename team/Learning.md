@@ -29,3 +29,8 @@ Record for Slack interaction for Section 02.
 ## Ayala Wang 
 - Joined "platform-react-native" and reacted to React Native tutorial shared by Derrick Lee
 - Slack Post: https://ucsb-cs184-w26.slack.com/archives/C0A8XQA8JFP/p1768603971921989
+
+## Anthony Wong
+- Joined "platform-react-native"
+- Reacted to a React Native Framework posted by Shiyuan Wang
+- Slack Post: https://ucsb-cs184-w26.slack.com/archives/C0A8URR7S91/p1768698383339019
