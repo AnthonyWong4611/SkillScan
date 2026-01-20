@@ -20,3 +20,8 @@ Record for Slack interaction for Section 02.
 - in #platform-react-native
 - Slack post: https://ucsb-cs184-w26.slack.com/archives/C0A8URR7S91/p1768942462709469
 - Resource: https://blog.risingstack.com/a-definitive-react-native-guide-for-react-developers/
+
+## Fred Zheng
+- Joined "platform-react-native" and reacted to React Native learning resource posted by Vala Bahram
+- reacted to React Native learning resource posted by Nathan Ngo and Siddhant Subramanian
+- slack post: https://ucsb-cs184-w26.slack.com/archives/C0A8URR7S91/p1768942160703389
