@@ -29,5 +29,6 @@ Lecture 6
  - no blockers
 
  ## Fred
- - 
+ - More research on React Native, google Ouath
+ - md files edits, sprint meetings
  - no blockers
