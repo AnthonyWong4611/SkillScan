@@ -1,23 +1,38 @@
-# Team 09 SkillScan Retrospective ###
+# Team 09 SkillScan Retrospective
 
-### Date: 2026/1/23 ###
+# Date of Retrospective: 01/23/26
 
----
+* Led by: Fred Zheng
+* Present: AnthonyW, AyalaW, DerrikL, FredZ, JunjieL, ShashankB, ShiyuanW
 
-## 1️⃣ Overall Team Summary
+## Action item
 
-### What did the team set out to accomplish?
-> Briefly describe the project goal and scope.
-
-### What did the team successfully accomplish?
-> Focus on features delivered, milestones reached, or progress made.
-
-### What did not go as planned?
-> Be factual and constructive. Avoid blame.
+* a goal: identify something the team wants to get better at
+* a change: identify one thing that the team will change about how it works together
+* a measurement: identify at least one way to measure whether the change helped the team achieve the goal, or move closer to it.
 
 ---
 
-## 2️⃣ What Went Well ✅
+## Overall Team Summary
+
+Goal:
+
+Change:
+
+Measurement
+
+---
+
+## Retro Assessment
+
+* A brief description of what retro outline or process you used.
+* A brief assessment of how it went.
+* What advice would you give to the next person leading a retro
+  based on what you learned today?
+
+---
+
+## What Went Well ✅
 _List specific positives._
 
 - 
@@ -26,7 +41,7 @@ _List specific positives._
 
 ---
 
-## 3️⃣ What Didn’t Go Well ⚠️
+## What Didn’t Go Well ⚠️
 _Focus on process or technical challenges, not individuals._
 
 - 
@@ -35,7 +50,7 @@ _Focus on process or technical challenges, not individuals._
 
 ---
 
-## 4️⃣ What We Learned 🧠
+## What We Learned 🧠
 _Include both technical and teamwork lessons._
 
 - 
@@ -44,7 +59,7 @@ _Include both technical and teamwork lessons._
 
 ---
 
-## 5️⃣ Action Items for Next Iteration 🚀
+## Action Items for Next Iteration 🚀
 _Each item should be specific and actionable._
 
 | Issue | Action | Owner | Deadline |
@@ -54,7 +69,7 @@ _Each item should be specific and actionable._
 
 ---
 
-## 6️⃣ Individual Reflections
+## Individual Reflections
 
 > Each team member should complete one subsection below.
 
@@ -156,24 +171,3 @@ _Each item should be specific and actionable._
 **What would you do differently next time?**  
 > One concrete improvement.
 
----
-
-## 7️⃣ Team Health Check (Optional)
-
-Rate each category from **1 (low)** to **5 (high)**:
-
-- Communication: ⭐⭐⭐⭐⭐  
-- Workload balance: ⭐⭐⭐⭐⭐  
-- Clarity of roles: ⭐⭐⭐⭐⭐  
-- Overall morale: ⭐⭐⭐⭐⭐  
-
-**Comments (optional):**
-
----
-
-## 8️⃣ Final Team Reflection
-
-**If we were starting this project again tomorrow, what would we change first?**  
-> Short but thoughtful answer.
-
----
