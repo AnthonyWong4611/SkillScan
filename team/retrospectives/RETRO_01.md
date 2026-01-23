@@ -32,7 +32,7 @@ Measurement
 
 ---
 
-## What Went Well ✅
+## What Went Well
 _List specific positives._
 
 - 
@@ -41,7 +41,7 @@ _List specific positives._
 
 ---
 
-## What Didn’t Go Well ⚠️
+## What Didn’t Go Well
 _Focus on process or technical challenges, not individuals._
 
 - 
@@ -50,22 +50,12 @@ _Focus on process or technical challenges, not individuals._
 
 ---
 
-## What We Learned 🧠
+## What We Learned
 _Include both technical and teamwork lessons._
 
 - 
 - 
 - 
-
----
-
-## Action Items for Next Iteration 🚀
-_Each item should be specific and actionable._
-
-| Issue | Action | Owner | Deadline |
-|------|--------|-------|----------|
-|      |        |       |          |
-|      |        |       |          |
 
 ---
 
