@@ -59,16 +59,6 @@ _Include both technical and teamwork lessons._
 
 ---
 
-## Action Items for Next Iteration
-_Each item should be specific and actionable._
-
-| Issue | Action | Owner | Deadline |
-|------|--------|-------|----------|
-|      |        |       |          |
-|      |        |       |          |
-
----
-
 ## Individual Reflections
 
 > Each team member should complete one subsection below.
