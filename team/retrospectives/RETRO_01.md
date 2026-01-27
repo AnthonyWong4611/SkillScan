@@ -1,163 +1,161 @@
-# Team 09 SkillScan Retrospective
+# CS184 Retrospective – Team 09
+**Date of Retrospective: 01/27/26**  
+**Retro Leader:Jiaao Zheng**  
+**Present: AnthonyW, AyalaW, DerrickL, FredZ, JunjieL, ShashankB, ShiyuanW**
+---
 
-# Date of Retrospective: 01/23/26
+## Part 1 – Stop / Start / Continue
 
-* Led by: Fred Zheng
-* Present: AnthonyW, AyalaW, DerrikL, FredZ, JunjieL, ShashankB, ShiyuanW
+### Team Member 1: Fred Zheng
 
-## Action item
-
-* a goal: identify something the team wants to get better at
-* a change: identify one thing that the team will change about how it works together
-* a measurement: identify at least one way to measure whether the change helped the team achieve the goal, or move closer to it.
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
 ---
 
-## Overall Team Summary
+### Team Member 2: (name)
 
-Goal:
-
-Change:
-
-Measurement
-
----
-
-## Retro Assessment
-
-* A brief description of what retro outline or process you used.
-* A brief assessment of how it went.
-* What advice would you give to the next person leading a retro
-  based on what you learned today?
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
 ---
 
-## What Went Well
-_List specific positives._
+### Team Member 3: (name)
 
-- 
-- 
-- 
-
----
-
-## What Didn’t Go Well
-_Focus on process or technical challenges, not individuals._
-
-- 
-- 
-- 
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
 ---
 
-## What We Learned
-_Include both technical and teamwork lessons._
+### Team Member 4: (name)
 
-- 
-- 
-- 
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
 ---
 
-## Individual Reflections
+### Team Member 5: (name)
 
-> Each team member should complete one subsection below.
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
-### Team Member: AnthonyW
+---
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+### Team Member 6: (name)
 
-**What went well for you personally?**  
-> Skills you used or improved.
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+---
 
-**What would you do differently next time?**  
-> One concrete improvement.
+### Team Member 7: (name)
 
-### Team Member: AyalaW
+| Type | Action | Rationale | Equality | Votes |
+|------|--------|-----------|----------|-------|
+| Stop |  |  |  |  |
+| Start |  |  |  |  |
+| Continue |  |  |  |  |
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+---
 
-**What went well for you personally?**  
-> Skills you used or improved.
+## Part 2 – Dot Voting
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+Each team member has 3 votes (x) to distribute across the items they think are most important.
 
-**What would you do differently next time?**  
-> One concrete improvement.
+---
 
-### Team Member: DerrickL
+## Part 3 – Discussion of Top Items
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+### Discussion Item 1
 
-**What went well for you personally?**  
-> Skills you used or improved.
+| Type | Action | Votes |
+|------|--------|-------|
+|  |  |  |
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+**Observations/Data:**  
+  
 
-**What would you do differently next time?**  
-> One concrete improvement.
+**Pros / Cons:**  
+  
 
-### Team Member: FredZ
+**Alternative Approaches:**  
+  
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+**Final Conclusion:**  
+  
 
-**What went well for you personally?**  
-> Skills you used or improved.
+---
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+### Discussion Item 2
 
-**What would you do differently next time?**  
-> One concrete improvement.
+| Type | Action | Votes |
+|------|--------|-------|
+|  |  |  |
 
-### Team Member: JunjieL
+**Observations/Data:**  
+  
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+**Pros / Cons:**  
+  
 
-**What went well for you personally?**  
-> Skills you used or improved.
+**Alternative Approaches:**  
+  
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+**Final Conclusion:**  
+  
 
-**What would you do differently next time?**  
-> One concrete improvement.
+---
 
-### Team Member: ShashankB
+### Discussion Item 3
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+| Type | Action | Votes |
+|------|--------|-------|
+|  |  |  |
 
-**What went well for you personally?**  
-> Skills you used or improved.
+**Observations/Data:**  
+  
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+**Pros / Cons:**  
+  
 
-**What would you do differently next time?**  
-> One concrete improvement.
+**Alternative Approaches:**  
+  
 
-### Team Member: ShiyuanW
+**Final Conclusion:**  
+  
 
-**Primary contribution:**  
-> What did you work on? Be specific.
+---
 
-**What went well for you personally?**  
-> Skills you used or improved.
+## Part 4 – Experiment for Next Sprint
 
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
+| Item | Experiment (If we change X, we expect Y) | Measurement |
+|------|-------------------------------------------|-------------|
+|  |  |  |
 
-**What would you do differently next time?**  
-> One concrete improvement.
+---
 
+## Part 5 – Follow-up on experiment
+
+### What was the experiment?
+
+### What Happened?
+
+### Did the Change Helped Move Towards the Goal?
