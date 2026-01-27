@@ -12,19 +12,19 @@
 
 | Type | Action |
 |------|--------|
-|  |  |
+| Communication/stop | No one knows what is everybody doing |
 
 **Observations/Data:**  
-  
+  Currently we have minimum communications between team members causing confusions
 
 **Pros / Cons:**  
-  
+  Cons: causing confusions and unsable product for most of the time. Low efficient.
 
 **Alternative Approaches:**  
-  
+  adding explainations, comments or even pictures, shashank have been doing great.
 
 **Final Conclusion:**  
-  
+ More clear pull request, checking on the code before merging to the main branch.
 
 ---
 
@@ -32,19 +32,20 @@
 
 | Type | Action |
 |------|--------|
-|  |  |
+| Management/stop | The Kanbanboard issues are not accurate |
 
 **Observations/Data:**  
-  
+  The kanban board does not have enough issues, causing confusions
 
 **Pros / Cons:**  
-  
+  Pros: allows different memebers to come up with their own ideas for the overall improvements.
+  cons: causing confusion among team members and blockers as they run out of issues to work on.
 
 **Alternative Approaches:**  
-  
+  Having each member coming up with their own issues, then start working on the issue.
 
 **Final Conclusion:**  
-  
+  Without a whole set of issues, everyone works on the project with their own thoughts, great for creativity.
 
 ---
 
@@ -52,19 +53,17 @@
 
 | Type | Action |
 |------|--------|
-|  |  |
+| Management/start | standarize pull request |
 
 **Observations/Data:**  
-  
+  The pull requests are chaotic and non-uniform, we need more standarized pull requests, with comments, photos and what paged and function each person worked on
 
 **Pros / Cons:**  
-  
-
-**Alternative Approaches:**  
-  
+  Pros: By standarizing the pull request, not only it makes 10x easier for the code reviewer to visit the changes and therefore being able to review what it is. Overall reduce the time for someone reviewing the code significantly.
+  Cons: Standrizing such pull request does requires quite a bit of work for each team member as they have to test and record their local results. Not only that defining a standarized format also takes time and training.
 
 **Final Conclusion:**  
-  
+  It is important for the team to start standarizing the pull request as it significantly reduces the amount of work of other team members.
 
 ---
 
@@ -72,7 +71,14 @@
 
 | Item | Experiment (If we change X, we expect Y) | Measurement |
 |------|-------------------------------------------|-------------|
-|  |  |  |
+| Standarize Pull Requests | If we start standarizing Pull requests, we expect easier code reviews | if the time to be merged reduced for each pull request |
+
+Details: for each pull request, each member should include:
+titles: short description of the change
+details:
+Include what have changed in what files
+Include functions added
+A screenshot or two showing the function/change
 
 ---
 
