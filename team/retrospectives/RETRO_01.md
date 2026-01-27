@@ -68,7 +68,7 @@
 
 ---
 
-## Part 4 – Experiment for Next Sprint
+## Part 2 – Experiment for Next Sprint
 
 | Item | Experiment (If we change X, we expect Y) | Measurement |
 |------|-------------------------------------------|-------------|
@@ -76,7 +76,7 @@
 
 ---
 
-## Part 5 – Follow-up on experiment
+## Part 3 – Follow-up on experiment
 
 ### What was the experiment?
 
