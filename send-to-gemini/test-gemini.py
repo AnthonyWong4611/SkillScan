@@ -2,6 +2,9 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 import os
+import json
+from format_feedback import parse_gemini_feedback
+
 
 # Load .env file
 load_dotenv()
@@ -21,27 +24,35 @@ response = client.models.generate_content(
             role="user",
             parts=[
                 types.Part(
-                    inline_data=types.Blob(
-                        data=pdf_bytes,
-                        mime_type="application/pdf"
-                    )
+                    inline_data=types.Blob(data=pdf_bytes, mime_type="application/pdf")
                 ),
                 types.Part(
                     text=(
                         "You are a senior technical recruiter and hiring manager. "
-                        "Review this resume and give structured feedback.\n\n"
-                        "Return:\n"
-                        "1. A brief overall assessment (2 to 3 sentences)\n"
-                        "2. 5 specific strengths\n"
-                        "3. 5 specific weaknesses or gaps\n"
-                        "4. Concrete improvement suggestions (bullet points)\n"
-                        "5. One rewritten example bullet point that would be stronger\n\n"
-                        "Be honest, concise, and practical."
+                        "Review this resume and return STRICT JSON only (no markdown, no extra text).\n\n"
+                        "Schema:\n"
+                        "{\n"
+                        '  "overall_assessment": "string (2-3 sentences)",\n'
+                        '  "strengths": ["string", "string", "string", "string", "string"],\n'
+                        '  "weaknesses": ["string", "string", "string", "string", "string"],\n'
+                        '  "suggestions": ["string", ...],\n'
+                        '  "rewritten_bullet": {\n'
+                        '    "original": "string",\n'
+                        '    "improved": "string"\n'
+                        "  }\n"
+                        "}\n"
                     )
-                )
-            ]
+                ),
+            ],
         )
-    ]
+    ],
 )
 
-print(response.text)
+raw = response.text
+parsed = parse_gemini_feedback(raw)
+
+# Save for the React Native app
+with open("../resume/assets/mockFeedback.json", "w", encoding="utf-8") as f:
+    json.dump(parsed, f, indent=2, ensure_ascii=False)
+
+print("Saved Gemini feedback to resume/assets/mockFeedback.json")
