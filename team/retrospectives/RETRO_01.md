@@ -4,91 +4,15 @@
 **Present: AnthonyW, AyalaW, DerrickL, FredZ, JunjieL, ShashankB, ShiyuanW**
 ---
 
-## Part 1 – Stop / Start / Continue
+## Part 1 – Discussion of Items
 
-### Team Member 1: Fred Zheng
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-### Team Member 2: (name)
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-### Team Member 3: (name)
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-### Team Member 4: (name)
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-### Team Member 5: (name)
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-### Team Member 6: (name)
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-### Team Member 7: (name)
-
-| Type | Action | Rationale | Equality | Votes |
-|------|--------|-----------|----------|-------|
-| Stop |  |  |  |  |
-| Start |  |  |  |  |
-| Continue |  |  |  |  |
-
----
-
-## Part 2 – Dot Voting
-
-Each team member has 3 votes (x) to distribute across the items they think are most important.
-
----
-
-## Part 3 – Discussion of Top Items
+**as this is the first retro, no stop, start, continue section**
 
 ### Discussion Item 1
 
-| Type | Action | Votes |
-|------|--------|-------|
-|  |  |  |
+| Type | Action |
+|------|--------|
+|  |  |
 
 **Observations/Data:**  
   
@@ -106,9 +30,9 @@ Each team member has 3 votes (x) to distribute across the items they think are m
 
 ### Discussion Item 2
 
-| Type | Action | Votes |
-|------|--------|-------|
-|  |  |  |
+| Type | Action |
+|------|--------|
+|  |  |
 
 **Observations/Data:**  
   
@@ -126,9 +50,9 @@ Each team member has 3 votes (x) to distribute across the items they think are m
 
 ### Discussion Item 3
 
-| Type | Action | Votes |
-|------|--------|-------|
-|  |  |  |
+| Type | Action |
+|------|--------|
+|  |  |
 
 **Observations/Data:**  
   
