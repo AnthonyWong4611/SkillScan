@@ -5,13 +5,12 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAhcswNSV-KNA4yk3Gxi1kgT8DP-dAaX1s",
-    authDomain: "team9-firebase.firebaseapp.com",
-    projectId: "team9-firebase",
-    storageBucket: "team9-firebase.firebasestorage.app",
-    messagingSenderId: "43962328105",
-    appId: "1:43962328105:web:fb98ca9b5a8c78ece72838",
-    measurementId: "G-RDT5412HV9"
+    apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY!,
+    authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN!,
+    projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID!,
+    storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET!,
+    messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID!,
+    appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID!,
 };
 
 const app = initializeApp(firebaseConfig);
