@@ -25,7 +25,6 @@ def normalize_feedback(data: Dict[str, Any]) -> Dict[str, Any]:
         if isinstance(x, list): # lists (rids whitespace, all strings)
             return [str(i).strip() for i in x if str(i).strip()]
         return []
-
     # refer to test-gemini request (string, strip, limit to 5, gets)
     overall = str(data.get("overall_assessment", "")).strip()
     strengths = as_list(data.get("strengths"))[:5]
@@ -34,7 +33,6 @@ def normalize_feedback(data: Dict[str, Any]) -> Dict[str, Any]:
     rb = data.get("rewritten_bullet") or {}
     original = str(rb.get("original", "")).strip()
     improved = str(rb.get("improved", "")).strip()
-
     return {
         "overall_assessment": overall,
         "strengths": strengths,
@@ -46,10 +44,9 @@ def normalize_feedback(data: Dict[str, Any]) -> Dict[str, Any]:
         },
     }
 
-
 def parse_gemini_feedback(text: str) -> Dict[str, Any]:
-    json_str = _extract_json(text)
-    data = json.loads(json_str)
+    json_str = _extract_json(text) # attempt to parse
+    data = json.loads(json_str) # json to python ob
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object at the top level.")
     return normalize_feedback(data)
