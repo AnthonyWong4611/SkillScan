@@ -1,4 +1,4 @@
-import {Asset, launchCamera, launchImageLibrary } from "react-native-image-picker";
+import * as ImagePicker from "expo-image-picker";
 
 export type PickedImage = {
   uri: string;
@@ -7,35 +7,49 @@ export type PickedImage = {
   size?: number;
 };
 
-function toPickedImage(a: Asset): PickedImage {
-  if (!a.uri) throw new Error("No URI from picker");
+function toPickedImage(asset: ImagePicker.ImagePickerAsset): PickedImage {
+  if (!asset.uri) throw new Error("No URI from picker");
 
   return {
-    uri: a.uri,
-    name: a.fileName ?? `photo-${Date.now()}.jpg`,
-    mimeType: a.type ?? "image/jpeg",
-    size: a.fileSize,
+    uri: asset.uri,
+    name: asset.fileName ?? `photo-${Date.now()}.jpg`,
+    mimeType: asset.type ?? "image/jpeg",
+    size: asset.fileSize,
   };
 }
 
-
 export async function pickFromLibrary() {
-  const result = await launchImageLibrary({ mediaType: "photo", selectionLimit: 1 });
-  if (result.didCancel) return null;
-  if (result.errorCode) throw new Error(result.errorMessage || result.errorCode);
-  const asset = result.assets?.[0];
-  if (!asset) return null;
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error("Camera roll permission denied");
+  }
 
-  return toPickedImage(asset);
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsEditing: false,
+    aspect: [4, 3],
+    quality: 1,
+  });
+
+  if (result.canceled) return null;
+
+  return toPickedImage(result.assets[0]);
 }
 
 export async function takePhoto() {
-  const result = await launchCamera({ mediaType: "photo", cameraType: "back" });
-  if (result.didCancel) return null;
-  if (result.errorCode) throw new Error(result.errorMessage || result.errorCode);
-  const asset = result.assets?.[0];
-  if (!asset) return null;
+  const permission = await ImagePicker.requestCameraPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error("Camera permission denied");
+  }
 
-  return toPickedImage(asset);
+  const result = await ImagePicker.launchCameraAsync({
+    mediaTypes: ["images"],
+    allowsEditing: false,
+    aspect: [4, 3],
+    quality: 1,
+  });
+
+  if (result.canceled) return null;
+
+  return toPickedImage(result.assets[0]);
 }
-// { uri, fileName, type, ... }
