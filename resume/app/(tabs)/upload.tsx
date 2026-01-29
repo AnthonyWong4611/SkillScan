@@ -5,7 +5,7 @@ import {
     pickFromLibrary,
     takePhoto,
 } from "@/hooks/use-file-picker";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -15,10 +15,27 @@ import {
     StyleSheet,
 } from "react-native";
 
+import { auth } from "@/constants/firebase";
+import { db } from "@/constants/firebase";
+import { doc, getDoc } from "firebase/firestore";
+
 // Upload Screen Component
 export default function UploadScreen() {
   const [selectedImage, setSelectedImage] = useState<PickedImage | null>(null);
   const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState("");
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) {
+        setUsername(snap.data().username);
+      }
+    };
+    loadUser();
+  }, []);
 
   const handlePickFromLibrary = async () => {
     try {
@@ -61,7 +78,8 @@ export default function UploadScreen() {
   return (
     <ScrollView style={styles.container}>
       <ThemedView style={styles.content}>
-        <ThemedText type="title">Upload Resume</ThemedText>
+        <ThemedText type="subtitle" style={{ marginTop: 20 }}>Hello {username}</ThemedText>
+        <ThemedText type="title" style={{ marginTop: 5 }}>Upload Resume</ThemedText>
 
         <ThemedView style={styles.buttonContainer}>
           <Button

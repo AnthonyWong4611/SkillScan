@@ -54,7 +54,7 @@ export default function LoginScreen() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) router.replace("/welcome"); // cleaner absolute route
+      if (user) router.replace("/(tabs)/upload"); // cleaner absolute route
     });
 
     return unsub;
