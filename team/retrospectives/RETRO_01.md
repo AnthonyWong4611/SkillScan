@@ -1,163 +1,91 @@
-# Team 09 SkillScan Retrospective
+# CS184 Retrospective – Team 09
+**Date of Retrospective: 01/27/26**  
+**Retro Leader:Jiaao Zheng**  
+**Present: AnthonyW, AyalaW, DerrickL, FredZ, JunjieL, ShashankB, ShiyuanW**
+---
 
-# Date of Retrospective: 01/23/26
+## Part 1 – Discussion of Items
 
-* Led by: Fred Zheng
-* Present: AnthonyW, AyalaW, DerrikL, FredZ, JunjieL, ShashankB, ShiyuanW
+**as this is the first retro, no stop, start, continue section**
 
-## Action item
+### Discussion Item 1
 
-* a goal: identify something the team wants to get better at
-* a change: identify one thing that the team will change about how it works together
-* a measurement: identify at least one way to measure whether the change helped the team achieve the goal, or move closer to it.
+| Type | Action |
+|------|--------|
+| Communication/stop | No one knows what is everybody doing |
+
+**Observations/Data:**  
+  Currently we have minimum communications between team members causing confusions
+
+**Pros / Cons:**  
+  Cons: causing confusions and unsable product for most of the time. Low efficient.
+
+**Alternative Approaches:**  
+  adding explainations, comments or even pictures, shashank have been doing great.
+
+**Final Conclusion:**  
+ More clear pull request, checking on the code before merging to the main branch.
 
 ---
 
-## Overall Team Summary
+### Discussion Item 2
 
-Goal:
+| Type | Action |
+|------|--------|
+| Management/stop | The Kanbanboard issues are not accurate |
 
-Change:
+**Observations/Data:**  
+  The kanban board does not have enough issues, causing confusions
 
-Measurement
+**Pros / Cons:**  
+  Pros: allows different memebers to come up with their own ideas for the overall improvements.
+  cons: causing confusion among team members and blockers as they run out of issues to work on.
 
----
+**Alternative Approaches:**  
+  Having each member coming up with their own issues, then start working on the issue.
 
-## Retro Assessment
-
-* A brief description of what retro outline or process you used.
-* A brief assessment of how it went.
-* What advice would you give to the next person leading a retro
-  based on what you learned today?
-
----
-
-## What Went Well
-_List specific positives._
-
-- 
-- 
-- 
+**Final Conclusion:**  
+  Without a whole set of issues, everyone works on the project with their own thoughts, great for creativity.
 
 ---
 
-## What Didn’t Go Well
-_Focus on process or technical challenges, not individuals._
+### Discussion Item 3
 
-- 
-- 
-- 
+| Type | Action |
+|------|--------|
+| Management/start | standarize pull request |
+
+**Observations/Data:**  
+  The pull requests are chaotic and non-uniform, we need more standarized pull requests, with comments, photos and what paged and function each person worked on
+
+**Pros / Cons:**  
+  Pros: By standarizing the pull request, not only it makes 10x easier for the code reviewer to visit the changes and therefore being able to review what it is. Overall reduce the time for someone reviewing the code significantly.
+  Cons: Standrizing such pull request does requires quite a bit of work for each team member as they have to test and record their local results. Not only that defining a standarized format also takes time and training.
+
+**Final Conclusion:**  
+  It is important for the team to start standarizing the pull request as it significantly reduces the amount of work of other team members.
 
 ---
 
-## What We Learned
-_Include both technical and teamwork lessons._
+## Part 2 – Experiment for Next Sprint
 
-- 
-- 
-- 
+| Item | Experiment (If we change X, we expect Y) | Measurement |
+|------|-------------------------------------------|-------------|
+| Standarize Pull Requests | If we start standarizing Pull requests, we expect easier code reviews | if the time to be merged reduced for each pull request |
+
+Details: for each pull request, each member should include:
+titles: short description of the change
+details:
+Include what have changed in what files
+Include functions added
+A screenshot or two showing the function/change
 
 ---
 
-## Individual Reflections
+## Part 3 – Follow-up on experiment
 
-> Each team member should complete one subsection below.
+### What was the experiment?
 
-### Team Member: AnthonyW
+### What Happened?
 
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
-### Team Member: AyalaW
-
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
-### Team Member: DerrickL
-
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
-### Team Member: FredZ
-
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
-### Team Member: JunjieL
-
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
-### Team Member: ShashankB
-
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
-### Team Member: ShiyuanW
-
-**Primary contribution:**  
-> What did you work on? Be specific.
-
-**What went well for you personally?**  
-> Skills you used or improved.
-
-**Challenges you faced:**  
-> Technical, communication, or time-related challenges.
-
-**What would you do differently next time?**  
-> One concrete improvement.
-
+### Did the Change Helped Move Towards the Goal?
