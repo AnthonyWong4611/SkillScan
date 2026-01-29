@@ -6,7 +6,8 @@ Lecture 8
  - no blockers
 
  ## Andrew
- - 
+ - Set up stuff in firebase and learned how to use firebase
+ - Working on the frontend design
  - no blockers
 
  ## Derrick
