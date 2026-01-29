@@ -4,6 +4,8 @@
 **Present: AnthonyW, AyalaW, DerrickL, FredZ, JunjieL, ShashankB, ShiyuanW**
 ---
 
+## Retrospective Framework: Taken From CS156
+
 ## Part 1 – Discussion of Items
 
 **as this is the first retro, no stop, start, continue section**
@@ -85,7 +87,18 @@ A screenshot or two showing the function/change
 ## Part 3 – Follow-up on experiment
 
 ### What was the experiment?
+The experiement was to standarize each pull request, where the format is:
+
+titles: short description of the change
+details:
+Include what have changed in what files
+Include functions added
+A screenshot or two showing the function/change
+
+This is meant to help the code reviews and help all members on understanding each other's progress.
 
 ### What Happened?
+The team members started following the pull request formats, and the designed structure not only streamlined the process of code review but also most importantly allows other team members to understand the current progress and understand what each other have done instead of before all pull requests were a simple line of request.
 
 ### Did the Change Helped Move Towards the Goal?
+This change greatly helped move towards the goal, as it made the challenge of code review and unclear commits in the team a lot better. Previously we are faced with the problem that we do not know what is each other doing and reading through code reviews with thousands of lines of added code is almost impossible to do, but with the current approach it helped the code review process greatly.
