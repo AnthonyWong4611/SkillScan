@@ -2,7 +2,27 @@ import React from "react";
 import { View, Text, ScrollView } from "react-native";
 import feedback from "../../assets/mockFeedback.json";
 
+import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/constants/firebase";
+import { Redirect } from "expo-router";
+
 export default function HomeScreen() {
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      setLoading(false);
+    });
+    return unsub;
+  }, []);
+
+  if (!loading && !user) {
+    return <Redirect href="../login" />;
+  }
+
   return (
     <ScrollView style={{ padding: 16 }}>
       <Text style={{ fontSize: 22, fontWeight: "700", marginBottom: 12 }}>
