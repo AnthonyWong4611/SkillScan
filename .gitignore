@@ -1,3 +1,90 @@
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# OS
 .DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+*.egg-info/
+.eggs/
+*.egg
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.cover
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+.npm
+.yarn-integrity
+
+# Expo / React Native (root and subprojects)
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+.kotlin/
+
+# Resume app: generated native folders and example
+resume/ios
+resume/android
+resume/app-example
+*.hprof
+
+# Build and native (generated)
+*.tsbuildinfo
+*.orig.*
+
+# Debug and logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.pnpm-debug.log
+*.log
+logs/
+
+# Test and coverage
+coverage/
+.nyc_output/
+*.lcov
+
+# Temp and backup
+*.tmp
+*.temp
+.tmp
+*.bak
+
+# IDE and editors (optional; keep .vscode if shared)
+.idea/
+*.swp
+*.swo
+*~
+
+# Cursor
+.cursor/
+
+# Certificates and keys (never commit)
+*.pem
+*.p12
+*.key
+*.jks
+*.p8
+*.mobileprovision
