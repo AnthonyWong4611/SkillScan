@@ -84,8 +84,8 @@ export default function LoginScreen() {
       <View style={styles.divider} />
 
       <Button
-        title="Create Account"
-        onPress={() => router.push("/register")} // 👈 go to register screen
+        title="Create Account "
+        onPress={() => router.push("/register")} // go to register screen
       />
     </View>
   );
