@@ -17,7 +17,7 @@ export default function LoadingScreen() {
         } as any);
 
         const response = await fetch(
-          "http://169.231.156.163:5050/analyze",
+          "https://skillscan-backend.onrender.com/analyze",
           {
             method: "POST",
             body: formData,
