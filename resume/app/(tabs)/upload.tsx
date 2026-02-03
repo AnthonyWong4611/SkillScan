@@ -18,6 +18,7 @@ import {
 import { auth } from "@/constants/firebase";
 import { db } from "@/constants/firebase";
 import { doc, getDoc } from "firebase/firestore";
+import { router } from "expo-router";
 
 // Upload Screen Component
 export default function UploadScreen() {
@@ -75,6 +76,19 @@ export default function UploadScreen() {
     setSelectedImage(null);
   };
 
+  const handleAnalyze = () => {
+    if (!selectedImage) return;
+  
+    router.push({
+      pathname: "/LoadingScreen",
+      params: {
+        uri: selectedImage.uri,
+        name: selectedImage.name,
+        type: selectedImage.mimeType,
+      },
+    });
+  };
+  
   return (
     <ScrollView style={styles.container}>
       <ThemedView style={styles.content}>
@@ -117,6 +131,8 @@ export default function UploadScreen() {
                 </ThemedText>
               )}
             </ThemedView>
+
+            <Button title="Analyze Resume" onPress={handleAnalyze} />
 
             <ThemedView style={styles.buttonContainer}>
               <Button title="Clear Selection" onPress={handleClear} />
