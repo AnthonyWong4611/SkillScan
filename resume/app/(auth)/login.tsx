@@ -24,10 +24,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  /* ---------------------------
-     Email/password login
-  --------------------------- */
-
+  // Regular Email/password login
   const handleLogin = async () => {
     try {
       if (!email || !password) {
@@ -38,7 +35,7 @@ export default function LoginScreen() {
 
       const cred = await signInWithEmailAndPassword(auth, email, password);
 
-      // ✅ single source of truth
+      // single source of truth
       await ensureUserDoc(cred.user);
 
     } catch (e: any) {
@@ -48,22 +45,16 @@ export default function LoginScreen() {
     }
   };
 
-  /* ---------------------------
-     Redirect if logged in
-  --------------------------- */
-
+  // Redirect when logged in
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) router.replace("/welcome"); // cleaner absolute route
+      if (user) router.replace("/(tabs)/upload"); // cleaner absolute route
     });
 
     return unsub;
   }, []);
 
-  /* ---------------------------
-     UI
-  --------------------------- */
-
+  // UI
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Log In</Text>
@@ -93,17 +84,14 @@ export default function LoginScreen() {
       <View style={styles.divider} />
 
       <Button
-        title="Create Account"
-        onPress={() => router.push("/register")} // 👈 go to register screen
+        title="Create Account "
+        onPress={() => router.push("/register")} // go to register screen
       />
     </View>
   );
 }
 
-/* ---------------------------
-   Styles
---------------------------- */
-
+// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
