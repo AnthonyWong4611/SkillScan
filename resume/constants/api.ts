@@ -25,3 +25,6 @@ export const ALLOWED_RESUME_TYPES = [
 
 /** Short label for allowed types (for UI). */
 export const ALLOWED_TYPES_LABEL = 'PDF or image (JPEG, PNG, WebP)';
+
+/** AsyncStorage key for last resume feedback (dashboard). */
+export const LAST_FEEDBACK_STORAGE_KEY = '@skillscan/last_feedback';
