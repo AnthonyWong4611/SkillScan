@@ -166,7 +166,10 @@ Simple experiement, each time a team member starts to work on a new issue, they 
 ## Part 4 – Follow-up on experiment
 
 ### What was the experiment?
+The experiment was that for each time when a team member start to wrok on a new issue, they send a text in discord as well as assign the kanbanboard accordingly. This reduces the confusion on "what is each teammember doing" and our current kanban board mismatches that caused two team members to work on the same issues individually.
 
 ### What Happened?
+Compared to the previous experiment, this experiment is more focused on communications before each person starts working on stuff so that no two person works on the same issues but repeatitively. Eventhough it is a bit extra work to send a message each time when a person needs to start on a new issue but it solved the problem we had in our team of people do not know who is working on what and repetative works.
 
 ### Did the Change Helped Move Towards the Goal?
+This not only helped reduced the confusions among team members but most importantly so that no team member's work and time are wasted as we had multiple issues of two people working on the same thing but by themselves. This helps the team to reduce overall work as less work and time are wasted.
