@@ -1,15 +1,237 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
-import feedback from "../../assets/mockFeedback.json";
+import { DesignActionCard } from '@/components/design-action-card';
+import { ResumeStrengthCard } from '@/components/resume-strength-card';
+import { LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
+import { auth, db } from '@/constants/firebase';
+import { platformStyles } from '@/constants/platform-styles';
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import type { FeedbackData } from '@/types/feedback';
+import { buildPriorityActions } from '@/utils/feedback';
+import { doc, getDoc } from 'firebase/firestore';
+import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Redirect, router } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { onAuthStateChanged } from 'firebase/auth';
 
-import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/constants/firebase";
-import { Redirect } from "expo-router";
+function EmptyStateView() {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+
+  return (
+    <View className="flex-1 justify-center items-center px-8">
+      <View className="w-24 h-24 rounded-full bg-indigo-100 justify-center items-center mb-6">
+        <Ionicons
+          name="cloud-upload"
+          size={40}
+          color={colors.tint as string}
+        />
+      </View>
+      <Text
+        className="text-2xl font-bold mb-2 text-center"
+        style={{ color: colors.text }}
+      >
+        No Resume Found
+      </Text>
+      <Text
+        className="text-sm leading-[22px] text-center mb-8 max-w-[260px]"
+        style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+      >
+        Upload your resume to get an instant AI score and job match analysis.
+      </Text>
+      <TouchableOpacity
+        className="flex-row items-center justify-center gap-2 w-full py-4 px-6 rounded-2xl"
+        style={[
+          { backgroundColor: (colors as any).slate?.[900] ?? '#0F172A' },
+          platformStyles.shadowCta,
+        ]}
+        onPress={() => router.push('/(tabs)/upload')}
+        activeOpacity={0.9}
+      >
+        <Ionicons name="scan" size={18} color="#fff" />
+        <Text className="text-white text-sm font-semibold">
+          Upload & Scan Resume
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity className="mt-4 py-2" onPress={() => {}}>
+        <Text className="text-xs font-semibold text-tint">
+          Import from LinkedIn
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function DashboardView({
+  username,
+  data,
+}: {
+  username: string;
+  data: FeedbackData;
+}) {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+  const score =
+    data.score != null
+      ? Math.min(100, Math.max(0, Number(data.score)))
+      : null;
+  const displayScore = score ?? 80;
+  const priorityActions = buildPriorityActions(
+    data.weaknesses ?? [],
+    data.improvements ?? [],
+  );
+  const fixesCount = (data.improvements?.length ?? 0) + (data.weaknesses?.length ?? 0);
+  const atsPercent =
+    data.ats_score != null
+      ? Math.min(100, Math.max(0, Number(data.ats_score)))
+      : Math.min(100, Math.max(0, (score ?? displayScore) + 13));
+
+  return (
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: (colors as any).slate?.[50] ?? '#F8FAFC' }}
+      contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 24 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="flex-row justify-between items-center mb-8">
+        <View>
+          <Text
+            className="text-2xl font-bold tracking-tight"
+            style={{ color: colors.text }}
+          >
+            Hello, {username || 'there'}
+          </Text>
+          <Text
+            className="text-sm mt-0.5"
+            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+          >
+            Ready to land that job?
+          </Text>
+        </View>
+        <TouchableOpacity
+          className="w-11 h-11 rounded-full items-center justify-center border border-slate-100"
+          style={[{ backgroundColor: colors.card }, platformStyles.shadowButton]}
+        >
+          <Ionicons name="notifications" size={22} color={colors.icon} />
+          <View className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" />
+        </TouchableOpacity>
+      </View>
+
+      <ResumeStrengthCard score={displayScore} />
+
+      <View className="flex-row gap-3 mb-8">
+        <View
+          className="flex-1 p-5 rounded-2xl"
+          style={[
+            { backgroundColor: colors.tint as string },
+            platformStyles.shadowCardTint,
+          ]}
+        >
+          <View className="w-8 h-8 rounded-lg bg-white/20 items-center justify-center mb-3">
+            <Ionicons name="sparkles" size={18} color="#fff" />
+          </View>
+          <Text className="text-2xl font-bold text-white mb-0.5">
+            {fixesCount}
+          </Text>
+          <Text className="text-xs font-medium text-white/80">
+            Fixes Applied
+          </Text>
+        </View>
+        <View
+          className="flex-1 p-5 rounded-2xl border border-slate-100"
+          style={[
+            { backgroundColor: colors.card },
+            platformStyles.shadowCardSubtle,
+          ]}
+        >
+          <View
+            className="w-8 h-8 rounded-lg items-center justify-center mb-3"
+            style={{
+              backgroundColor: (colors as any).green?.[100] ?? '#D1FAE5',
+            }}
+          >
+            <Ionicons
+              name="search"
+              size={18}
+              color={(colors as any).green?.[600] ?? '#059669'}
+            />
+          </View>
+          <Text
+            className="text-2xl font-bold mb-0.5"
+            style={{ color: colors.text }}
+          >
+            {atsPercent}%
+          </Text>
+          <Text
+            className="text-xs font-medium"
+            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+          >
+            ATS Readability
+          </Text>
+        </View>
+      </View>
+
+      <View className="mb-6">
+        <View className="flex-row justify-between items-end mb-4">
+          <Text
+            className="text-lg font-bold"
+            style={{ color: colors.text }}
+          >
+            Priority Actions
+          </Text>
+          <TouchableOpacity
+            onPress={() =>
+              router.push({
+                pathname: '/feedback',
+                params: { feedback: JSON.stringify(data) },
+              })
+            }
+          >
+            <Text className="text-xs font-semibold text-tint">View All</Text>
+          </TouchableOpacity>
+        </View>
+        {priorityActions.slice(0, 3).map((item) => (
+          <DesignActionCard
+            key={item.id}
+            title={item.title}
+            description={item.description}
+            iconType={item.iconType}
+            colorClass={item.colorClass}
+            onPress={() =>
+              router.push({
+                pathname: '/feedback',
+                params: { feedback: JSON.stringify(data) },
+              })
+            }
+          />
+        ))}
+        {priorityActions.length === 0 && (
+          <Text
+            className="text-sm italic py-4"
+            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+          >
+            No priority actions. Upload a resume to get feedback.
+          </Text>
+        )}
+      </View>
+      <View className="h-8" />
+    </ScrollView>
+  );
+}
 
 export default function HomeScreen() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [username, setUsername] = useState('');
+  const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
+  const colorScheme = useColorScheme();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -19,51 +241,68 @@ export default function HomeScreen() {
     return unsub;
   }, []);
 
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) {
+        setUsername(snap.data().username ?? '');
+      }
+    })();
+  }, [user]);
+
+  useFocusEffect(
+    useCallback(() => {
+      (async () => {
+        try {
+          const raw = await AsyncStorage.getItem(LAST_FEEDBACK_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw) as FeedbackData;
+            setLastFeedback(parsed);
+          } else {
+            setLastFeedback(null);
+          }
+        } catch {
+          setLastFeedback(null);
+        }
+      })();
+    }, []),
+  );
+
   if (!loading && !user) {
     return <Redirect href="../login" />;
   }
 
+  if (loading) {
+    return (
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: Colors[colorScheme ?? 'light'].surface }}
+      >
+        <Text>Loading…</Text>
+      </View>
+    );
+  }
+
+  const hasFeedback =
+    lastFeedback &&
+    (lastFeedback.score != null ||
+      (lastFeedback.improvements?.length ?? 0) > 0 ||
+      (lastFeedback.weaknesses?.length ?? 0) > 0);
+
   return (
-    <ScrollView style={{ padding: 16 }}>
-      <Text style={{ fontSize: 22, fontWeight: "700", marginBottom: 12 }}>
-        Resume Feedback
-      </Text>
-
-      <Text style={{ fontWeight: "700", marginTop: 8 }}>
-        Overall Assessment
-      </Text>
-      <Text style={{ marginBottom: 12 }}>
-        {feedback.overall_assessment}
-      </Text>
-
-      <Text style={{ fontWeight: "700" }}>Strengths</Text>
-      {feedback.strengths.map((item, idx) => (
-        <Text key={idx}>• {item}</Text>
-      ))}
-
-      <Text style={{ fontWeight: "700", marginTop: 12 }}>
-        Weaknesses
-      </Text>
-      {feedback.weaknesses.map((item, idx) => (
-        <Text key={idx}>• {item}</Text>
-      ))}
-
-      <Text style={{ fontWeight: "700", marginTop: 12 }}>
-        Suggestions
-      </Text>
-      {feedback.suggestions.map((item, idx) => (
-        <Text key={idx}>• {item}</Text>
-      ))}
-
-      <Text style={{ fontWeight: "700", marginTop: 12 }}>
-        Rewritten Bullet
-      </Text>
-      <Text style={{ fontStyle: "italic" }}>
-        Original: {feedback.rewritten_bullet.original}
-      </Text>
-      <Text>
-        Improved: {feedback.rewritten_bullet.improved}
-      </Text>
-    </ScrollView>
+    <View
+      className="flex-1"
+      style={{
+        backgroundColor:
+          (Colors[colorScheme ?? 'light'] as any).slate?.[50] ?? '#F8FAFC',
+      }}
+    >
+      {hasFeedback ? (
+        <DashboardView username={username} data={lastFeedback!} />
+      ) : (
+        <EmptyStateView />
+      )}
+    </View>
   );
 }

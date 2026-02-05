@@ -1,10 +1,11 @@
+import '../global.css';
+
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
+import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View } from "react-native";
 import 'react-native-reanimated';
 
-import FloatingUploadButton from '@/components/floating-upload-button';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export const unstable_settings = {
@@ -17,27 +18,49 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <View style={{ flex: 1 }}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack
+          screenOptions={{
+            gestureEnabled: true,
+            fullScreenGestureEnabled: Platform.OS === 'ios',
+            headerStyle: {
+              backgroundColor: '#fff',
+            },
+            headerTintColor: '#0F172A',
+            headerTitleStyle: {
+              fontWeight: '600',
+              fontSize: 17,
+            },
+            headerShadowVisible: false,
+            headerBackButtonDisplayMode: 'minimal',
+          }}
+        >
+          <Stack.Screen
+            name="(tabs)"
+            options={{
+              headerShown: false,
+              gestureEnabled: false,
+              headerBackVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="feedback"
+            options={{ headerShown: true, title: 'Feedback' }}
+          />
+          <Stack.Screen
+            name="LoadingScreen"
+            options={{
+              headerShown: true,
+              title: 'Analyzing',
+            }}
+          />
           <Stack.Screen
             name="modal"
             options={{ presentation: 'modal', title: 'Modal' }}
           />
         </Stack>
-
-        {/* Floating button on all pages */}
-        <FloatingUploadButton
-          onPicked={(file) => {
-            console.log('Picked PDF:', file);
-          }}
-        />
-
         <StatusBar style="auto" />
       </View>
     </ThemeProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-});
