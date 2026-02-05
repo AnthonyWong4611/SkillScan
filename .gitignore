@@ -29,7 +29,7 @@ ENV/
 htmlcov/
 *.cover
 
-# Node / pnpm
+# Node (we use npm)
 node_modules/
 .pnpm-store/
 .npm

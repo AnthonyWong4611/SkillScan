@@ -5,17 +5,39 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#4F46E5'; // indigo-600 (design)
+const tintColorDark = '#818CF8';
 
 export const Colors = {
   light: {
-    text: '#11181C',
+    text: '#0F172A',
     background: '#fff',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#64748B',
+    tabIconDefault: '#94A3B8',
     tabIconSelected: tintColorLight,
+    surface: '#F8FAFC',
+    card: '#FAFBFC',
+    // Design system (slate/indigo)
+    slate: {
+      50: '#F8FAFC',
+      100: '#F1F5F9',
+      400: '#94A3B8',
+      500: '#64748B',
+      600: '#475569',
+      700: '#334155',
+      900: '#0F172A',
+    },
+    indigo: {
+      50: '#EEF2FF',
+      100: '#E0E7FF',
+      600: '#4F46E5',
+    },
+    orange: { 50: '#FFF7ED', 700: '#C2410C' },
+    red: { 100: '#FEE2E2', 600: '#DC2626' },
+    amber: { 100: '#FEF3C7', 600: '#D97706' },
+    blue: { 100: '#DBEAFE', 600: '#2563EB' },
+    green: { 100: '#D1FAE5', 600: '#059669' },
   },
   dark: {
     text: '#ECEDEE',
@@ -24,6 +46,15 @@ export const Colors = {
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
     tabIconSelected: tintColorDark,
+    surface: '#1C1E21',
+    card: '#1E2125',
+    slate: {},
+    indigo: {},
+    orange: {},
+    red: {},
+    amber: {},
+    blue: {},
+    green: {},
   },
 };
 

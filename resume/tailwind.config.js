@@ -1,0 +1,62 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './app/**/*.{js,jsx,ts,tsx}',
+    './components/**/*.{js,jsx,ts,tsx}',
+  ],
+  presets: [require('nativewind/preset')],
+  theme: {
+    extend: {
+      colors: {
+        tint: '#4F46E5',
+        card: '#FAFBFC',
+        slate: {
+          50: '#F8FAFC',
+          100: '#F1F5F9',
+          400: '#94A3B8',
+          500: '#64748B',
+          600: '#475569',
+          900: '#0F172A',
+        },
+      },
+      // Use Tailwind-compatible scale so w-8 = 32px, p-4 = 16px (1 unit = 4px)
+      spacing: {
+        0: 0,
+        0.5: 2,
+        1: 4,
+        1.5: 6,
+        2: 8,
+        2.5: 10,
+        3: 12,
+        3.5: 14,
+        4: 16,
+        5: 20,
+        6: 24,
+        7: 28,
+        8: 32,
+        9: 36,
+        10: 40,
+        11: 44,
+        12: 48,
+        14: 56,
+        16: 64,
+        20: 80,
+        24: 96,
+        28: 112,
+        32: 128,
+      },
+      borderRadius: {
+        none: 0,
+        sm: 2,
+        DEFAULT: 4,
+        md: 6,
+        lg: 8,
+        xl: 12,
+        '2xl': 16,
+        '3xl': 24,
+        full: 9999,
+      },
+    },
+  },
+  plugins: [],
+};
