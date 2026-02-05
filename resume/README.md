@@ -4,17 +4,23 @@ Mobile-first resume feedback app. Primary platform is mobile; we prefer voice an
 
 ## Get started
 
-1. Install dependencies
+1. Install dependencies (use [pnpm](https://pnpm.io/))
 
    ```bash
-   npm install
+   pnpm install
    ```
 
 2. Start the app
 
    ```bash
-   npx expo start
+   pnpm start
    ```
+   or `npx expo start`.
+
+## Styling & design
+
+- **[docs/DESIGN_AND_STYLING.md](docs/DESIGN_AND_STYLING.md)** — Where design tokens live (Tailwind, theme, platform-styles) and how to use NativeWind (`className`) and shadows.
+- **[docs/design idea.md](docs/design%20idea.md)** — Design philosophy (score as anchor, action cards, thumb zone, whitespace).
 
 In the output, you'll find options to open the app in a
 
