@@ -1,6 +1,6 @@
-# Welcome to your Expo app 👋
+# SkillScan (Expo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobile-first resume feedback app. Primary platform is mobile; we prefer voice and minimal text input. Heavy resume editing and PDF export are out of scope.
 
 ## Get started
 
