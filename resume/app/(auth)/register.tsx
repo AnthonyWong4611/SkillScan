@@ -1,12 +1,5 @@
-import { useState } from "react";
-import {
-  View,
-  TextInput,
-  Button,
-  StyleSheet,
-  Alert,
-  Text,
-} from "react-native";
+import { useState } from 'react';
+import { View, TextInput, Button, Alert, Text } from 'react-native';
 import { useRouter } from "expo-router";
 
 import {
@@ -60,14 +53,14 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Create Account</Text>
+    <View className="flex-1 p-6 justify-center gap-3">
+      <Text className="text-[22px] font-semibold mb-2">Create Account</Text>
 
       <TextInput
         placeholder="Email"
         autoCapitalize="none"
         keyboardType="email-address"
-        style={styles.input}
+        className="border border-gray-300 rounded-lg p-3"
         value={email}
         onChangeText={setEmail}
       />
@@ -75,7 +68,7 @@ export default function RegisterScreen() {
       <TextInput
         placeholder="Password"
         secureTextEntry
-        style={styles.input}
+        className="border border-gray-300 rounded-lg p-3"
         value={password}
         onChangeText={setPassword}
       />
@@ -83,39 +76,19 @@ export default function RegisterScreen() {
       <TextInput
         placeholder="Confirm password"
         secureTextEntry
-        style={styles.input}
+        className="border border-gray-300 rounded-lg p-3"
         value={confirm}
         onChangeText={setConfirm}
       />
 
       <Button
-        title={loading ? "Creating..." : "Register"}
+        title={loading ? 'Creating...' : 'Register'}
         onPress={handleRegister}
       />
 
-      <View style={{ height: 16 }} />
+      <View className="h-4" />
 
       <Button title="Back to Login" onPress={() => router.back()} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    justifyContent: "center",
-    gap: 12,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-  },
-});

@@ -1,12 +1,5 @@
-import { useState, useEffect } from "react";
-import {
-  View,
-  TextInput,
-  Button,
-  StyleSheet,
-  Alert,
-  Text,
-} from "react-native";
+import { useState, useEffect } from 'react';
+import { View, TextInput, Button, Alert, Text } from 'react-native';
 import { useRouter } from "expo-router";
 
 import {
@@ -54,16 +47,15 @@ export default function LoginScreen() {
     return unsub;
   }, []);
 
-  // UI
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Log In</Text>
+    <View className="flex-1 p-6 justify-center gap-3">
+      <Text className="text-[22px] font-semibold mb-2">Log In</Text>
 
       <TextInput
         placeholder="Email"
         autoCapitalize="none"
         keyboardType="email-address"
-        style={styles.input}
+        className="border border-gray-300 rounded-lg p-3"
         value={email}
         onChangeText={setEmail}
       />
@@ -71,46 +63,22 @@ export default function LoginScreen() {
       <TextInput
         placeholder="Password"
         secureTextEntry
-        style={styles.input}
+        className="border border-gray-300 rounded-lg p-3"
         value={password}
         onChangeText={setPassword}
       />
 
       <Button
-        title={loading ? "Loading..." : "Log In"}
+        title={loading ? 'Loading...' : 'Log In'}
         onPress={handleLogin}
       />
 
-      <View style={styles.divider} />
+      <View className="h-5" />
 
       <Button
-        title="Create Account "
-        onPress={() => router.push("/register")} // go to register screen
+        title="Create Account"
+        onPress={() => router.push('/register')}
       />
     </View>
   );
 }
-
-// Styles
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    justifyContent: "center",
-    gap: 12,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-  },
-  divider: {
-    height: 20,
-  },
-});
