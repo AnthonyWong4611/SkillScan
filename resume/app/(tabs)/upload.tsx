@@ -1,177 +1,348 @@
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
 import {
-    PickedImage,
-    pickFromLibrary,
-    takePhoto,
-} from "@/hooks/use-file-picker";
-import { useState, useEffect } from "react";
+  ALLOWED_TYPES_LABEL,
+  MAX_RESUME_SIZE_BYTES,
+  MAX_RESUME_SIZE_LABEL,
+} from '@/constants/api';
+import { auth, db } from '@/constants/firebase';
+import { platformStyles } from '@/constants/platform-styles';
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
-    ActivityIndicator,
-    Alert,
-    Button,
-    Image,
-    ScrollView,
-    StyleSheet,
-} from "react-native";
+  PickedImage,
+  pickDocument,
+  pickFromLibrary,
+  takePhoto,
+} from '@/hooks/use-file-picker';
+import { Ionicons } from '@expo/vector-icons';
+import { doc, getDoc } from 'firebase/firestore';
+import { useFocusEffect } from '@react-navigation/native';
+import { router } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-import { auth } from "@/constants/firebase";
-import { db } from "@/constants/firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { router } from "expo-router";
-
-// Upload Screen Component
 export default function UploadScreen() {
-  const [selectedImage, setSelectedImage] = useState<PickedImage | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [username, setUsername] = useState("");
+  const [selectedFile, setSelectedFile] = useState<PickedImage | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [username, setUsername] = useState('');
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
 
   useEffect(() => {
     const loadUser = async () => {
       const user = auth.currentUser;
       if (!user) return;
-      const snap = await getDoc(doc(db, "users", user.uid));
+      const snap = await getDoc(doc(db, 'users', user.uid));
       if (snap.exists()) {
-        setUsername(snap.data().username);
+        setUsername(snap.data().username ?? '');
       }
     };
     loadUser();
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      setSubmitting(false);
+    }, []),
+  );
+
+  const validateSize = (size: number | undefined) => {
+    if (size != null && size > MAX_RESUME_SIZE_BYTES) {
+      throw new Error(
+        `File is too large. Maximum size is ${MAX_RESUME_SIZE_LABEL}.`,
+      );
+    }
+  };
+
   const handlePickFromLibrary = async () => {
     try {
-      setLoading(true);
+      setPicking(true);
       const image = await pickFromLibrary();
       if (image) {
-        setSelectedImage(image);
+        validateSize(image.size);
+        setSelectedFile(image);
       }
     } catch (error) {
       Alert.alert(
-        "Error",
-        error instanceof Error ? error.message : "Failed to pick image",
+        'Error',
+        error instanceof Error ? error.message : 'Failed to pick image',
       );
     } finally {
-      setLoading(false);
+      setPicking(false);
     }
   };
 
   const handleTakePhoto = async () => {
     try {
-      setLoading(true);
+      setPicking(true);
       const image = await takePhoto();
       if (image) {
-        setSelectedImage(image);
+        validateSize(image.size);
+        setSelectedFile(image);
       }
     } catch (error) {
       Alert.alert(
-        "Error",
-        error instanceof Error ? error.message : "Failed to take photo",
+        'Error',
+        error instanceof Error ? error.message : 'Failed to take photo',
       );
     } finally {
-      setLoading(false);
+      setPicking(false);
+    }
+  };
+
+  const handlePickDocument = async () => {
+    try {
+      setPicking(true);
+      const file = await pickDocument();
+      if (file) setSelectedFile(file);
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        error instanceof Error ? error.message : 'Failed to pick file',
+      );
+    } finally {
+      setPicking(false);
     }
   };
 
   const handleClear = () => {
-    setSelectedImage(null);
+    setSelectedFile(null);
   };
 
   const handleAnalyze = () => {
-    if (!selectedImage) return;
-  
+    if (!selectedFile || submitting) return;
+    setSubmitting(true);
     router.push({
-      pathname: "/LoadingScreen",
+      pathname: '/LoadingScreen',
       params: {
-        uri: selectedImage.uri,
-        name: selectedImage.name,
-        type: selectedImage.mimeType,
+        uri: selectedFile.uri,
+        name: selectedFile.name,
+        type: selectedFile.mimeType,
       },
     });
   };
-  
+
+  const isImage = selectedFile?.mimeType?.startsWith('image/');
+  const busy = picking || submitting;
+  const tint = colors.tint as string;
+  const slate = (colors as any).slate ?? {};
+
   return (
-    <ScrollView style={styles.container}>
-      <ThemedView style={styles.content}>
-        <ThemedText type="subtitle" style={{ marginTop: 20 }}>Hello {username}</ThemedText>
-        <ThemedText type="title" style={{ marginTop: 5 }}>Upload Resume</ThemedText>
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
+      contentContainerStyle={{
+        paddingHorizontal: 24,
+        paddingTop: 56,
+        paddingBottom: 120,
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="mb-8">
+        <Text className="text-sm mb-1" style={{ color: colors.text }}>
+          Hello, {username || 'there'}
+        </Text>
+        <Text
+          className="text-2xl font-bold tracking-tight"
+          style={{ color: colors.text }}
+        >
+          Scan Resume
+        </Text>
+        <Text
+          className="text-sm mt-2"
+          style={{ color: slate[500] ?? '#64748B' }}
+        >
+          {ALLOWED_TYPES_LABEL}. Max size: {MAX_RESUME_SIZE_LABEL}.
+        </Text>
+      </View>
 
-        <ThemedView style={styles.buttonContainer}>
-          <Button
-            title="Pick from Library"
-            onPress={handlePickFromLibrary}
-            disabled={loading}
-          />
-        </ThemedView>
+      {!selectedFile ? (
+        <View className="items-center">
+          <TouchableOpacity
+            className="flex-row items-center justify-center gap-2.5 w-full py-[18px] px-6 rounded-2xl"
+            style={[{ backgroundColor: tint }, platformStyles.shadowCardTint]}
+            onPress={handlePickDocument}
+            disabled={busy}
+            activeOpacity={0.9}
+          >
+            <Ionicons name="scan" size={22} color="#fff" />
+            <Text className="text-white text-base font-semibold">
+              Upload & Scan Resume
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity className="mt-4 py-2" onPress={() => {}}>
+            <Text className="text-xs font-semibold" style={{ color: tint }}>
+              Import from LinkedIn
+            </Text>
+          </TouchableOpacity>
+          <View className="w-full h-px bg-slate-200 my-6" />
+          <Text
+            className="text-[13px] mb-4"
+            style={{ color: slate[500] ?? '#64748B' }}
+          >
+            Or choose from device
+          </Text>
+          <View className="flex-row gap-3 w-full">
+            <TouchableOpacity
+              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              style={[
+                { backgroundColor: colors.card },
+                platformStyles.shadowCardSubtle,
+              ]}
+              onPress={handlePickFromLibrary}
+              disabled={busy}
+            >
+              <Ionicons
+                name="images"
+                size={24}
+                color={slate[600] ?? '#475569'}
+              />
+              <Text
+                className="text-xs font-semibold mt-2"
+                style={{ color: colors.text }}
+              >
+                Library
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              style={[
+                { backgroundColor: colors.card },
+                platformStyles.shadowCardSubtle,
+              ]}
+              onPress={handleTakePhoto}
+              disabled={busy}
+            >
+              <Ionicons
+                name="camera"
+                size={24}
+                color={slate[600] ?? '#475569'}
+              />
+              <Text
+                className="text-xs font-semibold mt-2"
+                style={{ color: colors.text }}
+              >
+                Camera
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              style={[
+                { backgroundColor: colors.card },
+                platformStyles.shadowCardSubtle,
+              ]}
+              onPress={handlePickDocument}
+              disabled={busy}
+            >
+              <Ionicons
+                name="document-text"
+                size={24}
+                color={slate[600] ?? '#475569'}
+              />
+              <Text
+                className="text-xs font-semibold mt-2"
+                style={{ color: colors.text }}
+              >
+                PDF / File
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : (
+        <View
+          className="rounded-[20px] p-5 border border-slate-100"
+          style={[
+            { backgroundColor: colors.card },
+            platformStyles.shadowFileCard,
+          ]}
+        >
+          <Text
+            className="text-base font-semibold mb-3"
+            style={{ color: colors.text }}
+          >
+            Selected File
+          </Text>
+          {isImage && (
+            <Image
+              source={{ uri: selectedFile.uri }}
+              className="w-full h-60 rounded-xl mb-3 bg-slate-100"
+            />
+          )}
+          {!isImage && (
+            <View className="flex-row items-center gap-3 mb-2">
+              <Ionicons
+                name="document"
+                size={24}
+                color={slate[500] ?? '#64748B'}
+              />
+              <Text
+                className="flex-1 text-[15px] font-semibold"
+                style={{ color: colors.text }}
+                numberOfLines={2}
+              >
+                {selectedFile.name}
+              </Text>
+            </View>
+          )}
+          <View className="mb-5">
+            <Text
+              className="text-[13px]"
+              style={{ color: slate[500] ?? '#64748B' }}
+            >
+              {selectedFile.mimeType}
+              {selectedFile.size != null &&
+                ` · ${(selectedFile.size / 1024).toFixed(1)} KB`}
+            </Text>
+          </View>
+          <TouchableOpacity
+            className="py-4 rounded-xl items-center justify-center min-h-[52px]"
+            style={{ backgroundColor: tint }}
+            onPress={handleAnalyze}
+            disabled={submitting}
+            activeOpacity={0.9}
+          >
+            {submitting ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Text className="text-white text-base font-semibold">
+                Analyze Resume
+              </Text>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="items-center py-3 mt-2"
+            onPress={handleClear}
+            disabled={submitting}
+          >
+            <Text
+              className="text-sm font-medium"
+              style={{ color: slate[600] ?? '#475569' }}
+            >
+              Clear & choose another
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
-        <ThemedView style={styles.buttonContainer}>
-          <Button
-            title="Take Photo"
-            onPress={handleTakePhoto}
-            disabled={loading}
-          />
-        </ThemedView>
-
-        {loading && (
-          <ThemedView style={styles.loadingContainer}>
-            <ActivityIndicator size="large" />
-            <ThemedText>Processing...</ThemedText>
-          </ThemedView>
-        )}
-
-        {selectedImage && !loading && (
-          <ThemedView style={styles.imageContainer}>
-            <ThemedText type="subtitle">Selected File</ThemedText>
-            <Image source={{ uri: selectedImage.uri }} style={styles.image} />
-            <ThemedView style={styles.infoContainer}>
-              <ThemedText>Name: {selectedImage.name}</ThemedText>
-              <ThemedText>Type: {selectedImage.mimeType}</ThemedText>
-              {selectedImage.size && (
-                <ThemedText>
-                  Size: {(selectedImage.size / 1024).toFixed(2)} KB
-                </ThemedText>
-              )}
-            </ThemedView>
-
-            <Button title="Analyze Resume" onPress={handleAnalyze} />
-
-            <ThemedView style={styles.buttonContainer}>
-              <Button title="Clear Selection" onPress={handleClear} />
-            </ThemedView>
-          </ThemedView>
-        )}
-      </ThemedView>
+      {picking && (
+        <View className="absolute inset-0 bg-white/85 items-center justify-center">
+          <ActivityIndicator size="large" color={tint} />
+          <Text
+            className="mt-3 text-sm"
+            style={{ color: slate[600] ?? '#475569' }}
+          >
+            Choosing file…
+          </Text>
+        </View>
+      )}
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    padding: 20,
-  },
-  buttonContainer: {
-    marginVertical: 10,
-  },
-  loadingContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 20,
-  },
-  imageContainer: {
-    marginTop: 20,
-    borderRadius: 8,
-    padding: 15,
-  },
-  image: {
-    width: "100%",
-    height: 300,
-    borderRadius: 8,
-    marginVertical: 15,
-  },
-  infoContainer: {
-    marginVertical: 10,
-  },
-});

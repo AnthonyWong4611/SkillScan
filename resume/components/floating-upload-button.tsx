@@ -1,15 +1,16 @@
-import { Ionicons } from "@expo/vector-icons";
-import * as DocumentPicker from "expo-document-picker";
-import { useMemo, useRef, useState } from "react";
+import { platformStyles } from '@/constants/platform-styles';
+import { Ionicons } from '@expo/vector-icons';
+import * as DocumentPicker from 'expo-document-picker';
+import { useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
   Dimensions,
   PanResponder,
+  Platform,
   Pressable,
-  StyleSheet,
   Text,
-} from "react-native";
+} from 'react-native';
 
 type PickedFile = { uri: string; name: string; size?: number; mimeType?: string };
 
@@ -105,8 +106,9 @@ export default function FloatingUploadButton({ onPicked }: Props) {
 
   return (
     <Animated.View
+      className="absolute left-0 top-0 z-[9999]"
       style={[
-        styles.container,
+        Platform.OS === 'android' ? { elevation: 10 } : {},
         { transform: [{ translateX: pos.x }, { translateY: pos.y }] },
       ]}
       {...panResponder.panHandlers}
@@ -116,40 +118,15 @@ export default function FloatingUploadButton({ onPicked }: Props) {
         snapToSidebar(last.current.x, last.current.y);
       }}
     >
-      <Pressable onPress={pickPdf} style={styles.fab} android_ripple={{ color: "#222" }}>
+      <Pressable
+        onPress={pickPdf}
+        className="w-[72px] h-[72px] rounded-2xl bg-[#111] items-center justify-center pt-2.5 pb-2"
+        style={platformStyles.shadowCta}
+        android_ripple={{ color: '#222' }}
+      >
         <Ionicons name="document-text-outline" size={22} color="#fff" />
-        <Text style={styles.label}>Upload PDF</Text>
+        <Text className="mt-1.5 text-[11px] text-white font-semibold">Upload PDF</Text>
       </Pressable>
     </Animated.View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    zIndex: 9999,
-    elevation: 10,
-  },
-  fab: {
-    width: 72,
-    height: 72,
-    borderRadius: 16,
-    backgroundColor: "#111",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingTop: 10,
-    paddingBottom: 8,
-
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-  },
-  label: {
-    marginTop: 6,
-    fontSize: 11,
-    color: "#fff",
-    fontWeight: "600",
-  },
-});

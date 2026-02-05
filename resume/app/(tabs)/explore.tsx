@@ -1,112 +1,198 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { auth, db } from '@/constants/firebase';
+import { platformStyles } from '@/constants/platform-styles';
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Ionicons } from '@expo/vector-icons';
+import { Redirect } from 'expo-router';
+import { doc, getDoc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function ProfileScreen() {
+  const [username, setUsername] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+  const slate = (colors as any).slate ?? {};
 
-export default function TabTwoScreen() {
+  useEffect(() => {
+    const u = auth.currentUser;
+    setUser(u);
+    if (!u) {
+      setLoading(false);
+      return;
+    }
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'users', u.uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          setUsername(d.username ?? '');
+          setDisplayName(d.displayName ?? d.username ?? 'User');
+        } else {
+          setDisplayName(u.displayName ?? u.email ?? 'User');
+        }
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  if (!loading && !user) {
+    return <Redirect href="../login" />;
+  }
+
+  if (loading) {
+    return (
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
+      >
+        <Text style={{ color: slate[500] }}>Loading…</Text>
+      </View>
+    );
+  }
+
+  const Row = ({
+    icon,
+    label,
+    showToggle,
+    onPress,
+  }: {
+    icon: keyof typeof Ionicons.glyphMap;
+    label: string;
+    showToggle?: boolean;
+    onPress?: () => void;
+  }) => (
+    <TouchableOpacity
+      className="flex-row items-center justify-between py-3.5 px-4"
+      style={{ backgroundColor: colors.card }}
+      onPress={onPress}
+      disabled={!onPress && !showToggle}
+      activeOpacity={onPress || showToggle ? 0.7 : 1}
+    >
+      <View className="flex-row items-center gap-3">
+        <View
+          className="w-9 h-9 rounded-[10px] items-center justify-center"
+          style={{ backgroundColor: slate[100] ?? '#F1F5F9' }}
+        >
+          <Ionicons name={icon} size={18} color={slate[600] ?? '#475569'} />
+        </View>
+        <Text className="text-sm font-medium" style={{ color: colors.text }}>
+          {label}
+        </Text>
+      </View>
+      {showToggle ? (
+        <View
+          className="w-11 h-[26px] rounded-[13px] p-0.5 justify-center items-end"
+          style={{ backgroundColor: colors.tint as string }}
+        >
+          <View className="w-[22px] h-[22px] rounded-[11px] bg-white" />
+        </View>
+      ) : (
+        <Ionicons name="chevron-forward" size={20} color={slate[400] ?? '#94A3B8'} />
+      )}
+    </TouchableOpacity>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
+      contentContainerStyle={{
+        paddingHorizontal: 24,
+        paddingTop: 56,
+        paddingBottom: 120,
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="items-center mb-8">
+        <View
+          className="w-24 h-24 rounded-full items-center justify-center mb-4 border-4 border-white"
+          style={[
+            { backgroundColor: slate[200] ?? '#E2E8F0' },
+            platformStyles.shadowCard,
+          ]}
+        >
+          <Text
+            className="text-4xl font-bold"
+            style={{ color: slate[600] ?? '#475569' }}
+          >
+            {(displayName || username || 'U').charAt(0).toUpperCase()}
+          </Text>
+        </View>
+        <Text
+          className="text-2xl font-bold tracking-tight"
+          style={{ color: colors.text }}
+        >
+          {displayName || username || 'User'}
+        </Text>
+        <Text
+          className="text-sm mt-1"
+          style={{ color: slate[500] ?? '#64748B' }}
+        >
+          {username ? `@${username}` : 'SkillScan user'}
+        </Text>
+        <View className="mt-3">
+          <View
+            className="px-3 py-1.5 rounded-[20px]"
+            style={{
+              backgroundColor: (colors as any).indigo?.[50] ?? '#EEF2FF',
+            }}
+          >
+            <Text
+              className="text-xs font-semibold"
+              style={{
+                color: (colors as any).indigo?.[600] ?? '#4F46E5',
+              }}
+            >
+              Pro Plan
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View className="mb-6">
+        <Text
+          className="text-[11px] font-bold tracking-widest mb-3"
+          style={{ color: slate[400] ?? '#94A3B8' }}
+        >
+          ACCOUNT
+        </Text>
+        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+          <Row icon="person-outline" label="Personal Info" onPress={() => {}} />
+          <View className="h-px bg-slate-50 ml-16" />
+          <Row icon="briefcase-outline" label="Career Goals" onPress={() => {}} />
+        </View>
+      </View>
+
+      <View className="mb-6">
+        <Text
+          className="text-[11px] font-bold tracking-widest mb-3"
+          style={{ color: slate[400] ?? '#94A3B8' }}
+        >
+          SETTINGS
+        </Text>
+        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+          <Row icon="notifications-outline" label="Notifications" showToggle />
+          <View className="h-px bg-slate-50 ml-16" />
+          <Row icon="shield-checkmark-outline" label="Privacy & Data" onPress={() => {}} />
+        </View>
+      </View>
+
+      <TouchableOpacity
+        className="flex-row items-center justify-center gap-2 py-4 mt-2"
+        onPress={() => signOut(auth)}
+        activeOpacity={0.8}
+      >
+        <Ionicons name="log-out-outline" size={20} color="#DC2626" />
+        <Text className="text-sm font-semibold text-red-600">Sign Out</Text>
+      </TouchableOpacity>
+
+      <View className="h-8" />
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-});
