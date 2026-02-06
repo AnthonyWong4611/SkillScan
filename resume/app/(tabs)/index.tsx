@@ -83,11 +83,10 @@ function DashboardView({
       ? Math.min(100, Math.max(0, Number(data.score)))
       : null;
   const displayScore = score ?? 80;
-  const priorityActions = buildPriorityActions(
-    data.weaknesses ?? [],
-    data.improvements ?? [],
-  );
-  const fixesCount = (data.improvements?.length ?? 0) + (data.weaknesses?.length ?? 0);
+  const weaknesses = Array.isArray(data.weaknesses) ? data.weaknesses : [];
+  const improvements = Array.isArray(data.improvements) ? data.improvements : [];
+  const priorityActions = buildPriorityActions(weaknesses, improvements);
+  const fixesCount = improvements.length + weaknesses.length;
   const atsPercent =
     data.ats_score != null
       ? Math.min(100, Math.max(0, Number(data.ats_score)))
@@ -257,8 +256,20 @@ export default function HomeScreen() {
         try {
           const raw = await AsyncStorage.getItem(LAST_FEEDBACK_STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw) as FeedbackData;
-            setLastFeedback(parsed);
+            const parsed = JSON.parse(raw) as unknown;
+            const normalized: FeedbackData = {
+              ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
+              strengths: Array.isArray((parsed as any)?.strengths)
+                ? (parsed as any).strengths
+                : undefined,
+              weaknesses: Array.isArray((parsed as any)?.weaknesses)
+                ? (parsed as any).weaknesses
+                : undefined,
+              improvements: Array.isArray((parsed as any)?.improvements)
+                ? (parsed as any).improvements
+                : undefined,
+            };
+            setLastFeedback(normalized);
           } else {
             setLastFeedback(null);
           }
@@ -298,8 +309,8 @@ export default function HomeScreen() {
           (Colors[colorScheme ?? 'light'] as any).slate?.[50] ?? '#F8FAFC',
       }}
     >
-      {hasFeedback ? (
-        <DashboardView username={username} data={lastFeedback!} />
+      {hasFeedback && lastFeedback ? (
+        <DashboardView username={username} data={lastFeedback} />
       ) : (
         <EmptyStateView />
       )}
