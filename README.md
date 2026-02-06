@@ -9,6 +9,73 @@ React Native (Expo). Mobile-first: the primary platform is mobile; we prefer voi
 ## Backend
 The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask + Google Gemini). It exposes `GET /` (health) and `POST /analyze` (upload a resume file). See [resume/backend/README.md](resume/backend/README.md) for setup and run instructions.
 
+## Installation (MVP)
+These steps let anyone install and run the MVP locally (mobile app + backend).
+
+### Prerequisites
+- Node.js 18+
+- [pnpm](https://pnpm.io/) (for the Expo app)
+- Python 3.10+
+- [uv](https://docs.astral.sh/uv/) (for the backend)
+- A Google Gemini API key
+- A Firebase project (for Auth/Firestore)
+
+### 1) Backend (Flask + Gemini)
+```bash
+cd resume/backend
+uv sync
+```
+
+Create `resume/backend/.env`:
+```
+GEMINI_API_KEY=your_key_here
+```
+
+Run the backend:
+```bash
+cd resume/backend
+uv run python server.py
+```
+
+The server runs at `http://0.0.0.0:5050` by default.
+
+### 2) Mobile App (Expo)
+Install dependencies:
+```bash
+cd resume
+pnpm install
+```
+
+Create `resume/.env` with Firebase config and API base URL:
+```
+EXPO_PUBLIC_FIREBASE_API_KEY=...
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=...
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+EXPO_PUBLIC_FIREBASE_APP_ID=...
+
+# Local backend URL
+EXPO_PUBLIC_ANALYZE_API_URL=http://localhost:5050
+```
+
+If running on a physical device, use your machine’s LAN IP, e.g.
+`EXPO_PUBLIC_ANALYZE_API_URL=http://192.168.1.10:5050`.
+
+If you do not set `EXPO_PUBLIC_ANALYZE_API_URL`, the app uses the hosted backend at `https://skillscan-backend.onrender.com` by default.
+
+Start the app:
+```bash
+cd resume
+pnpm start
+```
+
+### 3) Quick Verification
+1. Start the backend (`uv run python server.py`).
+2. Start the Expo app (`pnpm start`).
+3. Open the app in Expo Go or a simulator, upload a resume, and confirm a feedback response is returned.
+
+
 ## Roles
 #### Product Owner - Shiyuan Wang
 #### Scrum Master - Fred Zheng
