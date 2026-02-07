@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, TextInput, Button, Alert, Text } from 'react-native';
+import { View, TextInput, Button, Alert, Text, Pressable } from 'react-native';
 import { useRouter } from "expo-router";
 
 import {
@@ -53,42 +53,67 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View className="flex-1 p-6 justify-center gap-3">
-      <Text className="text-[22px] font-semibold mb-2">Create Account</Text>
-
-      <TextInput
-        placeholder="Email"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        className="border border-gray-300 rounded-lg p-3"
-        value={email}
-        onChangeText={setEmail}
-      />
-
-      <TextInput
-        placeholder="Password"
-        secureTextEntry
-        className="border border-gray-300 rounded-lg p-3"
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      <TextInput
-        placeholder="Confirm password"
-        secureTextEntry
-        className="border border-gray-300 rounded-lg p-3"
-        value={confirm}
-        onChangeText={setConfirm}
-      />
-
-      <Button
-        title={loading ? 'Creating...' : 'Register'}
-        onPress={handleRegister}
-      />
-
-      <View className="h-4" />
-
-      <Button title="Back to Login" onPress={() => router.back()} />
+    <View className="flex-1 bg-white justify-center px-6">
+  
+      {/* Header */}
+      <View className="mb-10">
+        <Text className="text-3xl font-bold">Create account</Text>
+        <Text className="text-gray-500 mt-2">
+          Start getting Resume Feedback Now
+        </Text>
+      </View>
+  
+      {/* Card */}
+      <View className="bg-white rounded-2xl p-5 shadow-md gap-4">
+  
+        <TextInput
+          placeholder="Email"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+          value={email}
+          onChangeText={setEmail}
+        />
+  
+        <TextInput
+          placeholder="Password"
+          secureTextEntry
+          className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+          value={password}
+          onChangeText={setPassword}
+        />
+  
+        <TextInput
+          placeholder="Confirm password"
+          secureTextEntry
+          className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+          value={confirm}
+          onChangeText={setConfirm}
+        />
+  
+        {/* Primary CTA */}
+        <Pressable
+          onPress={handleRegister}
+          disabled={loading}
+          className="bg-black rounded-xl py-4 items-center mt-2 active:opacity-80"
+        >
+          <Text className="text-white font-semibold text-base">
+            {loading ? "Creating account..." : "Create Account"}
+          </Text>
+        </Pressable>
+      </View>
+  
+      {/* Secondary action */}
+      <Pressable
+        onPress={() => router.back()}
+        className="items-center mt-6"
+      >
+        <Text className="text-gray-600">
+          Already have an account?{" "}
+          <Text className="font-semibold text-black">Sign in</Text>
+        </Text>
+      </Pressable>
+  
     </View>
-  );
+  );  
 }
