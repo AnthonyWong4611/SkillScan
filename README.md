@@ -4,7 +4,7 @@
 
 ### Android
 1. Download the APK:
-   releases/skillscan.apk
+   https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/download/v1.0.0/skillscan_mvp.apk
 2. Open on your Android device
 3. Install and launch on device
 
@@ -12,24 +12,7 @@
 Direct installation is not supported without TestFlight.
 You may instead run locally using Expo Go if desired.
 
-## Development Setup
-
-For contributors only:
-
-See:
-- resume/README.md (mobile app)
-- resume/backend/README.md (backend)
-
-## Project Description
-This project is a cross-platform mobile application that helps users evaluate and improve their resumes using Gemini feedback. The app allows users to upload a resume in either PDF or image format, after which the resume is analyzed using Google Gemini to generate a structured rating and feedback. The goal is to provide quick, accessible, and actionable resume insights for students and job seekers directly from their mobile devices.
-
-## Platform
-React Native (Expo). Mobile-first: the primary platform is mobile; we prefer voice and minimal text input. Heavy in-app resume editing and PDF export are out of scope for this app.
-
-## Backend
-The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask + Google Gemini). It exposes `GET /` (health) and `POST /analyze` (upload a resume file). See [resume/backend/README.md](resume/backend/README.md) for setup and run instructions.
-
-## Installation (MVP)
+## Installation (MVP) - To run locally
 These steps let anyone install and run the MVP locally (mobile app + backend).
 
 ### Prerequisites
@@ -95,6 +78,14 @@ pnpm start
 2. Start the Expo app (`pnpm start`).
 3. Open the app in Expo Go or a simulator, upload a resume, and confirm a feedback response is returned.
 
+## Project Description
+This project is a cross-platform mobile application that helps users evaluate and improve their resumes using Gemini feedback. The app allows users to upload a resume in either PDF or image format, after which the resume is analyzed using Google Gemini to generate a structured rating and feedback. The goal is to provide quick, accessible, and actionable resume insights for students and job seekers directly from their mobile devices.
+
+## Platform
+React Native (Expo). Mobile-first: the primary platform is mobile; we prefer voice and minimal text input. Heavy in-app resume editing and PDF export are out of scope for this app.
+
+## Backend
+The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask + Google Gemini). It exposes `GET /` (health) and `POST /analyze` (upload a resume file). See [resume/backend/README.md](resume/backend/README.md) for setup and run instructions.
 
 ## Roles
 #### Product Owner - Shiyuan Wang
