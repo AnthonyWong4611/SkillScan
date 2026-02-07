@@ -8,6 +8,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from "expo-router";
 
 export default function ProfileScreen() {
   const [username, setUsername] = useState('');
@@ -97,7 +98,7 @@ export default function ProfileScreen() {
       )}
     </TouchableOpacity>
   );
-
+  const router = useRouter();
   return (
     <ScrollView
       className="flex-1"
@@ -185,7 +186,10 @@ export default function ProfileScreen() {
 
       <TouchableOpacity
         className="flex-row items-center justify-center gap-2 py-4 mt-2"
-        onPress={() => signOut(auth)}
+        onPress={async () => {
+          await signOut(auth);
+          router.replace("/login");
+        }}        
         activeOpacity={0.8}
       >
         <Ionicons name="log-out-outline" size={20} color="#DC2626" />
