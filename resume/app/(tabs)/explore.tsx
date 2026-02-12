@@ -164,7 +164,7 @@ export default function ProfileScreen() {
           ACCOUNT
         </Text>
         <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
-          <Row icon="person-outline" label="Personal Info" onPress={() => {}} />
+          <Row icon="person-outline" label="Personal Info" onPress={() => router.push("/profile")} />
           <View className="h-px bg-slate-50 ml-16" />
           <Row icon="briefcase-outline" label="Career Goals" onPress={() => {}} />
         </View>
