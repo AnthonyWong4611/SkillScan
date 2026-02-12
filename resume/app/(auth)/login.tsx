@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { View, TextInput, Button, Alert, Text, Pressable } from 'react-native';
 import { useRouter } from "expo-router";
+import { Image } from "react-native";
+
+
 
 import {
   signInWithEmailAndPassword,
@@ -52,8 +55,19 @@ export default function LoginScreen() {
   
       {/* Header */}
       <View className="mb-10">
-        <Text className="text-3xl font-bold">SkillScan</Text>
-        <Text className="text-gray-500 mt-2">
+        <Image
+          source={require("../../assets/skillscan-logo/logo.png")}
+          style={{ 
+            width: 400, 
+            height: 400,
+            position: "absolute",
+            top: -250,
+            left: -10,
+          }}
+          resizeMode="contain"
+        />
+        <Text style={{ textAlign: "center" }} className="text-3xl font-bold">SkillScan</Text>
+        <Text style={{ textAlign: "center" }} className="text-gray-500 mt-2">
           AI resume feedback on demand
         </Text>
       </View>
