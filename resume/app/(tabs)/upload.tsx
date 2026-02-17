@@ -103,7 +103,30 @@ export default function UploadScreen() {
     try {
       setPicking(true);
       const file = await pickDocument();
-      if (file) setSelectedFile(file);
+      if (file) {
+        const name = file.name?.toLowerCase() || '';
+
+        const image =
+          file.mimeType?.startsWith('image/') ||
+          name.endsWith('.png') ||
+          name.endsWith('.jpg') ||
+          name.endsWith('.jpeg') ||
+          name.endsWith('.heic');
+
+        const pdf =
+          file.mimeType === 'application/pdf' ||
+          name.endsWith('.pdf');
+
+        if (!image && !pdf) {
+          Alert.alert(
+            'Unsupported File',
+            'Please upload a PDF or image (PNG/JPG).'
+          );
+          return;
+        }
+
+        setSelectedFile(file);
+      }
     } catch (error) {
       Alert.alert(
         'Error',
@@ -131,8 +154,20 @@ export default function UploadScreen() {
     });
   };
 
-  const isImage = selectedFile?.mimeType?.startsWith('image/');
-  const busy = picking || submitting;
+  const fileName = selectedFile?.name?.toLowerCase() || '';
+
+  const isImage =
+    selectedFile?.mimeType?.startsWith('image/') ||
+    fileName.endsWith('.png') ||
+    fileName.endsWith('.jpg') ||
+    fileName.endsWith('.jpeg') ||
+    fileName.endsWith('.heic');
+
+  const isPdf =
+    selectedFile?.mimeType === 'application/pdf' ||
+    fileName.endsWith('.pdf');
+
+  const isSupported = isImage || isPdf; const busy = picking || submitting;
   const tint = colors.tint as string;
   const slate = (colors as any).slate ?? {};
 
@@ -142,7 +177,7 @@ export default function UploadScreen() {
       style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 56,
+        paddingTop: 24,
         paddingBottom: 120,
       }}
       showsVerticalScrollIndicator={false}
@@ -271,17 +306,33 @@ export default function UploadScreen() {
           >
             Selected File
           </Text>
+
           {isImage && (
-            <Image
-              source={{ uri: selectedFile.uri }}
-              className="w-full h-60 rounded-xl mb-3 bg-slate-100"
-            />
+            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+              <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ alignItems: 'center' }}
+                maximumZoomScale={3}
+                minimumZoomScale={1}
+                centerContent
+              >
+                <Image
+                  source={{ uri: selectedFile.uri }}
+                  style={{
+                    width: '100%',
+                    height: 600,
+                    resizeMode: 'contain',
+                  }}
+                />
+              </ScrollView>
+            </View>
           )}
-          {!isImage && selectedFile?.mimeType === 'application/pdf' && (
-            <View className="h-[500px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+
+          {isPdf && (
+            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
               {Platform.OS === 'web' ? (
                 <iframe
-                  src={selectedFile.uri}
+                  src={`${selectedFile.uri}#toolbar=1&navpanes=0&scrollbar=1`}
                   style={{
                     width: '100%',
                     height: '100%',
@@ -289,12 +340,26 @@ export default function UploadScreen() {
                   }}
                 />
               ) : (
-                <Text
-                  className="text-sm text-center mt-6"
-                  style={{ color: slate[600] ?? '#475569' }}
-                >
-                  PDF preview available on mobile devices only.
-                </Text>
+                <View className="flex-row items-center gap-3 p-5">
+                  <View className="w-12 h-12 rounded-xl bg-indigo-100 items-center justify-center">
+                    <Ionicons name="document-text" size={24} color={tint} />
+                  </View>
+
+                  <View className="flex-1">
+                    <Text
+                      className="text-sm font-semibold"
+                      style={{ color: colors.text }}
+                    >
+                      {selectedFile.name}
+                    </Text>
+                    <Text
+                      className="text-xs mt-1"
+                      style={{ color: slate[500] ?? '#64748B' }}
+                    >
+                      PDF selected. Preview available on web.
+                    </Text>
+                  </View>
+                </View>
               )}
             </View>
           )}
