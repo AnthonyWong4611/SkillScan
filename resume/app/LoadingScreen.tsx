@@ -9,6 +9,8 @@ import {
   Text,
   View,
 } from 'react-native';
+import { auth } from '@/constants/firebase';
+import { saveResume } from '@/utils/resumeUtils';
 
 const STEPS = ['Uploading resume…', 'Analyzing keywords & ATS…', 'Almost there…'];
 
@@ -100,6 +102,22 @@ export default function LoadingScreen() {
         setError(msg);
         setLoading(false);
         return;
+      }
+
+      try {
+        const user = auth.currentUser;
+        if (user) {
+          await saveResume(user.uid, {
+            fileName: name ?? 'resume.pdf',
+            storagePath: '',
+            fileType: type ?? 'application/pdf',
+            feedback: JSON.stringify(data),
+            score: data.score ?? null,
+            version: 1,
+          });
+        }
+      } catch (e) {
+        console.error("Save failed:", e);
       }
 
       router.replace({
