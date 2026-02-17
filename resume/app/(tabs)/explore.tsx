@@ -175,6 +175,22 @@ export default function ProfileScreen() {
           className="text-[11px] font-bold tracking-widest mb-3"
           style={{ color: slate[400] ?? '#94A3B8' }}
         >
+          ACTIVITY
+        </Text>
+        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+          <Row
+            icon="document-text-outline"
+            label="Resume History"
+            onPress={() => router.push('/history')}
+          />
+        </View>
+      </View>
+
+      <View className="mb-6">
+        <Text
+          className="text-[11px] font-bold tracking-widest mb-3"
+          style={{ color: slate[400] ?? '#94A3B8' }}
+        >
           SETTINGS
         </Text>
         <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">

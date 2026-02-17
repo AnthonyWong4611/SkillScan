@@ -11,6 +11,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { auth } from '@/constants/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/constants/firebase';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   red: '#FEE2E2',
@@ -71,13 +74,38 @@ function ActionCard({
 }
 
 export default function FeedbackScreen() {
-  const { feedback } = useLocalSearchParams<{ feedback?: string }>();
+  const { feedback, resumeId } = useLocalSearchParams<{
+    feedback?: string;
+    resumeId?: string;
+  }>();
+  const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(
+    feedback ?? null
+  );
+
+  useEffect(() => {
+    const loadFromFirestore = async () => {
+      if (!resumeId) return;
+      const user = auth.currentUser;
+      if (!user) return;
+      const snap = await getDoc(
+        doc(db, 'users', user.uid, 'resumes', resumeId)
+      );
+      if (snap.exists()) {
+        const saved = snap.data();
+        if (saved.feedback) {
+          setLoadedFeedback(saved.feedback);
+        }
+      }
+    };
+    loadFromFirestore();
+  }, [resumeId]);
+  
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
 
   let data: FeedbackData = {};
   try {
-    data = feedback ? JSON.parse(feedback) : {};
+    data = loadedFeedback ? JSON.parse(loadedFeedback) : {};
   } catch {
     data = { overall: 'Invalid response format.' };
   }
