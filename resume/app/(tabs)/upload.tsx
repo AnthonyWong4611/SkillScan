@@ -7,6 +7,7 @@ import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Platform } from 'react-native';
 import {
   PickedImage,
   pickDocument,
@@ -178,7 +179,7 @@ export default function UploadScreen() {
               Upload & Scan Resume
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity className="mt-4 py-2" onPress={() => {}}>
+          <TouchableOpacity className="mt-4 py-2" onPress={() => { }}>
             <Text className="text-xs font-semibold" style={{ color: tint }}>
               Import from LinkedIn
             </Text>
@@ -276,20 +277,25 @@ export default function UploadScreen() {
               className="w-full h-60 rounded-xl mb-3 bg-slate-100"
             />
           )}
-          {!isImage && (
-            <View className="flex-row items-center gap-3 mb-2">
-              <Ionicons
-                name="document"
-                size={24}
-                color={slate[500] ?? '#64748B'}
-              />
-              <Text
-                className="flex-1 text-[15px] font-semibold"
-                style={{ color: colors.text }}
-                numberOfLines={2}
-              >
-                {selectedFile.name}
-              </Text>
+          {!isImage && selectedFile?.mimeType === 'application/pdf' && (
+            <View className="h-[500px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+              {Platform.OS === 'web' ? (
+                <iframe
+                  src={selectedFile.uri}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    border: 'none',
+                  }}
+                />
+              ) : (
+                <Text
+                  className="text-sm text-center mt-6"
+                  style={{ color: slate[600] ?? '#475569' }}
+                >
+                  PDF preview available on mobile devices only.
+                </Text>
+              )}
             </View>
           )}
           <View className="mb-5">
