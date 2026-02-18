@@ -21,13 +21,14 @@ import {
 } from 'react-native';
 import { onAuthStateChanged } from 'firebase/auth';
 
-function EmptyStateView() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-
+function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
+  const colors = Colors[theme as keyof typeof Colors];
   return (
-    <View className="flex-1 justify-center items-center px-8">
-      <View className="w-24 h-24 rounded-full bg-indigo-100 justify-center items-center mb-6">
+    <View
+      className="flex-1 justify-center items-center px-8"
+      style={{ backgroundColor: colors.background }}
+    >  
+    <View className="w-24 h-24 rounded-full bg-indigo-100 justify-center items-center mb-6">
         <Ionicons
           name="cloud-upload"
           size={40}
@@ -72,12 +73,13 @@ function EmptyStateView() {
 function DashboardView({
   username,
   data,
+  theme,
 }: {
   username: string;
   data: FeedbackData;
+  theme: 'light' | 'dark';
 }) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = Colors[theme as keyof typeof Colors];
   const score =
     data.score != null
       ? Math.min(100, Math.max(0, Number(data.score)))
@@ -230,7 +232,20 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
   const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
-  const colorScheme = useColorScheme();
+  // const colorScheme = useColorScheme();
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    const loadTheme = async () => {
+      const saved = await AsyncStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark') {
+        setTheme(saved);
+      }
+    };
+    loadTheme();
+  }, []);
+
+  const colors = Colors[theme];
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -288,7 +303,7 @@ export default function HomeScreen() {
     return (
       <View
         className="flex-1 items-center justify-center"
-        style={{ backgroundColor: Colors[colorScheme ?? 'light'].surface }}
+        style={{ backgroundColor: colors.surface }}
       >
         <Text>Loading…</Text>
       </View>
@@ -305,14 +320,13 @@ export default function HomeScreen() {
     <View
       className="flex-1"
       style={{
-        backgroundColor:
-          (Colors[colorScheme ?? 'light'] as any).slate?.[50] ?? '#F8FAFC',
+        backgroundColor: colors.background,
       }}
     >
       {hasFeedback && lastFeedback ? (
-        <DashboardView username={username} data={lastFeedback} />
+        <DashboardView username={username} data={lastFeedback} theme={theme} />
       ) : (
-        <EmptyStateView />
+        <EmptyStateView theme={theme} />
       )}
     </View>
   );
