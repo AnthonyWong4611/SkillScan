@@ -85,114 +85,111 @@ As a student, I want to save multiple resume versions so that I can compare them
 
 ## Story 3:
 
-**User(s):**  
+**User(s):**  Mobile User
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As a mobile user, I want to have a short summary so that I can avoid reading full feedback.
 
-**Value (Why):**  
+**Value (Why):**  I avoid being overwhelmed.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
--  
+-  “Quick Summary” section at top
+-  Expand/collapse detailed sections
+-  Weakness summary limited to 5 bullets
 
 ---
 
 ## Story 4:
 
-**User(s):**  
+**User(s):**  Resume editor  
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As a resume editor, I want to see comments attached to specific resume sections so that I can quickly navigate.
 
-**Value (Why):**  
+**Value (Why):**  I know exactly what to fix.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
--  
+-  Resume preview shown
+-  Highlighted text areas
+-  Click highlight → show suggestion
 
 ---
 
 ## Story 5:
 
-**User(s):**  
+**User(s):**  Analytical user
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As an analytical user, I want to know how my ATS score is calculated so that I can trust the platform.
 
-**Value (Why):**  
+**Value (Why):**  I trust the platform more.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
--  
+-  “How we score” page
+-  Breakdown by categories
+-  Clear explanation of weighting
 
 ---
 
 ## Story 6:
 
-**User(s):**  
+**User(s):**  Busy applicant
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As a busy applicant, I want a fully improved resume so that I don't have to spend too much time.
 
-**Value (Why):**  
+**Value (Why):**  Saves time editing manually.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
+-  “Generate Improved Resume” button
+-  Preserves formatting
+-  Downloadable PDF
 -  
 
 ---
 
 ## Story 7:
 
-**User(s):**  
+**User(s):**  Engineering student
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As an engineering student, I want feedback tailored to my industry so that feedback becomes more relevant.
 
-**Value (Why):**  
+**Value (Why):**  Feedback becomes more relevant.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
+-  User selects target industry
+-  Feedback adjusts accordingly
+-  Industry-specific keywords included
 -  
 
 ---
 
 ## Story 8:
 
-**User(s):**  
+**User(s):**  First time user
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As a first time user, I want to see analysis progress so that I know where I am in the process.
 
-**Value (Why):**  
+**Value (Why):**  I know the app isn’t broken.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
+-  “Parsing resume”
+-  Multi-step loading screen
+-  Completion < 15 seconds target
 -  
 
 ---
@@ -203,39 +200,38 @@ As a __________, I want __________ so that __________.
 
 ## Story 9:
 
-**User(s):**  
+**User(s):**  Premium user
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As a premium user, I want an enhanced AI to review my resume so that I can trust the result.
 
-**Value (Why):**  
+**Value (Why):**  I gain higher trust feedback.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
--  
+-  Pro plan visible
+-  Premium review request button
+-  Review turnaround time displayed
+
 
 ---
 
 ## Story 10:
 
-**User(s):**  
+**User(s):**  Active job seeker
 
 **Description (What):**  
-As a __________, I want __________ so that __________.
+As an active job seeker, I want suggested job listings based on my resume so that I can save time.
 
-**Value (Why):**  
+**Value (Why):**  I save time searching manually.
 
 **Estimate:**  
 
 **Acceptance Criteria:**
--  
--  
--  
--  
+-  Resume skills extracted
+-  Relevant jobs displayed
+-  Filter by location / industry
 
 ---
 
