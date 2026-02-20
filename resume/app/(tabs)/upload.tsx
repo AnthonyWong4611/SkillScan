@@ -28,14 +28,32 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTheme } from '@/contexts/ThemeProvider';
 
 export default function UploadScreen() {
+
   const [selectedFile, setSelectedFile] = useState<PickedImage | null>(null);
   const [picking, setPicking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [username, setUsername] = useState('');
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  // const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const { colors } = useTheme();
+  const slate = colors.slate;
+  const tint = colors.tint;
+  // const colors = Colors[theme];
+  // const slate = (colors as any).slate ?? {};
+  // const tint = colors.tint as string;
+
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const updateTheme = async () => {
+  //       const saved = await AsyncStorage.getItem('theme');
+  //       if (saved === 'light' || saved === 'dark') setTheme(saved);
+  //     };
+  //     updateTheme();
+  //   }, [])
+  // );
 
   useEffect(() => {
     const loadUser = async () => {
@@ -154,6 +172,11 @@ export default function UploadScreen() {
     });
   };
 
+<<<<<<< AWLightDarkTheme
+  const isImage = selectedFile?.mimeType?.startsWith('image/');
+  const busy = picking || submitting;
+
+=======
   const fileName = selectedFile?.name?.toLowerCase() || '';
 
   const isImage =
@@ -170,11 +193,12 @@ export default function UploadScreen() {
   const isSupported = isImage || isPdf; const busy = picking || submitting;
   const tint = colors.tint as string;
   const slate = (colors as any).slate ?? {};
+>>>>>>> main
 
   return (
     <ScrollView
       className="flex-1"
-      style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
+      style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
         paddingTop: 24,
@@ -219,7 +243,10 @@ export default function UploadScreen() {
               Import from LinkedIn
             </Text>
           </TouchableOpacity>
-          <View className="w-full h-px bg-slate-200 my-6" />
+          <View
+            className="w-full h-px my-6"
+            style={{ backgroundColor: slate[100] ?? '#E2E8F0' }}
+          />
           <Text
             className="text-[13px] mb-4"
             style={{ color: slate[500] ?? '#64748B' }}
@@ -404,7 +431,10 @@ export default function UploadScreen() {
       )}
 
       {picking && (
-        <View className="absolute inset-0 bg-white/85 items-center justify-center">
+        <View
+          className="absolute inset-0 items-center justify-center"
+          style={{ backgroundColor: colors.background + 'E6' }} // 90% opacity
+        >
           <ActivityIndicator size="large" color={tint} />
           <Text
             className="mt-3 text-sm"

@@ -1,7 +1,5 @@
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { doc, getDoc } from 'firebase/firestore';
@@ -9,15 +7,18 @@ import { signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from "expo-router";
+import { useTheme } from '@/contexts/ThemeProvider';
 
 export default function ProfileScreen() {
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
-  const slate = (colors as any).slate ?? {};
+
+  const { theme, toggleTheme, colors } = useTheme();
+  const slate = colors.slate ?? {};
+  const router = useRouter();
+
 
   useEffect(() => {
     const u = auth.currentUser;
@@ -50,7 +51,7 @@ export default function ProfileScreen() {
     return (
       <View
         className="flex-1 items-center justify-center"
-        style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
+        style={{ backgroundColor: colors.background }}
       >
         <Text style={{ color: slate[500] }}>Loading…</Text>
       </View>
@@ -62,11 +63,13 @@ export default function ProfileScreen() {
     label,
     showToggle,
     onPress,
+    theme,
   }: {
     icon: keyof typeof Ionicons.glyphMap;
     label: string;
     showToggle?: boolean;
     onPress?: () => void;
+    theme?: 'light' | 'dark';
   }) => (
     <TouchableOpacity
       className="flex-row items-center justify-between py-3.5 px-4"
@@ -88,21 +91,23 @@ export default function ProfileScreen() {
       </View>
       {showToggle ? (
         <View
-          className="w-11 h-[26px] rounded-[13px] p-0.5 justify-center items-end"
-          style={{ backgroundColor: colors.tint as string }}
+          className="w-11 h-[26px] rounded-[13px] p-0.5 justify-center items-center"
+          style={{ backgroundColor: theme === 'dark' ? '#000' : '#EEF2FF' }}
         >
-          <View className="w-[22px] h-[22px] rounded-[11px] bg-white" />
+          <View
+            className="w-[22px] h-[22px] rounded-[11px] bg-white"
+          />
         </View>
       ) : (
         <Ionicons name="chevron-forward" size={20} color={slate[400] ?? '#94A3B8'} />
       )}
+
     </TouchableOpacity>
   );
-  const router = useRouter();
   return (
     <ScrollView
       className="flex-1"
-      style={{ backgroundColor: slate[50] ?? '#F8FAFC' }}
+      style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
         paddingTop: 56,
@@ -114,7 +119,7 @@ export default function ProfileScreen() {
         <View
           className="w-24 h-24 rounded-full items-center justify-center mb-4 border-4 border-white"
           style={[
-            { backgroundColor: slate[200] ?? '#E2E8F0' },
+            { backgroundColor: slate[100] ?? '#E2E8F0' },
             platformStyles.shadowCard,
           ]}
         >
@@ -183,6 +188,28 @@ export default function ProfileScreen() {
           <Row icon="shield-checkmark-outline" label="Privacy & Data" onPress={() => {}} />
         </View>
       </View>
+
+
+      <View className="mb-6">
+        <Text
+          className="text-[11px] font-bold tracking-widest mb-3"
+          style={{ color: slate[400] ?? '#94A3B8' }}
+        >
+          THEME
+        </Text>
+        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+          <Row
+            icon="sunny-outline"
+            label="Light / Dark Mode"
+            showToggle
+            theme={theme}  // still pass current theme
+            onPress={toggleTheme}  // global toggle updates everywhere
+          />
+        </View>
+      </View>
+
+        
+
 
       <TouchableOpacity
         className="flex-row items-center justify-center gap-2 py-4 mt-2"
