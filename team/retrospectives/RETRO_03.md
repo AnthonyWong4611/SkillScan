@@ -175,9 +175,10 @@ Checking each member has 1-2 issues assigned a week
 ## Part 4 – Follow-up on experiment
 
 ### What was the experiment?
-
+The experiment is that when a group member starts working on something, they shoot a simple text, more than just a general title, but more of a short description of what they are working on to avoid confusions and boost productivity.
 
 ### What Happened?
-
+Compare to the previous experiment, this boost more communications among the group members and since the group is only 7 people, it is more efficient using text as it basically guarentees that everyone will see the text. It is sometimes a bit annoying as when teammembers starts to work on something they have to do some extra work of summerizing the work.
 
 ### Did the Change Helped Move Towards the Goal?
+The change helped move towards the Goal, as it greatly helped all team members to have an clear idea on what is each other working on, and avoiding excess works and helped boost communications within the group.
