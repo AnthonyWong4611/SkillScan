@@ -1,9 +1,46 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, Pressable, Alert, ScrollView, Modal } from "react-native";
+import { auth } from "@/constants/firebase";
+import { updateUserProfile } from "@/types/updateUserProfile";
+import {
+  updateProfile,
+  updateEmail,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  reload,
+} from "firebase/auth";
+
+
+
 
 export default function Profile() {
-  const [username, setUsername] = useState("tester");
-  const [email, setEmail] = useState("tester@example.com");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    // initialize from currentUser if already loaded
+    const u = auth.currentUser;
+    if (u) {
+      setUsername(u.displayName ?? "");
+      setEmail(u.email ?? "");
+    }
+
+    // subscribe to auth changes
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setUsername(user.displayName ?? "");
+        setEmail(user.email ?? "");
+      } else {
+        setUsername("");
+        setEmail("");
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const [loading, setLoading] = useState(false);
 
@@ -26,11 +63,39 @@ export default function Profile() {
       return Alert.alert("Invalid email", "Enter a valid email.");
     }
 
+    const user = auth.currentUser;
+    if (!user) return Alert.alert("Not signed in", "No authenticated user.");
+
     try {
       setLoading(true);
-      // TODO: Replace with API call
-      await new Promise((r) => setTimeout(r, 800));
-      Alert.alert("Saved", "Profile updated.");
+
+      // update display name if changed
+      if (user.displayName !== username) {
+        await updateProfile(user, { displayName: username });
+      }
+
+      // update email if changed (may require recent login)
+      if (user.email !== email) {
+        try {
+          await updateEmail(user, email);
+        } catch (err: any) {
+          if (err?.code === "auth/requires-recent-login") {
+            Alert.alert(
+              "Re-authentication required",
+              "To change your email, please re-login and try again."
+            );
+            return;
+          }
+          throw err;
+        }
+      }
+
+
+      await updateUserProfile(user.uid, username, email);
+      await reload(user);
+      Alert.alert("Profile updated");
+    } catch (e: any) {
+      Alert.alert("Error", e?.message || "Failed to update profile.");
     } finally {
       setLoading(false);
     }
@@ -42,10 +107,18 @@ export default function Profile() {
     if (newPassword.length < 8) return Alert.alert("Password must be 8+ characters");
     if (newPassword !== confirmNewPassword) return Alert.alert("Passwords don’t match");
 
+    const user = auth.currentUser;
+    if (!user) return Alert.alert("Not signed in", "No authenticated user.");
+
     try {
       setPwLoading(true);
-      // TODO: Replace with API call
-      await new Promise((r) => setTimeout(r, 800));
+
+      // Reauthenticate first
+      const cred = EmailAuthProvider.credential(user.email || "", currentPassword);
+      await reauthenticateWithCredential(user, cred);
+
+      // Then update password
+      await updatePassword(user, newPassword);
 
       Alert.alert("Saved", "Password updated.");
 
@@ -53,6 +126,8 @@ export default function Profile() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmNewPassword("");
+    } catch (e: any) {
+      Alert.alert("Error", e?.message || "Failed to update password.");
     } finally {
       setPwLoading(false);
     }
