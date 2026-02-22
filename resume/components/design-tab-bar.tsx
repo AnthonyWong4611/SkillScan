@@ -1,6 +1,5 @@
 import { platformStyles } from '@/constants/platform-styles';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/contexts/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -24,13 +23,12 @@ const NOTCH_R = 40;
 const TAB_BAR_TOP_PADDING = 16;
 
 export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const tint = colors.tint as string;
   const inactive = colors.tabIconDefault ?? '#94A3B8';
-  const barBg = Platform.OS === 'ios' ? '#fff' : '#fff';
+  const barBg = colors.card ?? colors.background;
   const cx = screenWidth / 2;
   const h = 120;
   const path = [
@@ -49,10 +47,13 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
       style={{
         paddingBottom: Math.max(insets.bottom, 16) + 8,
         paddingTop: TAB_BAR_TOP_PADDING,
-        backgroundColor: 'transparent',
+        backgroundColor: barBg,
       }}
     >
-      <View style={[StyleSheet.absoluteFill, { height: h }]} pointerEvents="none">
+      <View
+        style={[StyleSheet.absoluteFill, { height: h, backgroundColor: barBg }]}
+        pointerEvents="none"
+      >
         <Svg width={screenWidth} height={h} style={{ position: 'absolute', top: 0, left: 0 }}>
           <Path fill={barBg} d={path} />
         </Svg>
@@ -83,8 +84,11 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
               activeOpacity={0.85}
             >
               <View
-                className="w-16 h-16 rounded-full items-center justify-center border-4 border-white"
-                style={[platformStyles.shadowCardTint, { backgroundColor: tint, shadowColor: tint }]}
+                className="w-16 h-16 rounded-full items-center justify-center border-4"
+                style={[
+                  platformStyles.shadowCardTint,
+                  { backgroundColor: tint, shadowColor: tint, borderColor: barBg },
+                ]}
               >
                 <Ionicons name={iconName} size={28} color="#fff" />
               </View>
