@@ -52,9 +52,7 @@
 **Description (What):**  
 As a job seeker, I want to paste a job description so that my resume can be evaluated against it .
 
-**Value (Why):**  I can tailor my resume to specific roles and increase interview chances.
-
-**Estimate:**  
+**Value (Why):**  I can tailor my resume to specific roles and increase interview chances. 
 
 **Acceptance Criteria:**
 -  User can paste job description 
@@ -71,9 +69,7 @@ As a job seeker, I want to paste a job description so that my resume can be eval
 **Description (What):**  
 As a student, I want to save multiple resume versions so that I can compare them.
 
-**Value (Why):**  
-
-**Estimate:**  I can track improvement over time.
+**Value (Why):**  I can track improvement over time.
 
 **Acceptance Criteria:**
 -  Multiple resumes stored per account
@@ -92,8 +88,6 @@ As a mobile user, I want to have a short summary so that I can avoid reading ful
 
 **Value (Why):**  I avoid being overwhelmed.
 
-**Estimate:**  
-
 **Acceptance Criteria:**
 -  “Quick Summary” section at top
 -  Expand/collapse detailed sections
@@ -109,8 +103,6 @@ As a mobile user, I want to have a short summary so that I can avoid reading ful
 As a resume editor, I want to see comments attached to specific resume sections so that I can quickly navigate.
 
 **Value (Why):**  I know exactly what to fix.
-
-**Estimate:**  
 
 **Acceptance Criteria:**
 -  Resume preview shown
@@ -128,8 +120,6 @@ As an analytical user, I want to know how my ATS score is calculated so that I c
 
 **Value (Why):**  I trust the platform more.
 
-**Estimate:**  
-
 **Acceptance Criteria:**
 -  “How we score” page
 -  Breakdown by categories
@@ -144,9 +134,7 @@ As an analytical user, I want to know how my ATS score is calculated so that I c
 **Description (What):**  
 As a busy applicant, I want a fully improved resume so that I don't have to spend too much time.
 
-**Value (Why):**  Saves time editing manually.
-
-**Estimate:**  
+**Value (Why):**  Saves time editing manually.  
 
 **Acceptance Criteria:**
 -  “Generate Improved Resume” button
@@ -165,8 +153,6 @@ As an engineering student, I want feedback tailored to my industry so that feedb
 
 **Value (Why):**  Feedback becomes more relevant.
 
-**Estimate:**  
-
 **Acceptance Criteria:**
 -  User selects target industry
 -  Feedback adjusts accordingly
@@ -183,8 +169,6 @@ As an engineering student, I want feedback tailored to my industry so that feedb
 As a first time user, I want to see analysis progress so that I know where I am in the process.
 
 **Value (Why):**  I know the app isn’t broken.
-
-**Estimate:**  
 
 **Acceptance Criteria:**
 -  “Parsing resume”
@@ -207,8 +191,6 @@ As a premium user, I want an enhanced AI to review my resume so that I can trust
 
 **Value (Why):**  I gain higher trust feedback.
 
-**Estimate:**  
-
 **Acceptance Criteria:**
 -  Pro plan visible
 -  Premium review request button
@@ -225,8 +207,6 @@ As a premium user, I want an enhanced AI to review my resume so that I can trust
 As an active job seeker, I want suggested job listings based on my resume so that I can save time.
 
 **Value (Why):**  I save time searching manually.
-
-**Estimate:**  
 
 **Acceptance Criteria:**
 -  Resume skills extracted
