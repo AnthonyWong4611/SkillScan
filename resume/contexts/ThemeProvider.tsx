@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { Colors } from '@/constants/theme';
 import { useColorScheme as useSystemColorScheme } from 'react-native'; // system scheme
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type ThemeType = 'light' | 'dark';
 
@@ -10,7 +11,13 @@ interface ThemeContextType {
   colors: typeof Colors.light;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+interface ThemeContextType {
+  theme: ThemeType;
+  toggleTheme: () => void;
+  colors: typeof Colors.light;
+}
+
+export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   // get system theme
@@ -18,6 +25,23 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const initialTheme: ThemeType = systemScheme === 'dark' ? 'dark' : 'light';
 
   const [theme, setTheme] = useState<ThemeType>(initialTheme);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') setTheme(saved);
+      } finally {
+        setHydrated(true);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.setItem('theme', theme).catch(() => {});
+  }, [theme, hydrated]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
