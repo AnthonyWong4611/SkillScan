@@ -62,13 +62,9 @@ export default function ProfileScreen() {
   const AnimatedToggle = ({
     value,
     onChange,
-    onColor = "#4F46E5",
-    offColor = "#E2E8F0",
   }: {
     value: boolean;
     onChange: (next: boolean) => void;
-    onColor?: string;
-    offColor?: string;
   }) => {
     const width = 44;
     const height = 26;
@@ -95,7 +91,7 @@ export default function ProfileScreen() {
 
     const backgroundColor = t.interpolate({
       inputRange: [0, 1],
-      outputRange: [offColor, onColor],
+      outputRange: [colors.slate[100], colors.tint],
     });
 
     return (
@@ -115,7 +111,7 @@ export default function ProfileScreen() {
               width: knob,
               height: knob,
               borderRadius: knob / 2,
-              backgroundColor: "#fff",
+              backgroundColor: colors.background,
               transform: [{ translateX }],
             }}
           />
@@ -151,9 +147,9 @@ export default function ProfileScreen() {
         <View className="flex-row items-center gap-3">
           <View
             className="w-9 h-9 rounded-[10px] items-center justify-center"
-            style={{ backgroundColor: slate[100] ?? '#F1F5F9' }}
+            style={{ backgroundColor: slate[100] }}
           >
-            <Ionicons name={icon} size={18} color={slate[600] ?? '#475569'} />
+            <Ionicons name={icon} size={18} color={slate[600]} />
           </View>
 
         <Text className="text-sm font-medium" style={{ color: colors.text }}>
@@ -167,7 +163,7 @@ export default function ProfileScreen() {
             onChange={toggle.onChange}
           />
         ) : (
-          <Ionicons name="chevron-forward" size={20} color={slate[400] ?? '#94A3B8'} />
+          <Ionicons name="chevron-forward" size={20} color={slate[400]} />
         )}
         </Container>
     )
@@ -207,7 +203,7 @@ export default function ProfileScreen() {
         </Text>
         <Text
           className="text-sm mt-1"
-          style={{ color: slate[500] ?? '#64748B' }}
+          style={{ color: slate[500] }}
         >
           {username ? `@${username}` : 'SkillScan user'}
         </Text>
@@ -215,13 +211,13 @@ export default function ProfileScreen() {
           <View
             className="px-3 py-1.5 rounded-[20px]"
             style={{
-              backgroundColor: (colors as any).indigo?.[50] ?? '#EEF2FF',
+              backgroundColor: (colors as any).indigo[50],
             }}
           >
             <Text
               className="text-xs font-semibold"
               style={{
-                color: (colors as any).indigo?.[600] ?? '#4F46E5',
+                color: (colors as any).indigo[600],
               }}
             >
               Pro Plan
@@ -233,13 +229,19 @@ export default function ProfileScreen() {
       <View className="mb-6">
         <Text
           className="text-[11px] font-bold tracking-widest mb-3"
-          style={{ color: slate[400] ?? '#94A3B8' }}
+          style={{ color: slate[400] }}
         >
           ACCOUNT
         </Text>
-        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+        <View
+          className="rounded-2xl border overflow-hidden"
+          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+        >
           <Row icon="person-outline" label="Personal Info" onPress={() => router.push("/profile")} />
-          <View className="h-px bg-slate-50 ml-16" />
+          <View
+            className="h-px ml-16"
+            style={{ backgroundColor: slate[50] }}
+          />
           <Row icon="briefcase-outline" label="Career Goals" onPress={() => {}} />
         </View>
       </View>
@@ -247,11 +249,14 @@ export default function ProfileScreen() {
       <View className="mb-6">
         <Text
           className="text-[11px] font-bold tracking-widest mb-3"
-          style={{ color: slate[400] ?? '#94A3B8' }}
+          style={{ color: slate[400] }}
         >
           ACTIVITY
         </Text>
-        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+        <View
+          className="rounded-2xl border overflow-hidden"
+          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+        >
           <Row
             icon="document-text-outline"
             label="Resume History"
@@ -263,17 +268,23 @@ export default function ProfileScreen() {
       <View className="mb-6">
         <Text
           className="text-[11px] font-bold tracking-widest mb-3"
-          style={{ color: slate[400] ?? '#94A3B8' }}
+          style={{ color: slate[400] }}
         >
           SETTINGS
         </Text>
-        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+        <View
+          className="rounded-2xl border overflow-hidden"
+          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+        >
           <Row icon="notifications-outline" label="Notifications"
             toggle={{
               value: isNotificationsEnabled,
               onChange: setIsNotificationsEnabled,
             }} />
-          <View className="h-px bg-slate-50 ml-16" />
+          <View
+            className="h-px ml-16"
+            style={{ backgroundColor: slate[50] }}
+          />
           <Row icon="shield-checkmark-outline" label="Privacy & Data" onPress={() => {}} />
         </View>
       </View>
@@ -282,11 +293,14 @@ export default function ProfileScreen() {
       <View className="mb-6">
         <Text
           className="text-[11px] font-bold tracking-widest mb-3"
-          style={{ color: slate[400] ?? '#94A3B8' }}
+          style={{ color: slate[400] }}
         >
           THEME
         </Text>
-        <View className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
+        <View
+          className="rounded-2xl border overflow-hidden"
+          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+        >
           <Row
             icon="sunny-outline"
             label="Light / Dark Mode"
