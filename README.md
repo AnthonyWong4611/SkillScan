@@ -78,6 +78,26 @@ pnpm start
 2. Start the Expo app (`pnpm start`).
 3. Open the app in Expo Go or a simulator, upload a resume, and confirm a feedback response is returned.
 
+## Running checks locally
+
+These are the same checks that run in CI. Fix any failures before pushing.
+
+### Frontend (from `resume/`)
+```bash
+cd resume
+pnpm install
+pnpm run lint       # ESLint via expo lint
+pnpm run typecheck  # TypeScript type-check (tsc --noEmit)
+```
+
+### Backend (from `resume/backend/`)
+```bash
+cd resume/backend
+uv sync --dev
+uv run ruff check .        # Lint with ruff
+uv run pytest tests/ -v    # Smoke tests (no API key needed)
+```
+
 ## Project Description
 This project is a cross-platform mobile application that helps users evaluate and improve their resumes using Gemini feedback. The app allows users to upload a resume in either PDF or image format, after which the resume is analyzed using Google Gemini to generate a structured rating and feedback. The goal is to provide quick, accessible, and actionable resume insights for students and job seekers directly from their mobile devices.
 
