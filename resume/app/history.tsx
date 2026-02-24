@@ -13,7 +13,7 @@ export default function HistoryScreen() {
   useEffect(() => {
     if (!user) return;
     fetchResumes(user.uid).then(setResumes);
-  }, []);
+  }, [user]);
 
   if (!resumes.length) {
     return (

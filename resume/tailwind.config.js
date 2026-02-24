@@ -4,11 +4,18 @@ module.exports = {
     './app/**/*.{js,jsx,ts,tsx}',
     './components/**/*.{js,jsx,ts,tsx}',
   ],
+  // Use class-based dark mode so NativeWind can control it via theme
+  darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      // Align Tailwind color tokens with Colors.light in theme.ts
       colors: {
+        text: '#0F172A',
+        background: '#ffffff',
         tint: '#4F46E5',
+        icon: '#64748B',
+        surface: '#F8FAFC',
         card: '#FAFBFC',
         slate: {
           50: '#F8FAFC',
@@ -16,8 +23,19 @@ module.exports = {
           400: '#94A3B8',
           500: '#64748B',
           600: '#475569',
+          700: '#334155',
           900: '#0F172A',
         },
+        indigo: {
+          50: '#EEF2FF',
+          100: '#E0E7FF',
+          600: '#4F46E5',
+        },
+        orange: { 50: '#FFF7ED', 700: '#C2410C' },
+        red: { 100: '#FEE2E2', 600: '#DC2626' },
+        amber: { 100: '#FEF3C7', 600: '#D97706' },
+        blue: { 100: '#DBEAFE', 600: '#2563EB' },
+        green: { 100: '#D1FAE5', 600: '#059669' },
       },
       // Use Tailwind-compatible scale so w-8 = 32px, p-4 = 16px (1 unit = 4px)
       spacing: {
