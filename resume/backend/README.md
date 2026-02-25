@@ -19,6 +19,9 @@ Create a `.env` file in this directory:
 
 ```
 GEMINI_API_KEY=your_key_here
+ADZUNA_APP_ID=your_adzuna_app_id
+ADZUNA_APP_KEY=your_adzuna_app_key
+ADZUNA_COUNTRY=us
 ```
 
 ## Run the server
@@ -38,7 +41,19 @@ PORT=5050 uv run python server.py
 No need to activate a venv — `uv run` uses the project environment. Server runs at `http://0.0.0.0:5050` (default port 5050).
 
 - **GET /** — health check (`"backend alive"`)
-- **POST /analyze** — form field `file` (PDF or image); returns JSON with `overall`, `strengths`, `weaknesses`, `improvements`, `rewrite_example`
+- **POST /analyze** — form field `file` (PDF or image); returns JSON with:
+  - `score`, `ats_score`, `overall`
+  - `strengths`, `weaknesses`, `improvements`, `rewrite_example`
+  - `target_roles`, `role_domain`, `role_keywords`
+- **POST /jobs/recommendations** — JSON body:
+  - `query` (string, optional)
+  - `targetRoles` (string[], optional)
+  - `roleKeywords` (string[], optional)
+  - `location` (string, optional)
+  - `resultsPerPage` (number, optional, clamped to 5-10)
+  - `page` (number, optional, default `1`)
+  Returns:
+  - `recommendations`: normalized Adzuna listings with `title`, `company`, `location`, `applyUrl`, `source`, `postedAt`, `summary`, `logoUrl`
 
 ## Production
 

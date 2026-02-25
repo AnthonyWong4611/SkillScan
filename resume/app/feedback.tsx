@@ -1,19 +1,19 @@
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
 import { ThemedText } from '@/components/themed-text';
-import { LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
+import { JOB_RECOMMENDATIONS_ENDPOINT, LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
 import { platformStyles } from '@/constants/platform-styles';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { FeedbackData, PriorityAction } from '@/types/feedback';
+import type { JobRecommendation } from '@/types/jobs';
 import { buildPriorityActions } from '@/utils/feedback';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { auth } from '@/constants/firebase';
+import { Alert, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { auth, db } from '@/constants/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/constants/firebase';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   red: '#FEE2E2',
@@ -73,13 +73,62 @@ function ActionCard({
   );
 }
 
+function parseJobs(raw: string | undefined): JobRecommendation[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function buildJobQuery(data: FeedbackData): string {
+  const strengths = Array.isArray(data.strengths) ? data.strengths : [];
+  const improvements = Array.isArray(data.improvements) ? data.improvements : [];
+  const base = [data.overall, strengths[0], improvements[0]]
+    .filter((part) => typeof part === 'string' && part.trim().length > 0)
+    .join(' ')
+    .trim();
+  if (!base) return 'professional roles';
+  return base.slice(0, 180);
+}
+
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string');
+}
+
+async function openExternalUrl(url: string) {
+  const target = (url || '').trim();
+  if (!target) {
+    Alert.alert('Invalid link', 'This job link is missing.');
+    return;
+  }
+  try {
+    const supported = await Linking.canOpenURL(target);
+    if (!supported) {
+      Alert.alert('Cannot open link', 'No app is available to open this URL on this device.');
+      return;
+    }
+    await Linking.openURL(target);
+  } catch (error) {
+    console.error('Failed to open external URL:', target, error);
+    Alert.alert('Link error', 'Unable to open this job link right now.');
+  }
+}
+
 export default function FeedbackScreen() {
-  const { feedback, resumeId } = useLocalSearchParams<{
+  const { feedback, resumeId, jobs } = useLocalSearchParams<{
     feedback?: string;
     resumeId?: string;
+    jobs?: string;
   }>();
   const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(
     feedback ?? null
+  );
+  const [jobRecommendations, setJobRecommendations] = React.useState<JobRecommendation[]>(
+    parseJobs(jobs)
   );
 
   useEffect(() => {
@@ -94,6 +143,9 @@ export default function FeedbackScreen() {
         const saved = snap.data();
         if (saved.feedback) {
           setLoadedFeedback(saved.feedback);
+        }
+        if (Array.isArray(saved.jobRecommendations)) {
+          setJobRecommendations(saved.jobRecommendations as JobRecommendation[]);
         }
       }
     };
@@ -133,6 +185,46 @@ export default function FeedbackScreen() {
       AsyncStorage.setItem(LAST_FEEDBACK_STORAGE_KEY, feedback);
     }
   }, [feedback]);
+
+  useEffect(() => {
+    const fetchJobsFallback = async () => {
+      const hasJobs = jobRecommendations.length > 0;
+      const logosMissing =
+        hasJobs && jobRecommendations.every((job) => !job.logoUrl || job.logoUrl.length === 0);
+      if (hasJobs && !logosMissing) return;
+      if (!loadedFeedback) return;
+
+      let parsed: FeedbackData = {};
+      try {
+        parsed = JSON.parse(loadedFeedback);
+      } catch {
+        return;
+      }
+
+      try {
+        const response = await fetch(JOB_RECOMMENDATIONS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: buildJobQuery(parsed),
+            targetRoles: toStringArray(parsed.target_roles),
+            roleKeywords: toStringArray(parsed.role_keywords),
+            resultsPerPage: 8,
+          }),
+        });
+
+        if (!response.ok) return;
+        const payload = await response.json().catch(() => ({}));
+        if (Array.isArray(payload?.recommendations)) {
+          setJobRecommendations(payload.recommendations as JobRecommendation[]);
+        }
+      } catch {
+        // Non-blocking fallback; keep the feedback page usable.
+      }
+    };
+
+    fetchJobsFallback();
+  }, [jobRecommendations, loadedFeedback]);
 
   return (
     <View className="flex-1" style={{ backgroundColor: surfaceBg }}>
@@ -219,6 +311,58 @@ export default function FeedbackScreen() {
             <ThemedText className="text-base leading-6">{rewriteExample}</ThemedText>
           </View>
         )}
+
+        <View
+          className="rounded-2xl p-4 mb-4"
+          style={[{ backgroundColor: cardBg }, platformStyles.shadowFileCard]}
+        >
+          <ThemedText type="subtitle" className="mb-2.5">
+            Recommended jobs
+          </ThemedText>
+          {jobRecommendations.length > 0 ? (
+            jobRecommendations.slice(0, 10).map((job) => (
+              <TouchableOpacity
+                key={job.id}
+                className="flex-row items-center rounded-xl p-3 mb-2.5 border border-slate-100"
+                onPress={() => {
+                  void openExternalUrl(job.applyUrl);
+                }}
+                activeOpacity={0.85}
+              >
+                {job.logoUrl ? (
+                  <Image
+                    source={{ uri: job.logoUrl }}
+                    className="w-11 h-11 rounded-lg mr-3"
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View
+                    className="w-11 h-11 rounded-lg mr-3 items-center justify-center"
+                    style={{ backgroundColor: '#EEF2FF' }}
+                  >
+                    <Ionicons name="briefcase-outline" size={18} color="#3730A3" />
+                  </View>
+                )}
+
+                <View className="flex-1">
+                  <ThemedText type="defaultSemiBold" numberOfLines={1}>
+                    {job.title}
+                  </ThemedText>
+                  <ThemedText className="text-xs mt-0.5" style={{ color: colors.icon }}>
+                    {job.company}
+                    {job.location ? ` • ${job.location}` : ''}
+                  </ThemedText>
+                </View>
+
+                <Ionicons name="open-outline" size={18} color={colors.icon} />
+              </TouchableOpacity>
+            ))
+          ) : (
+            <ThemedText className="text-sm" style={{ color: colors.icon }}>
+              No job recommendations yet for this resume.
+            </ThemedText>
+          )}
+        </View>
 
         <View className="flex-row gap-3 mt-6">
           <TouchableOpacity
