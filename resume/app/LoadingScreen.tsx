@@ -1,4 +1,4 @@
-import { ANALYZE_ENDPOINT } from '@/constants/api';
+import { ANALYZE_ENDPOINT, JOB_RECOMMENDATIONS_ENDPOINT } from '@/constants/api';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -11,8 +11,26 @@ import {
 } from 'react-native';
 import { auth } from '@/constants/firebase';
 import { saveResume } from '@/utils/resumeUtils';
+import type { JobRecommendation } from '@/types/jobs';
 
 const STEPS = ['Uploading resume…', 'Analyzing keywords & ATS…', 'Almost there…'];
+
+function buildJobQuery(data: any): string {
+  const strengths = Array.isArray(data?.strengths) ? data.strengths : [];
+  const improvements = Array.isArray(data?.improvements) ? data.improvements : [];
+  const base = [data?.overall, strengths[0], improvements[0]]
+    .filter((part) => typeof part === 'string' && part.trim().length > 0)
+    .join(' ')
+    .trim();
+
+  if (!base) return 'professional roles';
+  return base.slice(0, 180);
+}
+
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string');
+}
 
 export default function LoadingScreen() {
   const { uri, name, type } = useLocalSearchParams<{
@@ -104,15 +122,41 @@ export default function LoadingScreen() {
         return;
       }
 
+      let jobRecommendations: JobRecommendation[] = [];
+      try {
+        const jobsResponse = await fetch(JOB_RECOMMENDATIONS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: buildJobQuery(data),
+            targetRoles: toStringArray(data?.target_roles),
+            roleKeywords: toStringArray(data?.role_keywords),
+            resultsPerPage: 8,
+          }),
+        });
+
+        if (jobsResponse.ok) {
+          const jobsData = await jobsResponse.json().catch(() => ({}));
+          if (Array.isArray(jobsData?.recommendations)) {
+            jobRecommendations = jobsData.recommendations;
+          }
+        }
+      } catch (jobsError) {
+        console.error('Job recommendation fetch failed:', jobsError);
+      }
+
+      let savedResumeId: string | null = null;
       try {
         const user = auth.currentUser;
         if (user) {
-          await saveResume(user.uid, {
+          savedResumeId = await saveResume(user.uid, {
             fileName: name ?? 'resume.pdf',
             storagePath: '',
             fileType: type ?? 'application/pdf',
             feedback: JSON.stringify(data),
             score: data.score ?? null,
+            jobRecommendations,
+            jobRecommendationsFetchedAt: new Date().toISOString(),
             version: 1,
           });
         }
@@ -122,7 +166,11 @@ export default function LoadingScreen() {
 
       router.replace({
         pathname: '/feedback',
-        params: { feedback: JSON.stringify(data) },
+        params: {
+          feedback: JSON.stringify(data),
+          jobs: JSON.stringify(jobRecommendations),
+          ...(savedResumeId ? { resumeId: savedResumeId } : {}),
+        },
       });
     } catch (e) {
       console.error(e);

@@ -5,9 +5,6 @@ import {
 } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Platform } from 'react-native';
 import {
   PickedImage,
   pickDocument,
@@ -27,8 +24,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Platform,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/contexts/ThemeProvider';
 
 export default function UploadScreen() {
@@ -172,11 +169,6 @@ export default function UploadScreen() {
     });
   };
 
-<<<<<<< AWLightDarkTheme
-  const isImage = selectedFile?.mimeType?.startsWith('image/');
-  const busy = picking || submitting;
-
-=======
   const fileName = selectedFile?.name?.toLowerCase() || '';
 
   const isImage =
@@ -190,10 +182,7 @@ export default function UploadScreen() {
     selectedFile?.mimeType === 'application/pdf' ||
     fileName.endsWith('.pdf');
 
-  const isSupported = isImage || isPdf; const busy = picking || submitting;
-  const tint = colors.tint as string;
-  const slate = (colors as any).slate ?? {};
->>>>>>> main
+  const busy = picking || submitting;
 
   return (
     <ScrollView

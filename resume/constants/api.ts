@@ -6,8 +6,11 @@ export const ANALYZE_API_BASE =
   (typeof process !== 'undefined' &&
     process.env?.EXPO_PUBLIC_ANALYZE_API_URL) ||
   'https://skillscan-backend.onrender.com';
+  // for local testing, use below
+  // 'http://127.0.0.1:5050';
 
 export const ANALYZE_ENDPOINT = `${ANALYZE_API_BASE}/analyze`;
+export const JOB_RECOMMENDATIONS_ENDPOINT = `${ANALYZE_API_BASE}/jobs/recommendations`;
 
 /** Max file size for upload (bytes). 10 MB. */
 export const MAX_RESUME_SIZE_BYTES = 10 * 1024 * 1024;
