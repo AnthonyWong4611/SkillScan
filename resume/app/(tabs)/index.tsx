@@ -1,10 +1,10 @@
 import { DesignActionCard } from '@/components/design-action-card';
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
+import { useTheme } from '@/contexts/ThemeProvider';
 import { LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { FeedbackData } from '@/types/feedback';
 import { buildPriorityActions } from '@/utils/feedback';
 import { doc, getDoc } from 'firebase/firestore';
@@ -50,7 +50,7 @@ function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
       <TouchableOpacity
         className="flex-row items-center justify-center gap-2 w-full py-4 px-6 rounded-2xl"
         style={[
-          { backgroundColor: (colors as any).slate?.[900] ?? '#0F172A' },
+          { backgroundColor: colors.tint as string },
           platformStyles.shadowCta,
         ]}
         onPress={() => router.push('/(tabs)/upload')}
@@ -233,19 +233,7 @@ export default function HomeScreen() {
   const [username, setUsername] = useState('');
   const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
   // const colorScheme = useColorScheme();
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-
-  useEffect(() => {
-    const loadTheme = async () => {
-      const saved = await AsyncStorage.getItem('theme');
-      if (saved === 'light' || saved === 'dark') {
-        setTheme(saved);
-      }
-    };
-    loadTheme();
-  }, []);
-
-  const colors = Colors[theme];
+  const { theme, colors } = useTheme();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {

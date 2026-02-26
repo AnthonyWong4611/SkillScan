@@ -36,8 +36,6 @@ export default function UploadScreen() {
   const [username, setUsername] = useState('');
   // const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const { colors } = useTheme();
-  const slate = colors.slate;
-  const tint = colors.tint;
   // const colors = Colors[theme];
   // const slate = (colors as any).slate ?? {};
   // const tint = colors.tint as string;
@@ -169,6 +167,7 @@ export default function UploadScreen() {
     });
   };
 
+
   const fileName = selectedFile?.name?.toLowerCase() || '';
 
   const isImage =
@@ -182,7 +181,10 @@ export default function UploadScreen() {
     selectedFile?.mimeType === 'application/pdf' ||
     fileName.endsWith('.pdf');
 
+  const isSupported = isImage || isPdf;
   const busy = picking || submitting;
+  const tint = colors.tint as string;
+  const slate = (colors as any).slate ?? {};
 
   return (
     <ScrollView
