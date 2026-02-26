@@ -13,8 +13,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Alert, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { auth, db } from '@/constants/firebase';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { auth , db } from '@/constants/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
