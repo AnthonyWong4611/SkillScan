@@ -1,7 +1,7 @@
 import { platformStyles } from '@/constants/platform-styles';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
@@ -65,22 +65,25 @@ export default function FloatingUploadButton({ onPicked }: Props) {
     }
   };
 
-  const snapToSidebar = (rawX: number, rawY: number) => {
-    const maxX = SCREEN_W - btnSize.w - margin;
-    const maxY = SCREEN_H - btnSize.h - margin;
+  const snapToSidebar = useCallback(
+    (rawX: number, rawY: number) => {
+      const maxX = SCREEN_W - btnSize.w - margin;
+      const maxY = SCREEN_H - btnSize.h - margin;
 
-    const clampedY = clamp(rawY, margin, maxY);
+      const clampedY = clamp(rawY, margin, maxY);
 
-    const mid = SCREEN_W / 2;
-    const targetX = rawX + btnSize.w / 2 < mid ? margin : maxX;
+      const mid = SCREEN_W / 2;
+      const targetX = rawX + btnSize.w / 2 < mid ? margin : maxX;
 
-    last.current = { x: targetX, y: clampedY };
+      last.current = { x: targetX, y: clampedY };
 
-    Animated.spring(pos, {
-      toValue: { x: targetX, y: clampedY },
-      useNativeDriver: false,
-    }).start();
-  };
+      Animated.spring(pos, {
+        toValue: { x: targetX, y: clampedY },
+        useNativeDriver: false,
+      }).start();
+    },
+    [btnSize.h, btnSize.w, pos]
+  );
 
   const panResponder = useMemo(
     () =>
@@ -101,7 +104,7 @@ export default function FloatingUploadButton({ onPicked }: Props) {
           snapToSidebar(rawX, rawY);
         },
       }),
-    [btnSize.h, btnSize.w, pos]
+    [pos, snapToSidebar]
   );
 
   return (
