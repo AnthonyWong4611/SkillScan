@@ -6,6 +6,9 @@ export type FeedbackData = {
   weaknesses?: string[];
   improvements?: string[];
   rewrite_example?: string;
+  target_roles?: string[];
+  role_domain?: string;
+  role_keywords?: string[];
   error?: string;
 };
 
