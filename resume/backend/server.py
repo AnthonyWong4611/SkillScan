@@ -166,10 +166,12 @@ def analyze():
             except Exception as repair_error:
                 print("Repair failed:", repair_error)
                 return jsonify({"error": "Invalid model output"}), 502
+            print("Parse failed:",e, text)
+            return jsonify({"error": "Invalid model output"})
 
     except Exception as e:
-        print("ERROR:", e)
-        return jsonify({"error": str(e)}), 500
+        print("ERROR:", e, text)
+        return jsonify({"error": str(e), "text": text}), 500
 
 def _normalize_adzuna_item(item):
     apply_url = item.get("redirect_url")

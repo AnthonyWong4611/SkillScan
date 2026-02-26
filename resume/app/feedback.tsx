@@ -13,6 +13,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Alert, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { auth, db } from '@/constants/firebase';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { auth , db } from '@/constants/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
@@ -175,13 +177,20 @@ export default function FeedbackScreen() {
   const surfaceBg = colors.surface ?? colors.background;
 
   useEffect(() => {
-    if (
-      feedback &&
-      !data.error &&
-      (data.score != null ||
-        (data.improvements?.length ?? 0) > 0 ||
-        (data.weaknesses?.length ?? 0) > 0)
-    ) {
+    if (!feedback) return;
+
+    let parsed: FeedbackData;
+    try {
+      parsed = JSON.parse(feedback);
+    } catch {
+      return;
+    }
+
+    const hasScore = parsed.score != null;
+    const hasImprovements = (parsed.improvements?.length ?? 0) > 0;
+    const hasWeaknesses = (parsed.weaknesses?.length ?? 0) > 0;
+
+    if (!parsed.error && (hasScore || hasImprovements || hasWeaknesses)) {
       AsyncStorage.setItem(LAST_FEEDBACK_STORAGE_KEY, feedback);
     }
   }, [feedback]);

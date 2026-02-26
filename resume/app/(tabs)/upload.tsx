@@ -5,6 +5,15 @@ import {
 } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { Platform ,
+  ActivityIndicator,
+  Alert,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   PickedImage,
   pickDocument,
@@ -180,8 +189,6 @@ export default function UploadScreen() {
   const isPdf =
     selectedFile?.mimeType === 'application/pdf' ||
     fileName.endsWith('.pdf');
-
-  const isSupported = isImage || isPdf;
   const busy = picking || submitting;
   const tint = colors.tint as string;
   const slate = (colors as any).slate ?? {};
