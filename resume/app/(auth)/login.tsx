@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { View, TextInput, Button, Alert, Text, Pressable } from 'react-native';
+import { View, TextInput, Alert, Text, Pressable , Image } from 'react-native';
 import { useRouter } from "expo-router";
-import { Image } from "react-native";
 
 
 
@@ -48,7 +47,7 @@ export default function LoginScreen() {
     });
 
     return unsub;
-  }, []);
+  }, [router]);
 
   return (
     <View className="flex-1 bg-white justify-center px-6">

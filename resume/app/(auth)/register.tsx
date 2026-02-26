@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, TextInput, Button, Alert, Text, Pressable } from 'react-native';
+import { View, TextInput, Alert, Text, Pressable } from 'react-native';
 import { useRouter } from "expo-router";
 
 import {

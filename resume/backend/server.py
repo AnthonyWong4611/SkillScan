@@ -110,12 +110,12 @@ def analyze():
             parsed = json.loads(text)
             return jsonify(parsed)
         except Exception as e:
-            print("Parse failed:", text)
+            print("Parse failed:",e, text)
             return jsonify({"error": "Invalid model output"})
 
     except Exception as e:
-        print("ERROR:", e)
-        return jsonify({"error": str(e)}), 500
+        print("ERROR:", e, text)
+        return jsonify({"error": str(e), "text": text}), 500
 
 # run
 if __name__ == "__main__":
