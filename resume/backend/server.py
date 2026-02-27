@@ -13,7 +13,20 @@ from urllib.parse import urlparse
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app)
+allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "")
+if allowed_origins_env:
+    allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
+else:
+    # Safe defaults for local development; override with ALLOWED_ORIGINS in production
+    allowed_origins = [
+        "http://localhost:3000",
+        "http://localhost:19006",
+    ]
+CORS(
+    app,
+    resources={r"/*": {"origins": allowed_origins}},
+    supports_credentials=False,
+)
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
 
