@@ -10,10 +10,10 @@ import { buildPriorityActions } from '@/utils/feedback';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
 import React, { useEffect } from 'react';
 import {
   Alert,
-  Clipboard,
   Image,
   Linking,
   ScrollView,
@@ -306,9 +306,9 @@ export default function FeedbackScreen() {
     return entries;
   }, [rewriteSuggestion, suggestionBullets]);
 
-  const copySuggestion = (id: string, text: string) => {
+  const copySuggestion = async (id: string, text: string) => {
     try {
-      Clipboard.setString(text);
+      await Clipboard.setStringAsync(text);
       setCopiedSuggestionId(id);
       if (copiedTimeoutRef.current) {
         clearTimeout(copiedTimeoutRef.current);
