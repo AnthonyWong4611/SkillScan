@@ -1,3 +1,8 @@
+export type RewrittenBullet = {
+  original?: string;
+  improved?: string;
+};
+
 export type FeedbackData = {
   score?: number;
   ats_score?: number;
@@ -5,7 +10,9 @@ export type FeedbackData = {
   strengths?: string[];
   weaknesses?: string[];
   improvements?: string[];
+  suggestions?: string[];
   rewrite_example?: string;
+  rewritten_bullet?: RewrittenBullet | string;
   target_roles?: string[];
   role_domain?: string;
   role_keywords?: string[];

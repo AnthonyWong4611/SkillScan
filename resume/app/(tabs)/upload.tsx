@@ -26,6 +26,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '@/contexts/ThemeProvider';
+import { setPendingUploadFile } from '@/utils/pendingUpload';
 
 export default function UploadScreen() {
 
@@ -82,6 +83,9 @@ export default function UploadScreen() {
       if (image) {
         validateSize(image.size);
         setSelectedFile(image);
+        if (Platform.OS === 'web') {
+          setPendingUploadFile(image.file ?? null);
+        }
       }
     } catch (error) {
       Alert.alert(
@@ -100,6 +104,9 @@ export default function UploadScreen() {
       if (image) {
         validateSize(image.size);
         setSelectedFile(image);
+        if (Platform.OS === 'web') {
+          setPendingUploadFile(image.file ?? null);
+        }
       }
     } catch (error) {
       Alert.alert(
@@ -138,6 +145,9 @@ export default function UploadScreen() {
         }
 
         setSelectedFile(file);
+        if (Platform.OS === 'web') {
+          setPendingUploadFile(file.file ?? null);
+        }
       }
     } catch (error) {
       Alert.alert(
@@ -151,6 +161,9 @@ export default function UploadScreen() {
 
   const handleClear = () => {
     setSelectedFile(null);
+    if (Platform.OS === 'web') {
+      setPendingUploadFile(null);
+    }
   };
 
   const handleAnalyze = () => {
