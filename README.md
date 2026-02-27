@@ -1,5 +1,7 @@
 # team09-SkillScan
 
+Design Document: ./docs/DESIGN.md
+
 ## SkillScan - MVP installation instructions
 
 ### Android
