@@ -6,18 +6,18 @@ Status: Draft (started 2026-02-27)
 
 ```mermaid
 flowchart LR
-  User((User))
-  App[Mobile App (Expo React Native)]
-  Auth[Firebase Auth]
-  API[Backend API (Flask)]
-  Gemini[Google Gemini API]
-  Adzuna[Adzuna Jobs API]
+  User(("User"))
+  App["Mobile App (Expo React Native)"]
+  Auth["Firebase Auth"]
+  API["Backend API (Flask)"]
+  Gemini["Google Gemini API"]
+  Adzuna["Adzuna Jobs API"]
 
   User --> App
   App -->|Sign in| Auth
   App -->|Upload PDF or image| API
   API -->|Analyze resume| Gemini
-  API -->|Job recommendations (optional)| Adzuna
+  API -->|Job recommendations optional| Adzuna
   API -->|Feedback JSON| App
 ```
 
