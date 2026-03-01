@@ -1,4 +1,8 @@
-import { ANALYZE_ENDPOINT, JOB_RECOMMENDATIONS_ENDPOINT } from '@/constants/api';
+import {
+  ANALYZE_ENDPOINT,
+  FALLBACK_ANALYZE_API_BASE,
+  JOB_RECOMMENDATIONS_ENDPOINT,
+} from '@/constants/api';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -19,6 +23,24 @@ import {
 } from '@/utils/pendingUpload';
 
 const STEPS = ['Uploading resume…', 'Analyzing keywords & ATS…', 'Almost there…'];
+const FALLBACK_ANALYZE_ENDPOINT = `${FALLBACK_ANALYZE_API_BASE}/analyze`;
+const FALLBACK_JOB_RECOMMENDATIONS_ENDPOINT = `${FALLBACK_ANALYZE_API_BASE}/jobs/recommendations`;
+
+async function fetchWithFallback(
+  primaryUrl: string,
+  fallbackUrl: string,
+  init: RequestInit,
+): Promise<Response> {
+  try {
+    const primaryResponse = await fetch(primaryUrl, init);
+    if (primaryResponse.ok || primaryResponse.status < 500) {
+      return primaryResponse;
+    }
+  } catch {
+    // Network/path failures should try fallback.
+  }
+  return fetch(fallbackUrl, init);
+}
 
 function buildJobQuery(data: any): string {
   const strengths = Array.isArray(data?.strengths) ? data.strengths : [];
@@ -127,10 +149,14 @@ export default function LoadingScreen() {
         } as any);
       }
 
-      const response = await fetch(ANALYZE_ENDPOINT, {
+      const response = await fetchWithFallback(
+        ANALYZE_ENDPOINT,
+        FALLBACK_ANALYZE_ENDPOINT,
+        {
         method: 'POST',
         body: formData,
-      });
+      },
+      );
 
       const data = await response.json().catch(() => ({}));
 
@@ -145,7 +171,10 @@ export default function LoadingScreen() {
 
       let jobRecommendations: JobRecommendation[] = [];
       try {
-        const jobsResponse = await fetch(JOB_RECOMMENDATIONS_ENDPOINT, {
+        const jobsResponse = await fetchWithFallback(
+          JOB_RECOMMENDATIONS_ENDPOINT,
+          FALLBACK_JOB_RECOMMENDATIONS_ENDPOINT,
+          {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -154,7 +183,8 @@ export default function LoadingScreen() {
             roleKeywords: toStringArray(data?.role_keywords),
             resultsPerPage: 8,
           }),
-        });
+        },
+        );
 
         if (jobsResponse.ok) {
           const jobsData = await jobsResponse.json().catch(() => ({}));
