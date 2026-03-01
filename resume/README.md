@@ -2,6 +2,12 @@
 
 Mobile-first resume feedback app. Primary platform is mobile; we prefer voice and minimal text input. Heavy resume editing and PDF export are out of scope.
 
+## Mobile Scope (Current)
+
+- Feedback screen focuses on AI suggestions users can copy/share (and email) for editing in external tools.
+- In-app full resume editing is intentionally out of scope on mobile.
+- In-app PDF editing/export is also out of scope for mobile; web/companion flows can handle full editing later.
+
 ## Get started
 
 1. Install dependencies (use [pnpm](https://pnpm.io/))
