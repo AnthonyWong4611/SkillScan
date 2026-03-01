@@ -10,8 +10,18 @@ import { buildPriorityActions } from '@/utils/feedback';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
 import React, { useEffect } from 'react';
-import { Alert, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Linking,
+  ScrollView,
+  Share,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { auth, db } from '@/constants/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
@@ -99,6 +109,99 @@ function toStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string');
 }
 
+function getSuggestionText(data: FeedbackData): string[] {
+  if (Array.isArray(data.improvements) && data.improvements.length > 0) {
+    return data.improvements.filter((item): item is string => typeof item === 'string');
+  }
+  if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+    return data.suggestions.filter((item): item is string => typeof item === 'string');
+  }
+  return [];
+}
+
+function getRewriteSuggestion(data: FeedbackData): string | null {
+  if (typeof data.rewrite_example === 'string' && data.rewrite_example.trim().length > 0) {
+    return data.rewrite_example.trim();
+  }
+  if (typeof data.rewritten_bullet === 'string' && data.rewritten_bullet.trim().length > 0) {
+    return data.rewritten_bullet.trim();
+  }
+  if (
+    data.rewritten_bullet &&
+    typeof data.rewritten_bullet === 'object' &&
+    typeof data.rewritten_bullet.improved === 'string' &&
+    data.rewritten_bullet.improved.trim().length > 0
+  ) {
+    return data.rewritten_bullet.improved.trim();
+  }
+  return null;
+}
+
+type SuggestionCardProps = {
+  id: string;
+  title: string;
+  value: string;
+  copied: boolean;
+  cardBg: string;
+  textColor: string;
+  descColor: string;
+  onCopy: () => void;
+  onShare: () => void;
+};
+
+function SuggestionCard({
+  id,
+  title,
+  value,
+  copied,
+  cardBg,
+  textColor,
+  descColor,
+  onCopy,
+  onShare,
+}: SuggestionCardProps) {
+  return (
+    <View
+      key={id}
+      className="rounded-2xl p-4 mb-3 border border-slate-100"
+      style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
+    >
+      <ThemedText type="defaultSemiBold" className="text-sm mb-2" style={{ color: descColor }}>
+        {title}
+      </ThemedText>
+      <ThemedText className="text-base leading-6 mb-3" style={{ color: textColor }}>
+        {value}
+      </ThemedText>
+      <View className="flex-row gap-2">
+        <TouchableOpacity
+          className="flex-row items-center justify-center py-3 px-4 rounded-xl min-w-[124px]"
+          style={{ backgroundColor: copied ? '#059669' : '#1D4ED8' }}
+          onPress={onCopy}
+          activeOpacity={0.85}
+        >
+          <Ionicons
+            name={copied ? 'checkmark' : 'copy-outline'}
+            size={16}
+            color="#fff"
+            style={{ marginRight: 6 }}
+          />
+          <Text className="text-white font-semibold">{copied ? 'Copied' : 'Copy'}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="flex-row items-center justify-center py-3 px-4 rounded-xl min-w-[124px]"
+          style={{ backgroundColor: '#1D4ED8' }}
+          onPress={onShare}
+          activeOpacity={0.85}
+        >
+          <Ionicons name="share-outline" size={16} color="#fff" style={{ marginRight: 6 }} />
+          <Text className="text-white font-semibold">Share</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
 async function openExternalUrl(url: string) {
   const target = (url || '').trim();
   if (!target) {
@@ -117,7 +220,6 @@ async function openExternalUrl(url: string) {
     Alert.alert('Link error', 'Unable to open this job link right now.');
   }
 }
-
 export default function FeedbackScreen() {
   const { feedback, resumeId, jobs } = useLocalSearchParams<{
     feedback?: string;
@@ -167,12 +269,91 @@ export default function FeedbackScreen() {
   const strengths = data.strengths ?? [];
   const weaknesses = data.weaknesses ?? [];
   const improvements = data.improvements ?? [];
-  const rewriteExample = data.rewrite_example;
+  const rewriteSuggestion = getRewriteSuggestion(data);
   const hasError = !!data.error;
   const priorityActions = buildPriorityActions(weaknesses, improvements);
+  const suggestionBullets = getSuggestionText(data);
+  const [copiedSuggestionId, setCopiedSuggestionId] = React.useState<string | null>(null);
+  const copiedTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cardBg = colors.card;
   const surfaceBg = colors.surface ?? colors.background;
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimeoutRef.current) {
+        clearTimeout(copiedTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const suggestionEntries = React.useMemo(() => {
+    const entries: { id: string; title: string; text: string }[] = [];
+    if (rewriteSuggestion) {
+      entries.push({
+        id: 'rewrite',
+        title: 'Suggested rewrite',
+        text: rewriteSuggestion,
+      });
+    }
+    suggestionBullets.slice(0, 6).forEach((bullet, index) => {
+      entries.push({
+        id: `add-${index}`,
+        title: `Add this bullet ${index + 1}`,
+        text: bullet,
+      });
+    });
+    return entries;
+  }, [rewriteSuggestion, suggestionBullets]);
+
+  const copySuggestion = async (id: string, text: string) => {
+    try {
+      await Clipboard.setStringAsync(text);
+      setCopiedSuggestionId(id);
+      if (copiedTimeoutRef.current) {
+        clearTimeout(copiedTimeoutRef.current);
+      }
+      copiedTimeoutRef.current = setTimeout(() => {
+        setCopiedSuggestionId(null);
+      }, 1400);
+    } catch (error) {
+      console.error('Copy failed', error);
+      Alert.alert('Copy failed', 'Unable to copy this suggestion.');
+    }
+  };
+
+  const shareSuggestion = async (text: string) => {
+    try {
+      await Share.share({ message: text, title: 'Resume suggestion' });
+    } catch (error) {
+      console.error('Share failed', error);
+      Alert.alert('Share failed', 'Unable to share this suggestion right now.');
+    }
+  };
+
+  const emailSuggestions = async () => {
+    if (suggestionEntries.length === 0) {
+      Alert.alert('No suggestions yet', 'Upload a resume to generate suggestions first.');
+      return;
+    }
+    const body = [
+      'Resume suggestions from SkillScan',
+      '',
+      ...suggestionEntries.map((entry, index) => `${index + 1}. ${entry.title}\n${entry.text}`),
+    ].join('\n\n');
+    const url = `mailto:?subject=${encodeURIComponent('My Resume Suggestions')}&body=${encodeURIComponent(body)}`;
+    try {
+      const canOpen = await Linking.canOpenURL(url);
+      if (!canOpen) {
+        Alert.alert('Email unavailable', 'No email app is available on this device.');
+        return;
+      }
+      await Linking.openURL(url);
+    } catch (error) {
+      console.error('Email compose failed', error);
+      Alert.alert('Email failed', 'Unable to open your email app right now.');
+    }
+  };
 
   useEffect(() => {
     if (!feedback) return;
@@ -307,15 +488,48 @@ export default function FeedbackScreen() {
           </View>
         )}
 
-        {rewriteExample && (
+        {suggestionEntries.length > 0 && (
           <View
             className="rounded-2xl p-4 mb-4"
             style={[{ backgroundColor: cardBg }, platformStyles.shadowFileCard]}
           >
-            <ThemedText type="subtitle" className="mb-2.5">
-              Rewritten bullet example
+            <ThemedText type="subtitle" className="mb-2">
+              Suggestions
             </ThemedText>
-            <ThemedText className="text-base leading-6">{rewriteExample}</ThemedText>
+            <ThemedText className="text-sm mb-3" style={{ color: colors.icon }}>
+              Copy or share these suggestions, then edit your resume in Google Docs or desktop.
+              Full in-app resume editing/export is not included on mobile.
+            </ThemedText>
+
+            {suggestionEntries.map((entry) => (
+              <SuggestionCard
+                key={entry.id}
+                id={entry.id}
+                title={entry.title}
+                value={entry.text}
+                copied={copiedSuggestionId === entry.id}
+                cardBg={surfaceBg}
+                textColor={colors.text}
+                descColor={colors.icon}
+                onCopy={() => copySuggestion(entry.id, entry.text)}
+                onShare={() => {
+                  void shareSuggestion(entry.text);
+                }}
+              />
+            ))}
+
+            <TouchableOpacity
+              className="flex-row items-center justify-center py-3 px-4 rounded-xl mt-1 border border-slate-300"
+              onPress={() => {
+                void emailSuggestions();
+              }}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="mail-outline" size={16} color="#0F172A" style={{ marginRight: 8 }} />
+              <Text className="font-semibold" style={{ color: '#0F172A' }}>
+                Email me these suggestions
+              </Text>
+            </TouchableOpacity>
           </View>
         )}
 

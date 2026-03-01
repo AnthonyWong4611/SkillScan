@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 from google import genai
 from google.genai import types
 import os
@@ -12,6 +13,20 @@ from urllib.parse import urlparse
 load_dotenv()
 
 app = Flask(__name__)
+allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "")
+if allowed_origins_env:
+    allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
+else:
+    # Safe defaults for local development; override with ALLOWED_ORIGINS in production
+    allowed_origins = [
+        "http://localhost:3000",
+        "http://localhost:19006",
+    ]
+CORS(
+    app,
+    resources={r"/*": {"origins": allowed_origins}},
+    supports_credentials=False,
+)
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
 

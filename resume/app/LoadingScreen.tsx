@@ -6,12 +6,17 @@ import {
   Animated,
   Button,
   Easing,
+  Platform,
   Text,
   View,
 } from 'react-native';
 import { auth } from '@/constants/firebase';
 import { saveResume } from '@/utils/resumeUtils';
 import type { JobRecommendation } from '@/types/jobs';
+import {
+  clearPendingUploadFile,
+  getPendingUploadFile,
+} from '@/utils/pendingUpload';
 
 const STEPS = ['Uploading resume…', 'Analyzing keywords & ATS…', 'Almost there…'];
 
@@ -100,11 +105,27 @@ export default function LoadingScreen() {
     setLoading(true);
     try {
       const formData = new FormData();
-      formData.append('file', {
-        uri,
-        name: name ?? 'resume.pdf',
-        type: type ?? 'application/pdf',
-      } as any);
+      if (Platform.OS === 'web') {
+        const pendingFile = getPendingUploadFile();
+        if (pendingFile) {
+          formData.append(
+            'file',
+            pendingFile,
+            pendingFile.name || name || 'resume.pdf',
+          );
+        } else if (uri?.startsWith('blob:')) {
+          const blob = await fetch(uri).then((res) => res.blob());
+          formData.append('file', blob, name ?? 'resume.pdf');
+        } else {
+          throw new Error('No file available for upload.');
+        }
+      } else {
+        formData.append('file', {
+          uri,
+          name: name ?? 'resume.pdf',
+          type: type ?? 'application/pdf',
+        } as any);
+      }
 
       const response = await fetch(ANALYZE_ENDPOINT, {
         method: 'POST',
@@ -178,6 +199,10 @@ export default function LoadingScreen() {
         e instanceof Error ? e.message : 'Network or server error.';
       setError(message);
       setLoading(false);
+    } finally {
+      if (Platform.OS === 'web') {
+        clearPendingUploadFile();
+      }
     }
   }, [uri, name, type]);
 
