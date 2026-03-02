@@ -1,4 +1,8 @@
-import { ANALYZE_ENDPOINT } from '@/constants/api';
+import {
+  ANALYZE_ENDPOINT,
+  FALLBACK_ANALYZE_API_BASE,
+  JOB_RECOMMENDATIONS_ENDPOINT,
+} from '@/constants/api';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -6,13 +10,54 @@ import {
   Animated,
   Button,
   Easing,
+  Platform,
   Text,
   View,
 } from 'react-native';
 import { auth } from '@/constants/firebase';
 import { saveResume } from '@/utils/resumeUtils';
+import type { JobRecommendation } from '@/types/jobs';
+import {
+  clearPendingUploadFile,
+  getPendingUploadFile,
+} from '@/utils/pendingUpload';
 
 const STEPS = ['Uploading resume…', 'Analyzing keywords & ATS…', 'Almost there…'];
+const FALLBACK_ANALYZE_ENDPOINT = `${FALLBACK_ANALYZE_API_BASE}/analyze`;
+const FALLBACK_JOB_RECOMMENDATIONS_ENDPOINT = `${FALLBACK_ANALYZE_API_BASE}/jobs/recommendations`;
+
+async function fetchWithFallback(
+  primaryUrl: string,
+  fallbackUrl: string,
+  init: RequestInit,
+): Promise<Response> {
+  try {
+    const primaryResponse = await fetch(primaryUrl, init);
+    if (primaryResponse.ok || primaryResponse.status < 500) {
+      return primaryResponse;
+    }
+  } catch {
+    // Network/path failures should try fallback.
+  }
+  return fetch(fallbackUrl, init);
+}
+
+function buildJobQuery(data: any): string {
+  const strengths = Array.isArray(data?.strengths) ? data.strengths : [];
+  const improvements = Array.isArray(data?.improvements) ? data.improvements : [];
+  const base = [data?.overall, strengths[0], improvements[0]]
+    .filter((part) => typeof part === 'string' && part.trim().length > 0)
+    .join(' ')
+    .trim();
+
+  if (!base) return 'professional roles';
+  return base.slice(0, 180);
+}
+
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string');
+}
 
 export default function LoadingScreen() {
   const { uri, name, type } = useLocalSearchParams<{
@@ -82,16 +127,36 @@ export default function LoadingScreen() {
     setLoading(true);
     try {
       const formData = new FormData();
-      formData.append('file', {
-        uri,
-        name: name ?? 'resume.pdf',
-        type: type ?? 'application/pdf',
-      } as any);
+      if (Platform.OS === 'web') {
+        const pendingFile = getPendingUploadFile();
+        if (pendingFile) {
+          formData.append(
+            'file',
+            pendingFile,
+            pendingFile.name || name || 'resume.pdf',
+          );
+        } else if (uri?.startsWith('blob:')) {
+          const blob = await fetch(uri).then((res) => res.blob());
+          formData.append('file', blob, name ?? 'resume.pdf');
+        } else {
+          throw new Error('No file available for upload.');
+        }
+      } else {
+        formData.append('file', {
+          uri,
+          name: name ?? 'resume.pdf',
+          type: type ?? 'application/pdf',
+        } as any);
+      }
 
-      const response = await fetch(ANALYZE_ENDPOINT, {
+      const response = await fetchWithFallback(
+        ANALYZE_ENDPOINT,
+        FALLBACK_ANALYZE_ENDPOINT,
+        {
         method: 'POST',
         body: formData,
-      });
+      },
+      );
 
       const data = await response.json().catch(() => ({}));
 
@@ -104,15 +169,45 @@ export default function LoadingScreen() {
         return;
       }
 
+      let jobRecommendations: JobRecommendation[] = [];
+      try {
+        const jobsResponse = await fetchWithFallback(
+          JOB_RECOMMENDATIONS_ENDPOINT,
+          FALLBACK_JOB_RECOMMENDATIONS_ENDPOINT,
+          {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: buildJobQuery(data),
+            targetRoles: toStringArray(data?.target_roles),
+            roleKeywords: toStringArray(data?.role_keywords),
+            resultsPerPage: 8,
+          }),
+        },
+        );
+
+        if (jobsResponse.ok) {
+          const jobsData = await jobsResponse.json().catch(() => ({}));
+          if (Array.isArray(jobsData?.recommendations)) {
+            jobRecommendations = jobsData.recommendations;
+          }
+        }
+      } catch (jobsError) {
+        console.error('Job recommendation fetch failed:', jobsError);
+      }
+
+      let savedResumeId: string | null = null;
       try {
         const user = auth.currentUser;
         if (user) {
-          await saveResume(user.uid, {
+          savedResumeId = await saveResume(user.uid, {
             fileName: name ?? 'resume.pdf',
             storagePath: '',
             fileType: type ?? 'application/pdf',
             feedback: JSON.stringify(data),
             score: data.score ?? null,
+            jobRecommendations,
+            jobRecommendationsFetchedAt: new Date().toISOString(),
             version: 1,
           });
         }
@@ -122,7 +217,11 @@ export default function LoadingScreen() {
 
       router.replace({
         pathname: '/feedback',
-        params: { feedback: JSON.stringify(data) },
+        params: {
+          feedback: JSON.stringify(data),
+          jobs: JSON.stringify(jobRecommendations),
+          ...(savedResumeId ? { resumeId: savedResumeId } : {}),
+        },
       });
     } catch (e) {
       console.error(e);
@@ -130,6 +229,10 @@ export default function LoadingScreen() {
         e instanceof Error ? e.message : 'Network or server error.';
       setError(message);
       setLoading(false);
+    } finally {
+      if (Platform.OS === 'web') {
+        clearPendingUploadFile();
+      }
     }
   }, [uri, name, type]);
 

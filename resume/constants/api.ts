@@ -2,12 +2,26 @@
  * Backend API base URL for resume analysis.
  * Override with EXPO_PUBLIC_ANALYZE_API_URL for local/dev.
  */
+const EXPO_API_URL =
+  typeof process !== 'undefined'
+    ? process.env?.EXPO_PUBLIC_ANALYZE_API_URL?.trim()
+    : '';
+
+const IS_LOCAL_WEB_DEV =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1');
+
 export const ANALYZE_API_BASE =
-  (typeof process !== 'undefined' &&
-    process.env?.EXPO_PUBLIC_ANALYZE_API_URL) ||
-  'https://skillscan-backend.onrender.com';
+  EXPO_API_URL ||
+  (IS_LOCAL_WEB_DEV
+    ? 'http://localhost:5050'
+    : 'https://skillscan-backend.azurewebsites.net'); // faster hosted default
+
+export const FALLBACK_ANALYZE_API_BASE = 'https://skillscan-backend.onrender.com'; // fallback hosted backend
 
 export const ANALYZE_ENDPOINT = `${ANALYZE_API_BASE}/analyze`;
+export const JOB_RECOMMENDATIONS_ENDPOINT = `${ANALYZE_API_BASE}/jobs/recommendations`;
 
 /** Max file size for upload (bytes). 10 MB. */
 export const MAX_RESUME_SIZE_BYTES = 10 * 1024 * 1024;

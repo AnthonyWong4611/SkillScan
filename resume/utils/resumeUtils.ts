@@ -15,10 +15,11 @@ export async function saveResume(
     ) {
     const resumesRef = collection(db, "users", userId, "resumes");
 
-    await addDoc(resumesRef, {
+    const created = await addDoc(resumesRef, {
         ...resume,
         uploadedAt: serverTimestamp(),
     });
+    return created.id;
 }
   
 export async function fetchResumes(userId: string): Promise<Resume[]> {

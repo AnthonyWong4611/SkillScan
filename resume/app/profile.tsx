@@ -9,7 +9,6 @@ import {
   reauthenticateWithCredential,
   EmailAuthProvider,
   onAuthStateChanged,
-  sendPasswordResetEmail,
   reload,
 } from "firebase/auth";
 

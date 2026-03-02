@@ -8,6 +8,7 @@ export type PickedImage = {
   name: string;
   mimeType: string;
   size?: number;
+  file?: File;
 };
 
 function toPickedImage(asset: ImagePicker.ImagePickerAsset): PickedImage {
@@ -18,6 +19,7 @@ function toPickedImage(asset: ImagePicker.ImagePickerAsset): PickedImage {
     name: asset.fileName ?? `photo-${Date.now()}.jpg`,
     mimeType: asset.type ?? 'image/jpeg',
     size: asset.fileSize,
+    file: (asset as any).file ?? undefined,
   };
 }
 
@@ -50,6 +52,7 @@ export async function pickDocument(): Promise<PickedImage | null> {
     name: file.name ?? `resume-${Date.now()}.pdf`,
     mimeType: file.mimeType ?? 'application/pdf',
     size: file.size,
+    file: (file as any).file ?? undefined,
   };
 }
 

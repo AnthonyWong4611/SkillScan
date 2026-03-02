@@ -4,6 +4,8 @@
     "strict": true,
     "target": "es2017",
     "lib": ["es2017", "dom"],
+    "moduleResolution": "bundler",
+    "customConditions": ["react-native"],
     "paths": {
       "@/*": [
         "./*"
