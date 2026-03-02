@@ -20,6 +20,7 @@ export const ANALYZE_API_BASE =
 
 export const ANALYZE_ENDPOINT = `${ANALYZE_API_BASE}/analyze`;
 export const JOB_RECOMMENDATIONS_ENDPOINT = `${ANALYZE_API_BASE}/jobs/recommendations`;
+export const APPLY_FIXES_ENDPOINT = `${ANALYZE_API_BASE}/resume/apply-fixes`;
 
 /** Max file size for upload (bytes). 10 MB. */
 export const MAX_RESUME_SIZE_BYTES = 10 * 1024 * 1024;

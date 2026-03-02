@@ -1,6 +1,10 @@
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
 import { ThemedText } from '@/components/themed-text';
-import { JOB_RECOMMENDATIONS_ENDPOINT, LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
+import {
+  APPLY_FIXES_ENDPOINT,
+  JOB_RECOMMENDATIONS_ENDPOINT,
+  LAST_FEEDBACK_STORAGE_KEY,
+} from '@/constants/api';
 import { platformStyles } from '@/constants/platform-styles';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -11,19 +15,20 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   Alert,
-  Clipboard,
   Image,
   Linking,
+  Platform,
   ScrollView,
-  Share,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { auth, db } from '@/constants/firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import { getSourceUploadFile } from '@/utils/pendingUpload';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   red: '#FEE2E2',
@@ -31,20 +36,35 @@ const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   blue: '#DBEAFE',
 };
 
+type MergedPriorityItem = {
+  id: string;
+  title: string;
+  detail: string;
+  iconType: PriorityAction['iconType'];
+  colorClass: PriorityAction['colorClass'];
+  suggestionText?: string;
+};
+
 function ActionCard({
   item,
+  expanded,
+  checked,
+  applied,
   cardBg,
   textColor,
-  descColor,
   chevronColor,
-  onPress,
+  onToggle,
+  onToggleChecked,
 }: {
-  item: PriorityAction;
+  item: MergedPriorityItem;
+  expanded: boolean;
+  checked: boolean;
+  applied: boolean;
   cardBg: string;
   textColor: string;
-  descColor: string;
   chevronColor: string;
-  onPress?: () => void;
+  onToggle: () => void;
+  onToggleChecked: () => void;
 }) {
   const iconName =
     item.iconType === 'warning'
@@ -54,32 +74,65 @@ function ActionCard({
         : 'create-outline';
   const iconBg = iconBgByColorClass[item.colorClass];
   return (
-    <TouchableOpacity
-      className="flex-row items-center p-4 rounded-2xl mb-3 border border-slate-100"
+    <View
+      className="rounded-2xl mb-3 border border-slate-100"
       style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
-      onPress={onPress}
-      activeOpacity={0.8}
     >
-      <View
-        className="w-10 h-10 rounded-xl items-center justify-center mr-3"
-        style={{ backgroundColor: iconBg }}
-      >
-        <Ionicons name={iconName as any} size={20} color="#1a1a1a" />
-      </View>
-      <View className="flex-1">
-        <Text className="text-[15px] font-semibold mb-0.5" style={{ color: textColor }}>
-          {item.title}
-        </Text>
-        <Text
-          className="text-xs leading-[18px]"
-          style={{ color: descColor }}
-          numberOfLines={2}
+      <View className="flex-row items-center p-4">
+        <View
+          className="w-10 h-10 rounded-xl items-center justify-center mr-3"
+          style={{ backgroundColor: iconBg }}
         >
-          {item.description}
-        </Text>
+          <Ionicons name={iconName as any} size={20} color="#1a1a1a" />
+        </View>
+        <View className="flex-1">
+          <Text className="text-[15px] font-semibold" style={{ color: textColor }}>
+            {item.title}
+          </Text>
+        </View>
+        <TouchableOpacity onPress={onToggle} activeOpacity={0.8} className="flex-row items-center">
+          <Text className="text-xs font-semibold mr-1.5" style={{ color: '#1D4ED8' }}>
+            {expanded ? 'Hide' : 'See more'}
+          </Text>
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={chevronColor} />
+        </TouchableOpacity>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={chevronColor} />
-    </TouchableOpacity>
+
+      {expanded && (
+        <View className="px-4 pb-4">
+          <Text className="text-sm leading-[20px]" style={{ color: textColor }}>
+            {item.detail}
+          </Text>
+          <TouchableOpacity
+            className="flex-row items-center mt-3 px-3 py-2 rounded-lg"
+            style={{
+              backgroundColor: checked || applied ? '#16A34A' : '#F8FAFC',
+              borderWidth: 1,
+              borderColor: checked || applied ? '#16A34A' : '#CBD5E1',
+            }}
+            onPress={onToggleChecked}
+            activeOpacity={0.85}
+            disabled={applied}
+          >
+            <View
+              className="w-5 h-5 rounded border items-center justify-center mr-2"
+              style={{
+                borderColor: checked || applied ? '#1D4ED8' : '#94A3B8',
+                backgroundColor: checked || applied ? '#1D4ED8' : '#FFFFFF',
+              }}
+            >
+              {(checked || applied) && <Ionicons name="checkmark" size={13} color="#fff" />}
+            </View>
+            <Text
+              className="text-sm font-medium"
+              style={{ color: checked || applied ? '#FFFFFF' : textColor }}
+            >
+              {applied ? 'Added to resume changes' : 'Add change to resume'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -137,71 +190,6 @@ function getRewriteSuggestion(data: FeedbackData): string | null {
   return null;
 }
 
-type SuggestionCardProps = {
-  id: string;
-  title: string;
-  value: string;
-  copied: boolean;
-  cardBg: string;
-  textColor: string;
-  descColor: string;
-  onCopy: () => void;
-  onShare: () => void;
-};
-
-function SuggestionCard({
-  id,
-  title,
-  value,
-  copied,
-  cardBg,
-  textColor,
-  descColor,
-  onCopy,
-  onShare,
-}: SuggestionCardProps) {
-  return (
-    <View
-      key={id}
-      className="rounded-2xl p-4 mb-3 border border-slate-100"
-      style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
-    >
-      <ThemedText type="defaultSemiBold" className="text-sm mb-2" style={{ color: descColor }}>
-        {title}
-      </ThemedText>
-      <ThemedText className="text-base leading-6 mb-3" style={{ color: textColor }}>
-        {value}
-      </ThemedText>
-      <View className="flex-row gap-2">
-        <TouchableOpacity
-          className="flex-row items-center justify-center py-3 px-4 rounded-xl min-w-[124px]"
-          style={{ backgroundColor: copied ? '#059669' : '#1D4ED8' }}
-          onPress={onCopy}
-          activeOpacity={0.85}
-        >
-          <Ionicons
-            name={copied ? 'checkmark' : 'copy-outline'}
-            size={16}
-            color="#fff"
-            style={{ marginRight: 6 }}
-          />
-          <Text className="text-white font-semibold">{copied ? 'Copied' : 'Copy'}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          className="flex-row items-center justify-center py-3 px-4 rounded-xl min-w-[124px]"
-          style={{ backgroundColor: '#1D4ED8' }}
-          onPress={onShare}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="share-outline" size={16} color="#fff" style={{ marginRight: 6 }} />
-          <Text className="text-white font-semibold">Share</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
-
 async function openExternalUrl(url: string) {
   const target = (url || '').trim();
   if (!target) {
@@ -221,10 +209,13 @@ async function openExternalUrl(url: string) {
   }
 }
 export default function FeedbackScreen() {
-  const { feedback, resumeId, jobs } = useLocalSearchParams<{
+  const { feedback, resumeId, jobs, uri, name, type } = useLocalSearchParams<{
     feedback?: string;
     resumeId?: string;
     jobs?: string;
+    uri?: string;
+    name?: string;
+    type?: string;
   }>();
   const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(
     feedback ?? null
@@ -273,19 +264,16 @@ export default function FeedbackScreen() {
   const hasError = !!data.error;
   const priorityActions = buildPriorityActions(weaknesses, improvements);
   const suggestionBullets = getSuggestionText(data);
-  const [copiedSuggestionId, setCopiedSuggestionId] = React.useState<string | null>(null);
-  const copiedTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [expandedActionId, setExpandedActionId] = React.useState<string | null>(null);
+  const [selectedActionIds, setSelectedActionIds] = React.useState<Set<string>>(new Set());
+  const [appliedActionIds, setAppliedActionIds] = React.useState<Set<string>>(new Set());
+  const [isApplying, setIsApplying] = React.useState(false);
+  const [applyError, setApplyError] = React.useState<string | null>(null);
+  const [applyMessage, setApplyMessage] = React.useState<string | null>(null);
+  const jobsFallbackFetchedRef = React.useRef<string | null>(null);
 
   const cardBg = colors.card;
   const surfaceBg = colors.surface ?? colors.background;
-
-  useEffect(() => {
-    return () => {
-      if (copiedTimeoutRef.current) {
-        clearTimeout(copiedTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const suggestionEntries = React.useMemo(() => {
     const entries: { id: string; title: string; text: string }[] = [];
@@ -306,53 +294,151 @@ export default function FeedbackScreen() {
     return entries;
   }, [rewriteSuggestion, suggestionBullets]);
 
-  const copySuggestion = (id: string, text: string) => {
-    try {
-      Clipboard.setString(text);
-      setCopiedSuggestionId(id);
-      if (copiedTimeoutRef.current) {
-        clearTimeout(copiedTimeoutRef.current);
+  const mergedPriorityActions = React.useMemo(() => {
+    const baseActions: MergedPriorityItem[] = priorityActions.map((item) => ({
+      id: item.id,
+      title: item.title,
+      detail: item.description,
+      iconType: item.iconType,
+      colorClass: item.colorClass,
+    }));
+
+    const suggestionActions: MergedPriorityItem[] = suggestionEntries.map((entry, index) => ({
+      id: `suggestion-${entry.id}`,
+      title: entry.title,
+      detail: entry.text,
+      suggestionText: entry.text,
+      iconType: index % 2 === 0 ? 'bulb' : 'create',
+      colorClass: 'blue',
+    }));
+
+    return [...baseActions, ...suggestionActions];
+  }, [priorityActions, suggestionEntries]);
+
+  const toggleActionSelected = (actionId: string) => {
+    setSelectedActionIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(actionId)) {
+        next.delete(actionId);
+      } else {
+        next.add(actionId);
       }
-      copiedTimeoutRef.current = setTimeout(() => {
-        setCopiedSuggestionId(null);
-      }, 1400);
-    } catch (error) {
-      console.error('Copy failed', error);
-      Alert.alert('Copy failed', 'Unable to copy this suggestion.');
-    }
+      return next;
+    });
   };
 
-  const shareSuggestion = async (text: string) => {
-    try {
-      await Share.share({ message: text, title: 'Resume suggestion' });
-    } catch (error) {
-      console.error('Share failed', error);
-      Alert.alert('Share failed', 'Unable to share this suggestion right now.');
-    }
-  };
+  const applySelectedChanges = () => {
+    const run = async () => {
+      setApplyError(null);
+      setApplyMessage(null);
+      const selectedItems = mergedPriorityActions.filter((item) =>
+        selectedActionIds.has(item.id),
+      );
 
-  const emailSuggestions = async () => {
-    if (suggestionEntries.length === 0) {
-      Alert.alert('No suggestions yet', 'Upload a resume to generate suggestions first.');
-      return;
-    }
-    const body = [
-      'Resume suggestions from SkillScan',
-      '',
-      ...suggestionEntries.map((entry, index) => `${index + 1}. ${entry.title}\n${entry.text}`),
-    ].join('\n\n');
-    const url = `mailto:?subject=${encodeURIComponent('My Resume Suggestions')}&body=${encodeURIComponent(body)}`;
-    try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (!canOpen) {
-        Alert.alert('Email unavailable', 'No email app is available on this device.');
+      if (selectedItems.length === 0) {
+        setApplyError('Select at least one action first.');
         return;
       }
-      await Linking.openURL(url);
-    } catch (error) {
-      console.error('Email compose failed', error);
-      Alert.alert('Email failed', 'Unable to open your email app right now.');
-    }
+
+      if (!uri) {
+        setApplyError('Resume file missing. Re-upload your resume to generate an updated PDF.');
+        return;
+      }
+
+      setIsApplying(true);
+      if (Platform.OS === 'web') {
+        const formData = new FormData();
+        const sourceFile = getSourceUploadFile();
+        if (sourceFile) {
+          formData.append('file', sourceFile, sourceFile.name || name || 'resume.pdf');
+        } else {
+          if (!uri.startsWith('blob:') && !uri.startsWith('data:') && !uri.startsWith('http')) {
+            setApplyError('Unsupported file source. Please re-upload and try again.');
+            return;
+          }
+          const fileBlob = await fetch(uri).then((res) => res.blob());
+          formData.append('file', fileBlob, name ?? 'resume.pdf');
+        }
+        formData.append('changes', JSON.stringify(selectedItems.map((item) => item.detail)));
+
+        const response = await fetch(APPLY_FIXES_ENDPOINT, {
+          method: 'POST',
+          body: formData,
+        });
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          const message =
+            (payload && typeof payload.error === 'string' && payload.error) ||
+            `Failed to generate updated PDF (${response.status})`;
+          setApplyError(message);
+          return;
+        }
+
+        const pdfBlob = await response.blob();
+        const downloadUrl = URL.createObjectURL(pdfBlob);
+        const downloadName = (name ?? 'resume').replace(/\.pdf$/i, '') + '-updated.pdf';
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = downloadName;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
+        setApplyMessage('Updated PDF generated and download started.');
+      } else {
+        const uploadPath = uri.startsWith('file://')
+          ? uri.replace('file://', '')
+          : uri;
+        const fetchResult = await ReactNativeBlobUtil.config({
+          fileCache: true,
+          appendExt: 'pdf',
+        }).fetch(
+          'POST',
+          APPLY_FIXES_ENDPOINT,
+          { 'Content-Type': 'multipart/form-data' },
+          [
+            {
+              name: 'file',
+              filename: name ?? 'resume.pdf',
+              type: type ?? 'application/pdf',
+              data: ReactNativeBlobUtil.wrap(uploadPath),
+            },
+            {
+              name: 'changes',
+              data: JSON.stringify(selectedItems.map((item) => item.detail)),
+            },
+          ],
+        );
+        if (fetchResult.info().status >= 400) {
+          setApplyError(`Failed to generate updated PDF (${fetchResult.info().status}).`);
+          return;
+        }
+
+        const generatedPath = fetchResult.path();
+        if (Platform.OS === 'ios') {
+          ReactNativeBlobUtil.ios.previewDocument(generatedPath);
+        } else {
+          ReactNativeBlobUtil.android.actionViewIntent(generatedPath, 'application/pdf');
+        }
+        setApplyMessage('Updated PDF generated.');
+      }
+
+      setAppliedActionIds((prev) => {
+        const next = new Set(prev);
+        selectedItems.forEach((item) => next.add(item.id));
+        return next;
+      });
+      setSelectedActionIds(new Set());
+    };
+
+    void run().catch((error) => {
+      console.error('Apply all changes failed:', error);
+      setApplyError('Unable to generate updated PDF right now.');
+    }).finally(() => {
+      setIsApplying(false);
+    });
   };
 
   useEffect(() => {
@@ -376,11 +462,12 @@ export default function FeedbackScreen() {
 
   useEffect(() => {
     const fetchJobsFallback = async () => {
-      const hasJobs = jobRecommendations.length > 0;
-      const logosMissing =
-        hasJobs && jobRecommendations.every((job) => !job.logoUrl || job.logoUrl.length === 0);
-      if (hasJobs && !logosMissing) return;
       if (!loadedFeedback) return;
+      if (jobsFallbackFetchedRef.current === loadedFeedback) return;
+      if (jobRecommendations.length > 0) {
+        jobsFallbackFetchedRef.current = loadedFeedback;
+        return;
+      }
 
       let parsed: FeedbackData = {};
       try {
@@ -401,18 +488,20 @@ export default function FeedbackScreen() {
           }),
         });
 
+        jobsFallbackFetchedRef.current = loadedFeedback;
         if (!response.ok) return;
         const payload = await response.json().catch(() => ({}));
         if (Array.isArray(payload?.recommendations)) {
           setJobRecommendations(payload.recommendations as JobRecommendation[]);
         }
       } catch {
+        jobsFallbackFetchedRef.current = loadedFeedback;
         // Non-blocking fallback; keep the feedback page usable.
       }
     };
 
     fetchJobsFallback();
-  }, [jobRecommendations, loadedFeedback]);
+  }, [loadedFeedback, jobRecommendations.length]);
 
   return (
     <View className="flex-1" style={{ backgroundColor: surfaceBg }}>
@@ -436,21 +525,57 @@ export default function FeedbackScreen() {
           improvementsCount={improvements.length}
         />
 
-        {priorityActions.length > 0 && (
+        {mergedPriorityActions.length > 0 && (
           <View className="mb-5">
             <ThemedText type="subtitle" className="mb-3">
               Priority actions
             </ThemedText>
-            {priorityActions.map((item) => (
-              <ActionCard
-                key={item.id}
-                item={item}
-                cardBg={cardBg}
-                textColor={colors.text}
-                descColor={colors.icon}
-                chevronColor={colors.icon}
-              />
-            ))}
+            {mergedPriorityActions.map((item) => {
+              const isSelected = selectedActionIds.has(item.id);
+              const isApplied = appliedActionIds.has(item.id);
+              return (
+                <ActionCard
+                  key={item.id}
+                  item={item}
+                  expanded={expandedActionId === item.id}
+                  checked={isSelected}
+                  applied={isApplied}
+                  cardBg={cardBg}
+                  textColor={colors.text}
+                  chevronColor={colors.icon}
+                  onToggle={() =>
+                    setExpandedActionId((current) =>
+                      current === item.id ? null : item.id,
+                    )
+                  }
+                  onToggleChecked={() => toggleActionSelected(item.id)}
+                />
+              );
+            })}
+            <TouchableOpacity
+              className="py-3.5 px-5 rounded-xl items-center mt-2"
+              style={{
+                backgroundColor:
+                  isApplying || selectedActionIds.size === 0 ? '#93C5FD' : '#1D4ED8',
+              }}
+              onPress={applySelectedChanges}
+              disabled={isApplying || selectedActionIds.size === 0}
+              activeOpacity={0.85}
+            >
+              <Text className="text-white font-semibold">
+                {isApplying ? 'GENERATING PDF…' : 'APPLY ALL CHANGES'}
+              </Text>
+            </TouchableOpacity>
+            {applyError ? (
+              <Text className="text-xs mt-2" style={{ color: '#B91C1C' }}>
+                {applyError}
+              </Text>
+            ) : null}
+            {applyMessage ? (
+              <Text className="text-xs mt-2" style={{ color: '#166534' }}>
+                {applyMessage}
+              </Text>
+            ) : null}
           </View>
         )}
 
@@ -485,51 +610,6 @@ export default function FeedbackScreen() {
                 <ThemedText className="flex-1 text-base leading-6">{w}</ThemedText>
               </View>
             ))}
-          </View>
-        )}
-
-        {suggestionEntries.length > 0 && (
-          <View
-            className="rounded-2xl p-4 mb-4"
-            style={[{ backgroundColor: cardBg }, platformStyles.shadowFileCard]}
-          >
-            <ThemedText type="subtitle" className="mb-2">
-              Suggestions
-            </ThemedText>
-            <ThemedText className="text-sm mb-3" style={{ color: colors.icon }}>
-              Copy or share these suggestions, then edit your resume in Google Docs or desktop.
-              Full in-app resume editing/export is not included on mobile.
-            </ThemedText>
-
-            {suggestionEntries.map((entry) => (
-              <SuggestionCard
-                key={entry.id}
-                id={entry.id}
-                title={entry.title}
-                value={entry.text}
-                copied={copiedSuggestionId === entry.id}
-                cardBg={surfaceBg}
-                textColor={colors.text}
-                descColor={colors.icon}
-                onCopy={() => copySuggestion(entry.id, entry.text)}
-                onShare={() => {
-                  void shareSuggestion(entry.text);
-                }}
-              />
-            ))}
-
-            <TouchableOpacity
-              className="flex-row items-center justify-center py-3 px-4 rounded-xl mt-1 border border-slate-300"
-              onPress={() => {
-                void emailSuggestions();
-              }}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="mail-outline" size={16} color="#0F172A" style={{ marginRight: 8 }} />
-              <Text className="font-semibold" style={{ color: '#0F172A' }}>
-                Email me these suggestions
-              </Text>
-            </TouchableOpacity>
           </View>
         )}
 

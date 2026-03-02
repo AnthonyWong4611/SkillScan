@@ -26,7 +26,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '@/contexts/ThemeProvider';
-import { setPendingUploadFile } from '@/utils/pendingUpload';
+import { setPendingUploadFile, setSourceUploadFile } from '@/utils/pendingUpload';
 
 export default function UploadScreen() {
 
@@ -84,7 +84,9 @@ export default function UploadScreen() {
         validateSize(image.size);
         setSelectedFile(image);
         if (Platform.OS === 'web') {
-          setPendingUploadFile(image.file ?? null);
+          const webFile = image.file ?? null;
+          setPendingUploadFile(webFile);
+          setSourceUploadFile(webFile);
         }
       }
     } catch (error) {
@@ -105,7 +107,9 @@ export default function UploadScreen() {
         validateSize(image.size);
         setSelectedFile(image);
         if (Platform.OS === 'web') {
-          setPendingUploadFile(image.file ?? null);
+          const webFile = image.file ?? null;
+          setPendingUploadFile(webFile);
+          setSourceUploadFile(webFile);
         }
       }
     } catch (error) {
@@ -146,7 +150,9 @@ export default function UploadScreen() {
 
         setSelectedFile(file);
         if (Platform.OS === 'web') {
-          setPendingUploadFile(file.file ?? null);
+          const webFile = file.file ?? null;
+          setPendingUploadFile(webFile);
+          setSourceUploadFile(webFile);
         }
       }
     } catch (error) {
@@ -163,6 +169,7 @@ export default function UploadScreen() {
     setSelectedFile(null);
     if (Platform.OS === 'web') {
       setPendingUploadFile(null);
+      setSourceUploadFile(null);
     }
   };
 
