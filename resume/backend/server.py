@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, make_response
 from flask_cors import CORS
 from google import genai
 from google.genai import types
@@ -7,7 +7,11 @@ from dotenv import load_dotenv
 import json
 import requests
 import re
+import io
 from urllib.parse import urlparse
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from pypdf import PdfReader
 
 # setup
 load_dotenv()
@@ -46,6 +50,93 @@ def _strip_fences(text):
     if cleaned.startswith("```"):
         cleaned = cleaned.replace("```json", "").replace("```", "").strip()
     return cleaned
+
+
+def _build_pdf_from_text(content):
+    packet = io.BytesIO()
+    pdf = canvas.Canvas(packet, pagesize=letter)
+    width, height = letter
+    margin_x = 46
+    top_y = height - 44
+    y = top_y
+    line_height = 12
+    section_headers = {
+        "SUMMARY",
+        "EXPERIENCE",
+        "EDUCATION",
+        "SKILLS",
+        "PROJECTS",
+        "CERTIFICATIONS",
+        "LEADERSHIP",
+        "ACTIVITIES",
+    }
+
+    lines = (content or "").splitlines()
+    first_nonempty_seen = False
+    for raw in lines:
+        line = (raw or "").rstrip()
+        stripped = line.strip()
+        if not stripped:
+            y -= 7
+            if y < 44:
+                pdf.showPage()
+                y = top_y
+            continue
+
+        normalized = stripped.rstrip(":").upper()
+        if not first_nonempty_seen:
+            pdf.setFont("Times-Bold", 20)
+            first_nonempty_seen = True
+        elif normalized in section_headers:
+            pdf.setFont("Times-Bold", 12)
+        elif stripped.startswith(("•", "-", "*")):
+            pdf.setFont("Times-Roman", 10)
+        elif "@" in stripped or "linkedin" in stripped.lower() or "github" in stripped.lower():
+            pdf.setFont("Times-Roman", 9.5)
+        elif stripped.isupper() and len(stripped.split()) <= 8:
+            pdf.setFont("Times-Bold", 10.5)
+        else:
+            pdf.setFont("Times-Roman", 10)
+
+        pdf.drawString(margin_x, y, line)
+        y -= line_height
+        if y < 44:
+            pdf.showPage()
+            y = top_y
+
+    pdf.save()
+    packet.seek(0)
+    return packet.read()
+
+
+def _extract_pdf_text(file_bytes):
+    try:
+        reader = PdfReader(io.BytesIO(file_bytes))
+        pages = []
+        for page in reader.pages:
+            pages.append(page.extract_text() or "")
+        return "\n".join(pages).strip()
+    except Exception as e:
+        print("PDF extract failed:", e)
+        return ""
+
+
+def _apply_text_edits(original_text, edits):
+    updated = original_text or ""
+    applied = 0
+    for edit in edits:
+        if not isinstance(edit, dict):
+            continue
+        find = edit.get("find")
+        replace = edit.get("replace")
+        if not isinstance(find, str) or not isinstance(replace, str):
+            continue
+        if not find.strip():
+            continue
+        if find in updated:
+            updated = updated.replace(find, replace, 1)
+            applied += 1
+    return updated, applied
 
 
 def _repair_json_with_model(bad_json_text):
@@ -174,6 +265,110 @@ def analyze():
     except Exception as e:
         print("ERROR:", e, text)
         return jsonify({"error": str(e), "text": text}), 500
+
+
+@app.post("/resume/apply-fixes")
+def apply_fixes():
+    try:
+        if "file" not in request.files:
+            return jsonify({"error": "No file provided"}), 400
+
+        uploaded_file = request.files["file"]
+        file_bytes = uploaded_file.read()
+        mime_type = uploaded_file.mimetype or "application/pdf"
+        changes_raw = request.form.get("changes", "[]")
+
+        try:
+            parsed_changes = json.loads(changes_raw)
+        except json.JSONDecodeError:
+            return jsonify({"error": "Invalid changes payload"}), 400
+
+        if not isinstance(parsed_changes, list):
+            return jsonify({"error": "Changes must be a list"}), 400
+
+        changes = [
+            item.strip()
+            for item in parsed_changes
+            if isinstance(item, str) and item.strip()
+        ]
+        if not changes:
+            return jsonify({"error": "No changes selected"}), 400
+
+        changes_block = "\n".join([f"- {change}" for change in changes])
+        original_text = ""
+        if "pdf" in mime_type.lower():
+            original_text = _extract_pdf_text(file_bytes)
+        revised_text = ""
+        if original_text:
+            # Edit-in-place mode: preserve original layout by changing only targeted snippets.
+            edit_plan = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=(
+                    "You are editing an existing resume text.\n"
+                    "Task: apply requested fixes with MINIMAL edits, preserving formatting.\n"
+                    "Return ONLY JSON array, each item:\n"
+                    '{"find":"exact snippet from original","replace":"updated snippet"}\n'
+                    "Rules:\n"
+                    "- 'find' must be copied verbatim from original text.\n"
+                    "- Keep same section order and line style.\n"
+                    "- Do not rewrite untouched lines.\n"
+                    "- Make at most 12 edits.\n\n"
+                    f"Requested fixes:\n{changes_block}\n\n"
+                    f"Original text:\n{original_text[:24000]}"
+                ),
+            )
+            edits_text = _strip_fences(edit_plan.text or "")
+            try:
+                edits = json.loads(edits_text)
+            except Exception:
+                try:
+                    edits = _repair_json_with_model(edits_text)
+                except Exception:
+                    edits = []
+            if not isinstance(edits, list):
+                edits = []
+            revised_text, applied_count = _apply_text_edits(original_text, edits)
+            if applied_count == 0:
+                revised_text = original_text
+        else:
+            # Fallback for non-PDF uploads.
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=[
+                    types.Content(
+                        role="user",
+                        parts=[
+                            types.Part(
+                                inline_data=types.Blob(
+                                    data=file_bytes,
+                                    mime_type=mime_type
+                                )
+                            ),
+                            types.Part(
+                                text=(
+                                    "You are a professional resume writer.\n"
+                                    "Rewrite the resume with requested fixes.\n"
+                                    "Return plain text only.\n"
+                                    f"Requested fixes:\n{changes_block}\n"
+                                )
+                            )
+                        ]
+                    )
+                ]
+            )
+            revised_text = _strip_fences(response.text or "")
+
+        if not revised_text:
+            return jsonify({"error": "Model did not return revised content"}), 502
+
+        pdf_bytes = _build_pdf_from_text(revised_text)
+        out = make_response(pdf_bytes)
+        out.headers["Content-Type"] = "application/pdf"
+        out.headers["Content-Disposition"] = 'attachment; filename="resume-updated.pdf"'
+        return out
+    except Exception as e:
+        print("APPLY_FIXES ERROR:", e)
+        return jsonify({"error": str(e)}), 500
 
 def _normalize_adzuna_item(item):
     apply_url = item.get("redirect_url")
@@ -373,14 +568,8 @@ def _resolve_company_logo_from_apply_url(apply_url, company_name, resolve_cache)
 def job_recommendations():
     try:
         if not ADZUNA_APP_ID or not ADZUNA_APP_KEY:
-            return jsonify(
-                {
-                    "error": (
-                        "Adzuna credentials are missing. Set ADZUNA_APP_ID and "
-                        "ADZUNA_APP_KEY."
-                    )
-                }
-            ), 500
+            # Keep feedback flow usable in dev when job API credentials are absent.
+            return jsonify({"recommendations": []})
 
         body = request.get_json(silent=True) or {}
         query = (body.get("query") or "").strip()
