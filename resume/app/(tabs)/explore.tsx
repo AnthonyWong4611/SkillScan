@@ -1,12 +1,11 @@
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect } from 'expo-router';
+import { Redirect , useRouter } from 'expo-router';
 import { doc, getDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { useEffect, useState, useRef } from 'react';
 import { ScrollView, Text, TouchableOpacity, View, Animated, Pressable} from 'react-native';
-import { useRouter } from "expo-router";
 import { useTheme } from '@/contexts/ThemeProvider';
 
 export default function ProfileScreen() {
