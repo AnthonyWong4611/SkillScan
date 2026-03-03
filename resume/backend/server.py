@@ -1,6 +1,8 @@
 import io
 import json
 import os
+import time
+from uuid import uuid4
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, make_response, request
@@ -57,6 +59,10 @@ client = genai.Client(api_key=GEMINI_KEY)
 ADZUNA_APP_ID = os.environ.get("ADZUNA_APP_ID")
 ADZUNA_APP_KEY = os.environ.get("ADZUNA_APP_KEY")
 ADZUNA_COUNTRY = os.environ.get("ADZUNA_COUNTRY", "us")
+PUBLIC_BACKEND_BASE_URL = os.environ.get("PUBLIC_BACKEND_BASE_URL", "").strip()
+GENERATED_PDF_TTL_SECONDS = 20 * 60
+GENERATED_PDF_MAX_ITEMS = 40
+generated_pdfs = {}
 
 
 @app.get("/")
@@ -147,6 +153,23 @@ def _apply_text_edits(original_text, edits):
             updated = updated.replace(find, replace, 1)
             applied += 1
     return updated, applied
+
+
+def _cleanup_generated_pdfs(now_ts):
+    expired_keys = [
+        key
+        for key, payload in generated_pdfs.items()
+        if (now_ts - payload.get("created_at", 0)) > GENERATED_PDF_TTL_SECONDS
+    ]
+    for key in expired_keys:
+        generated_pdfs.pop(key, None)
+
+    while len(generated_pdfs) > GENERATED_PDF_MAX_ITEMS:
+        oldest_key = min(
+            generated_pdfs.items(),
+            key=lambda item: item[1].get("created_at", now_ts),
+        )[0]
+        generated_pdfs.pop(oldest_key, None)
 
 
 @app.post("/analyze")
@@ -260,6 +283,23 @@ def apply_fixes():
             return jsonify({"error": "Model did not return revised content"}), 502
 
         pdf_bytes = _build_pdf_from_text(revised_text)
+        delivery = (request.form.get("delivery") or "").strip().lower()
+        if delivery == "url":
+            now_ts = time.time()
+            _cleanup_generated_pdfs(now_ts)
+            token = uuid4().hex
+            generated_pdfs[token] = {
+                "created_at": now_ts,
+                "pdf_bytes": pdf_bytes,
+            }
+            base_url = PUBLIC_BACKEND_BASE_URL or request.host_url.rstrip("/")
+            return jsonify(
+                {
+                    "downloadUrl": f"{base_url}/resume/generated/{token}.pdf",
+                    "expiresInSeconds": GENERATED_PDF_TTL_SECONDS,
+                }
+            )
+
         out = make_response(pdf_bytes)
         out.headers["Content-Type"] = "application/pdf"
         out.headers["Content-Disposition"] = 'attachment; filename="resume-updated.pdf"'
@@ -267,6 +307,24 @@ def apply_fixes():
     except Exception as err:
         print("APPLY_FIXES ERROR:", err)
         return jsonify({"error": str(err)}), 500
+
+
+@app.get("/resume/generated/<token>.pdf")
+def get_generated_pdf(token):
+    now_ts = time.time()
+    _cleanup_generated_pdfs(now_ts)
+    payload = generated_pdfs.get(token)
+    if not payload:
+        return jsonify({"error": "Generated PDF not found or expired"}), 404
+
+    pdf_bytes = payload.get("pdf_bytes")
+    if not pdf_bytes:
+        return jsonify({"error": "Generated PDF missing"}), 404
+
+    out = make_response(pdf_bytes)
+    out.headers["Content-Type"] = "application/pdf"
+    out.headers["Content-Disposition"] = 'inline; filename="resume-updated.pdf"'
+    return out
 
 
 @app.post("/jobs/recommendations")
