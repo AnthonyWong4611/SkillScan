@@ -330,115 +330,117 @@ export default function FeedbackScreen() {
 
   const applySelectedChanges = () => {
     const run = async () => {
-      setApplyError(null);
-      setApplyMessage(null);
-      const selectedItems = mergedPriorityActions.filter((item) =>
-        selectedActionIds.has(item.id),
-      );
+      try {
+        setApplyError(null);
+        setApplyMessage(null);
+        const selectedItems = mergedPriorityActions.filter((item) =>
+          selectedActionIds.has(item.id),
+        );
 
-      if (selectedItems.length === 0) {
-        setApplyError('Select at least one action first.');
-        return;
-      }
+        if (selectedItems.length === 0) {
+          setApplyError('Select at least one action first.');
+          return;
+        }
 
-      if (!uri) {
-        setApplyError('Resume file missing. Re-upload your resume to generate an updated PDF.');
-        return;
-      }
+        if (!uri) {
+          setApplyError('Resume file missing. Re-upload your resume to generate an updated PDF.');
+          return;
+        }
 
-      setIsApplying(true);
-      if (Platform.OS === 'web') {
-        const formData = new FormData();
-        const sourceFile = getSourceUploadFile();
-        if (sourceFile) {
-          formData.append('file', sourceFile, sourceFile.name || name || 'resume.pdf');
-        } else {
-          if (!uri.startsWith('blob:') && !uri.startsWith('data:') && !uri.startsWith('http')) {
-            setApplyError('Unsupported file source. Please re-upload and try again.');
+        setIsApplying(true);
+        if (Platform.OS === 'web') {
+          const formData = new FormData();
+          const sourceFile = getSourceUploadFile();
+          if (sourceFile) {
+            formData.append('file', sourceFile, sourceFile.name || name || 'resume.pdf');
+          } else {
+            if (!uri.startsWith('blob:') && !uri.startsWith('data:') && !uri.startsWith('http')) {
+              setApplyError('Unsupported file source. Please re-upload and try again.');
+              return;
+            }
+            const fileBlob = await fetch(uri).then((res) => res.blob());
+            formData.append('file', fileBlob, name ?? 'resume.pdf');
+          }
+          formData.append('changes', JSON.stringify(selectedItems.map((item) => item.detail)));
+
+          const response = await fetch(APPLY_FIXES_ENDPOINT, {
+            method: 'POST',
+            body: formData,
+          });
+          if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            const message =
+              (payload && typeof payload.error === 'string' && payload.error) ||
+              `Failed to generate updated PDF (${response.status})`;
+            setApplyError(message);
             return;
           }
-          const fileBlob = await fetch(uri).then((res) => res.blob());
-          formData.append('file', fileBlob, name ?? 'resume.pdf');
-        }
-        formData.append('changes', JSON.stringify(selectedItems.map((item) => item.detail)));
 
-        const response = await fetch(APPLY_FIXES_ENDPOINT, {
-          method: 'POST',
-          body: formData,
-        });
-        if (!response.ok) {
-          const payload = await response.json().catch(() => ({}));
-          const message =
-            (payload && typeof payload.error === 'string' && payload.error) ||
-            `Failed to generate updated PDF (${response.status})`;
-          setApplyError(message);
-          return;
-        }
-
-        const pdfBlob = await response.blob();
-        const downloadUrl = URL.createObjectURL(pdfBlob);
-        const downloadName = (name ?? 'resume').replace(/\.pdf$/i, '') + '-updated.pdf';
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = downloadName;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
-        setApplyMessage('Updated PDF generated and download started.');
-      } else {
-        const uploadPath = uri.startsWith('file://')
-          ? uri.replace('file://', '')
-          : uri;
-        const fetchResult = await ReactNativeBlobUtil.config({
-          fileCache: true,
-          appendExt: 'pdf',
-        }).fetch(
-          'POST',
-          APPLY_FIXES_ENDPOINT,
-          { 'Content-Type': 'multipart/form-data' },
-          [
-            {
-              name: 'file',
-              filename: name ?? 'resume.pdf',
-              type: type ?? 'application/pdf',
-              data: ReactNativeBlobUtil.wrap(uploadPath),
-            },
-            {
-              name: 'changes',
-              data: JSON.stringify(selectedItems.map((item) => item.detail)),
-            },
-          ],
-        );
-        if (fetchResult.info().status >= 400) {
-          setApplyError(`Failed to generate updated PDF (${fetchResult.info().status}).`);
-          return;
-        }
-
-        const generatedPath = fetchResult.path();
-        if (Platform.OS === 'ios') {
-          ReactNativeBlobUtil.ios.previewDocument(generatedPath);
+          const pdfBlob = await response.blob();
+          const downloadUrl = URL.createObjectURL(pdfBlob);
+          const downloadName = (name ?? 'resume').replace(/\.pdf$/i, '') + '-updated.pdf';
+          const link = document.createElement('a');
+          link.href = downloadUrl;
+          link.download = downloadName;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
+          setApplyMessage('Updated PDF generated and download started.');
         } else {
-          ReactNativeBlobUtil.android.actionViewIntent(generatedPath, 'application/pdf');
-        }
-        setApplyMessage('Updated PDF generated.');
-      }
+          const uploadPath = uri.startsWith('file://')
+            ? uri.replace('file://', '')
+            : uri;
+          const fetchResult = await ReactNativeBlobUtil.config({
+            fileCache: true,
+            appendExt: 'pdf',
+          }).fetch(
+            'POST',
+            APPLY_FIXES_ENDPOINT,
+            { 'Content-Type': 'multipart/form-data' },
+            [
+              {
+                name: 'file',
+                filename: name ?? 'resume.pdf',
+                type: type ?? 'application/pdf',
+                data: ReactNativeBlobUtil.wrap(uploadPath),
+              },
+              {
+                name: 'changes',
+                data: JSON.stringify(selectedItems.map((item) => item.detail)),
+              },
+            ],
+          );
+          if (fetchResult.info().status >= 400) {
+            setApplyError(`Failed to generate updated PDF (${fetchResult.info().status}).`);
+            return;
+          }
 
-      setAppliedActionIds((prev) => {
-        const next = new Set(prev);
-        selectedItems.forEach((item) => next.add(item.id));
-        return next;
-      });
-      setSelectedActionIds(new Set());
+          const generatedPath = fetchResult.path();
+          if (Platform.OS === 'ios') {
+            ReactNativeBlobUtil.ios.previewDocument(generatedPath);
+          } else {
+            ReactNativeBlobUtil.android.actionViewIntent(generatedPath, 'application/pdf');
+          }
+          setApplyMessage('Updated PDF generated.');
+        }
+
+        setAppliedActionIds((prev) => {
+          const next = new Set(prev);
+          selectedItems.forEach((item) => next.add(item.id));
+          return next;
+        });
+        setSelectedActionIds(new Set());
+      } finally {
+        setIsApplying(false);
+      }
     };
 
     void run().catch((error) => {
       console.error('Apply all changes failed:', error);
       setApplyError('Unable to generate updated PDF right now.');
-    }).finally(() => {
-      setIsApplying(false);
     });
   };
 
