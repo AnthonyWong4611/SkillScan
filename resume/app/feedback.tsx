@@ -13,7 +13,6 @@ import type { JobRecommendation } from '@/types/jobs';
 import { buildPriorityActions } from '@/utils/feedback';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
 import {
@@ -390,73 +389,43 @@ export default function FeedbackScreen() {
           setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
           setApplyMessage('Updated PDF generated and download started.');
         } else {
-          if (Constants.appOwnership === 'expo') {
-            setApplyError(
-              'Apply changes on Android/iOS requires a development build (not Expo Go).',
-            );
+          if (!uri.startsWith('file://') && !uri.startsWith('content://') && !uri.startsWith('http')) {
+            setApplyError('Unsupported file source. Please re-upload and try again.');
             return;
           }
 
-          let blobUtilModule: any;
-          try {
-            blobUtilModule = await import('react-native-blob-util');
-          } catch {
-            setApplyError(
-              'Native PDF apply is unavailable right now. Use web, or run a dev build.',
-            );
+          const formData = new FormData();
+          formData.append('file', {
+            uri,
+            name: name ?? 'resume.pdf',
+            type: type ?? 'application/pdf',
+          } as any);
+          formData.append('changes', JSON.stringify(selectedItems.map((item) => item.detail)));
+          formData.append('delivery', 'url');
+
+          const response = await fetch(APPLY_FIXES_ENDPOINT, {
+            method: 'POST',
+            body: formData,
+          });
+          if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            const message =
+              (payload && typeof payload.error === 'string' && payload.error) ||
+              `Failed to generate updated PDF (${response.status})`;
+            setApplyError(message);
             return;
           }
 
-          const blobUtil = blobUtilModule?.default ?? blobUtilModule;
-          const configFn = blobUtil?.config ?? blobUtilModule?.config;
-          const wrapFn = blobUtil?.wrap ?? blobUtilModule?.wrap;
-          const iosApi = blobUtil?.ios ?? blobUtilModule?.ios;
-          const androidApi = blobUtil?.android ?? blobUtilModule?.android;
-          if (typeof configFn !== 'function' || typeof wrapFn !== 'function') {
-            setApplyError(
-              'Native PDF apply is unavailable in this runtime. Use web or a dev build.',
-            );
+          const payload = await response.json().catch(() => ({}));
+          const downloadUrl =
+            payload && typeof payload.downloadUrl === 'string' ? payload.downloadUrl : '';
+          if (!downloadUrl) {
+            setApplyError('Updated PDF was generated but no download link was returned.');
             return;
           }
 
-          const uploadPath = uri.startsWith('file://')
-            ? uri.replace('file://', '')
-            : uri;
-          const fetchResult = await configFn({
-            fileCache: true,
-            appendExt: 'pdf',
-          }).fetch(
-            'POST',
-            APPLY_FIXES_ENDPOINT,
-            { 'Content-Type': 'multipart/form-data' },
-            [
-              {
-                name: 'file',
-                filename: name ?? 'resume.pdf',
-                type: type ?? 'application/pdf',
-                data: wrapFn(uploadPath),
-              },
-              {
-                name: 'changes',
-                data: JSON.stringify(selectedItems.map((item) => item.detail)),
-              },
-            ],
-          );
-          if (fetchResult.info().status >= 400) {
-            setApplyError(`Failed to generate updated PDF (${fetchResult.info().status}).`);
-            return;
-          }
-
-          const generatedPath = fetchResult.path();
-          if (Platform.OS === 'ios' && iosApi?.previewDocument) {
-            iosApi.previewDocument(generatedPath);
-          } else if (androidApi?.actionViewIntent) {
-            androidApi.actionViewIntent(generatedPath, 'application/pdf');
-          } else {
-            setApplyError('PDF was generated but cannot be opened on this device runtime.');
-            return;
-          }
-          setApplyMessage('Updated PDF generated.');
+          await openExternalUrl(downloadUrl);
+          setApplyMessage('Updated PDF generated and opened.');
         }
 
         setAppliedActionIds((prev) => {
