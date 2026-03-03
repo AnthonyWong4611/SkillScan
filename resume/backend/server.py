@@ -1,4 +1,5 @@
 import os
+import json
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
@@ -10,6 +11,7 @@ from services.job_recommendations import (
     ProviderRequestError,
     fetch_recommendations,
 )
+from services.literacy_score import compute_literacy_score
 from services.resume_analysis import ModelOutputError, analyze_resume
 
 # setup
@@ -64,7 +66,8 @@ def analyze():
         print("Detected mime:", mime_type)
 
         parsed = analyze_resume(client, file_bytes, mime_type)
-        print("Parsed: ", jsonify(parsed))
+        parsed["literacy_score"] = compute_literacy_score(parsed)
+        print("Parsed resume:\n" + json.dumps(parsed, indent=2, ensure_ascii=False))
         return jsonify(parsed)
     except ModelOutputError as err:
         print("Analyze parsing error:", err)
