@@ -15,7 +15,6 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect } from 'react';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   Alert,
   Image,
@@ -390,10 +389,20 @@ export default function FeedbackScreen() {
           setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
           setApplyMessage('Updated PDF generated and download started.');
         } else {
+          let blobUtil: any;
+          try {
+            const module = await import('react-native-blob-util');
+            blobUtil = module.default ?? module;
+          } catch {
+            setApplyError(
+              'Native PDF apply is unavailable in Expo Go. Use web, or run a dev build.',
+            );
+            return;
+          }
           const uploadPath = uri.startsWith('file://')
             ? uri.replace('file://', '')
             : uri;
-          const fetchResult = await ReactNativeBlobUtil.config({
+          const fetchResult = await blobUtil.config({
             fileCache: true,
             appendExt: 'pdf',
           }).fetch(
@@ -405,7 +414,7 @@ export default function FeedbackScreen() {
                 name: 'file',
                 filename: name ?? 'resume.pdf',
                 type: type ?? 'application/pdf',
-                data: ReactNativeBlobUtil.wrap(uploadPath),
+                data: blobUtil.wrap(uploadPath),
               },
               {
                 name: 'changes',
@@ -420,9 +429,9 @@ export default function FeedbackScreen() {
 
           const generatedPath = fetchResult.path();
           if (Platform.OS === 'ios') {
-            ReactNativeBlobUtil.ios.previewDocument(generatedPath);
+            blobUtil.ios.previewDocument(generatedPath);
           } else {
-            ReactNativeBlobUtil.android.actionViewIntent(generatedPath, 'application/pdf');
+            blobUtil.android.actionViewIntent(generatedPath, 'application/pdf');
           }
           setApplyMessage('Updated PDF generated.');
         }
