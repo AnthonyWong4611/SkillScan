@@ -5,6 +5,7 @@ export type RewrittenBullet = {
 
 export type FeedbackData = {
   score?: number;
+  literacy_score?: number;
   ats_score?: number;
   overall?: string;
   strengths?: string[];
