@@ -1,6 +1,10 @@
-import { ANALYZE_ENDPOINT, JOB_RECOMMENDATIONS_ENDPOINT } from '@/constants/api';
+import {
+  ANALYZE_ENDPOINT,
+  FALLBACK_ANALYZE_API_BASE,
+  JOB_RECOMMENDATIONS_ENDPOINT,
+} from '@/constants/api';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -19,6 +23,42 @@ import {
 } from '@/utils/pendingUpload';
 
 const STEPS = ['Uploading resume…', 'Analyzing keywords & ATS…', 'Almost there…'];
+const FALLBACK_ANALYZE_ENDPOINT = `${FALLBACK_ANALYZE_API_BASE}/analyze`;
+const FALLBACK_JOB_RECOMMENDATIONS_ENDPOINT = `${FALLBACK_ANALYZE_API_BASE}/jobs/recommendations`;
+
+async function fetchWithFallback(
+  primaryUrl: string,
+  fallbackUrl: string,
+  init: RequestInit,
+): Promise<Response> {
+  try {
+    const primaryResponse = await fetch(primaryUrl, init);
+    if (primaryResponse.ok || primaryResponse.status < 500) {
+      return primaryResponse;
+    }
+  } catch {
+    // Network/path failures should try fallback.
+  }
+  return fetch(fallbackUrl, init);
+}
+
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  label: string,
+): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
 
 function buildJobQuery(data: any): string {
   const strengths = Array.isArray(data?.strengths) ? data.strengths : [];
@@ -46,6 +86,7 @@ export default function LoadingScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [stepIndex, setStepIndex] = useState(0);
+  const autoStartedRef = useRef(false);
   const progressAnim = React.useRef(new Animated.Value(0)).current;
   const pulseAnim = React.useRef(new Animated.Value(0.4)).current;
   useEffect(() => {
@@ -127,10 +168,18 @@ export default function LoadingScreen() {
         } as any);
       }
 
-      const response = await fetch(ANALYZE_ENDPOINT, {
-        method: 'POST',
-        body: formData,
-      });
+      const response = await withTimeout(
+        fetchWithFallback(
+          ANALYZE_ENDPOINT,
+          FALLBACK_ANALYZE_ENDPOINT,
+          {
+            method: 'POST',
+            body: formData,
+          },
+        ),
+        60000,
+        'Resume analysis request',
+      );
 
       const data = await response.json().catch(() => ({}));
 
@@ -145,16 +194,24 @@ export default function LoadingScreen() {
 
       let jobRecommendations: JobRecommendation[] = [];
       try {
-        const jobsResponse = await fetch(JOB_RECOMMENDATIONS_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: buildJobQuery(data),
-            targetRoles: toStringArray(data?.target_roles),
-            roleKeywords: toStringArray(data?.role_keywords),
-            resultsPerPage: 8,
-          }),
-        });
+        const jobsResponse = await withTimeout(
+          fetchWithFallback(
+            JOB_RECOMMENDATIONS_ENDPOINT,
+            FALLBACK_JOB_RECOMMENDATIONS_ENDPOINT,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                query: buildJobQuery(data),
+                targetRoles: toStringArray(data?.target_roles),
+                roleKeywords: toStringArray(data?.role_keywords),
+                resultsPerPage: 8,
+              }),
+            },
+          ),
+          20000,
+          'Job recommendations request',
+        );
 
         if (jobsResponse.ok) {
           const jobsData = await jobsResponse.json().catch(() => ({}));
@@ -170,16 +227,20 @@ export default function LoadingScreen() {
       try {
         const user = auth.currentUser;
         if (user) {
-          savedResumeId = await saveResume(user.uid, {
-            fileName: name ?? 'resume.pdf',
-            storagePath: '',
-            fileType: type ?? 'application/pdf',
-            feedback: JSON.stringify(data),
-            score: data.score ?? null,
-            jobRecommendations,
-            jobRecommendationsFetchedAt: new Date().toISOString(),
-            version: 1,
-          });
+          savedResumeId = await withTimeout(
+            saveResume(user.uid, {
+              fileName: name ?? 'resume.pdf',
+              storagePath: '',
+              fileType: type ?? 'application/pdf',
+              feedback: JSON.stringify(data),
+              score: data.score ?? null,
+              jobRecommendations,
+              jobRecommendationsFetchedAt: new Date().toISOString(),
+              version: 1,
+            }),
+            12000,
+            'Saving resume',
+          );
         }
       } catch (e) {
         console.error("Save failed:", e);
@@ -210,6 +271,8 @@ export default function LoadingScreen() {
   }, [uri, name, type]);
 
   React.useEffect(() => {
+    if (autoStartedRef.current) return;
+    autoStartedRef.current = true;
     analyze();
   }, [analyze]);
 

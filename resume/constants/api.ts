@@ -16,7 +16,9 @@ export const ANALYZE_API_BASE =
   EXPO_API_URL ||
   (IS_LOCAL_WEB_DEV
     ? 'http://localhost:5050'
-    : 'https://skillscan-backend.onrender.com');
+    : 'https://skillscan-backend.azurewebsites.net'); // faster hosted default
+
+export const FALLBACK_ANALYZE_API_BASE = 'https://skillscan-backend.onrender.com'; // fallback hosted backend
 
 export const ANALYZE_ENDPOINT = `${ANALYZE_API_BASE}/analyze`;
 export const JOB_RECOMMENDATIONS_ENDPOINT = `${ANALYZE_API_BASE}/jobs/recommendations`;

@@ -255,7 +255,8 @@ export default function FeedbackScreen() {
     data = { overall: 'Invalid response format.' };
   }
 
-  const score = data.score != null ? Math.min(100, Math.max(0, data.score)) : undefined;
+  const rawScore = data.literacy_score ?? data.score;
+  const score = rawScore != null ? Math.min(100, Math.max(0, Number(rawScore))) : undefined;
   const overall = data.overall ?? 'No overall assessment provided.';
   const strengths = data.strengths ?? [];
   const weaknesses = data.weaknesses ?? [];
@@ -451,7 +452,7 @@ export default function FeedbackScreen() {
       return;
     }
 
-    const hasScore = parsed.score != null;
+    const hasScore = parsed.literacy_score != null || parsed.score != null;
     const hasImprovements = (parsed.improvements?.length ?? 0) > 0;
     const hasWeaknesses = (parsed.weaknesses?.length ?? 0) > 0;
 
