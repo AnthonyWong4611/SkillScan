@@ -1,5 +1,5 @@
-import os
 import json
+import os
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
@@ -13,6 +13,7 @@ from services.job_recommendations import (
 )
 from services.literacy_score import compute_literacy_score
 from services.resume_analysis import ModelOutputError, analyze_resume
+from services.resume_apply_fixes import apply_fixes_request, get_generated_pdf_response
 
 # setup
 load_dotenv()
@@ -47,6 +48,7 @@ client = genai.Client(api_key=GEMINI_KEY)
 ADZUNA_APP_ID = os.environ.get("ADZUNA_APP_ID")
 ADZUNA_APP_KEY = os.environ.get("ADZUNA_APP_KEY")
 ADZUNA_COUNTRY = os.environ.get("ADZUNA_COUNTRY", "us")
+PUBLIC_BACKEND_BASE_URL = os.environ.get("PUBLIC_BACKEND_BASE_URL", "").strip()
 
 
 @app.get("/")
@@ -75,6 +77,24 @@ def analyze():
     except Exception as err:
         print("ERROR:", err)
         return jsonify({"error": str(err)}), 500
+
+
+@app.post("/resume/apply-fixes")
+def apply_fixes():
+    try:
+        return apply_fixes_request(
+            client=client,
+            request=request,
+            public_backend_base_url=PUBLIC_BACKEND_BASE_URL,
+        )
+    except Exception as err:
+        print("APPLY_FIXES ERROR:", err)
+        return jsonify({"error": str(err)}), 500
+
+
+@app.get("/resume/generated/<token>.pdf")
+def get_generated_pdf(token):
+    return get_generated_pdf_response(token)
 
 
 @app.post("/jobs/recommendations")

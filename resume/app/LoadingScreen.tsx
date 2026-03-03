@@ -251,6 +251,9 @@ export default function LoadingScreen() {
         params: {
           feedback: JSON.stringify(data),
           jobs: JSON.stringify(jobRecommendations),
+          ...(uri ? { uri } : {}),
+          ...(name ? { name } : {}),
+          ...(type ? { type } : {}),
           ...(savedResumeId ? { resumeId: savedResumeId } : {}),
         },
       });
