@@ -1,6 +1,7 @@
 # team09-SkillScan
 
-Design Document: ./docs/DESIGN.md
+Design Document: ./docs/DESIGN.md  
+User Manual: [./docs/MANUAL.md](docs/MANUAL.md)
 
 ## SkillScan - MVP installation instructions
 
