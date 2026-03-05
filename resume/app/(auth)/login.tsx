@@ -43,7 +43,9 @@ export default function LoginScreen() {
   // Redirect when logged in
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) router.replace("/(tabs)/upload"); // cleaner absolute route
+      if (user) {
+        router.replace('/(tabs)');
+      }
     });
 
     return unsub;

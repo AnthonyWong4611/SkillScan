@@ -44,7 +44,7 @@ export default function RegisterScreen() {
       // SINGLE source of truth
       await ensureUserDoc(cred.user);
 
-      router.replace("/(tabs)/upload"); // or "/"
+      router.replace('/(tabs)');
     } catch (e: any) {
       Alert.alert("Registration failed", e.message);
     } finally {

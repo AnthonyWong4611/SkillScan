@@ -7,6 +7,7 @@ import { platformStyles } from '@/constants/platform-styles';
 import { Colors } from '@/constants/theme';
 import type { FeedbackData } from '@/types/feedback';
 import { buildPriorityActions } from '@/utils/feedback';
+import { fetchLatestResume } from '@/utils/resumeUtils';
 import { doc, getDoc } from 'firebase/firestore';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -229,9 +230,11 @@ function DashboardView({
 
 export default function HomeScreen() {
   const [user, setUser] = useState<any>(null);
+  const [resumeDataLoading, setResumeDataLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
   const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
+  const [hasHistoryOnly, setHasHistoryOnly] = useState(false);
   // const colorScheme = useColorScheme();
   const { theme, colors } = useTheme();
 
@@ -255,45 +258,72 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      if (!user?.uid) return;
+      setResumeDataLoading(true);
+
       (async () => {
         try {
+          const latest = await fetchLatestResume(user.uid);
+
+          if (latest?.feedback) {
+            const parsed = JSON.parse(latest.feedback) as unknown;
+            const normalized: FeedbackData = {
+              ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
+              strengths: Array.isArray((parsed as any)?.strengths) ? (parsed as any).strengths : undefined,
+              weaknesses: Array.isArray((parsed as any)?.weaknesses) ? (parsed as any).weaknesses : undefined,
+              improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
+            };
+            const meaningful =
+              normalized.score != null ||
+              (normalized.improvements?.length ?? 0) > 0 ||
+              (normalized.weaknesses?.length ?? 0) > 0;
+
+            if (meaningful) {
+              setLastFeedback(normalized);
+              setHasHistoryOnly(false);
+              return;
+            }
+          }
+
+          if (latest) {
+            setLastFeedback(null);
+            setHasHistoryOnly(true);
+            return;
+          }
+
           const raw = await AsyncStorage.getItem(LAST_FEEDBACK_STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw) as unknown;
             const normalized: FeedbackData = {
               ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
-              strengths: Array.isArray((parsed as any)?.strengths)
-                ? (parsed as any).strengths
-                : undefined,
-              weaknesses: Array.isArray((parsed as any)?.weaknesses)
-                ? (parsed as any).weaknesses
-                : undefined,
-              improvements: Array.isArray((parsed as any)?.improvements)
-                ? (parsed as any).improvements
-                : undefined,
+              strengths: Array.isArray((parsed as any)?.strengths) ? (parsed as any).strengths : undefined,
+              weaknesses: Array.isArray((parsed as any)?.weaknesses) ? (parsed as any).weaknesses : undefined,
+              improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
             };
             setLastFeedback(normalized);
+            setHasHistoryOnly(false);
           } else {
             setLastFeedback(null);
+            setHasHistoryOnly(false);
           }
-        } catch {
-          setLastFeedback(null);
-        }
+        } finally {
+  setResumeDataLoading(false);
+}
       })();
-    }, []),
+    }, [user?.uid]),
   );
 
   if (!loading && !user) {
     return <Redirect href="../login" />;
   }
 
-  if (loading) {
+  if (loading || resumeDataLoading) {
     return (
       <View
         className="flex-1 items-center justify-center"
         style={{ backgroundColor: colors.surface }}
       >
-        <Text>Loading…</Text>
+        <Text>Loading...</Text>
       </View>
     );
   }
@@ -313,6 +343,37 @@ export default function HomeScreen() {
     >
       {hasFeedback && lastFeedback ? (
         <DashboardView username={username} data={lastFeedback} theme={theme} />
+      ) : hasHistoryOnly ? (
+        <View className="flex-1 justify-center items-center px-8" style={{ backgroundColor: colors.background }}>
+          <Text className="text-2xl font-bold mb-2 text-center" style={{ color: colors.text }}>
+            Welcome back
+          </Text>
+          <Text className="text-sm leading-[22px] text-center mb-8 max-w-[260px]" style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}>
+            You have resume history. Open history, or scan a new resume.
+          </Text>
+          <TouchableOpacity
+            className="flex-row items-center justify-center gap-2 w-full py-4 px-6 rounded-2xl mb-3"
+            style={[{ backgroundColor: colors.card }, platformStyles.shadowCta]}
+            onPress={() => router.push('/history')}
+            activeOpacity={0.9}
+          >
+            <Ionicons name="time-outline" size={18} color={colors.text} />
+            <Text className="text-sm font-semibold" style={{ color: colors.text }}>
+              View History
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-row items-center justify-center gap-2 w-full py-4 px-6 rounded-2xl"
+            style={[{ backgroundColor: colors.tint as string }, platformStyles.shadowCta]}
+            onPress={() => router.push('/(tabs)/upload')}
+            activeOpacity={0.9}
+          >
+            <Ionicons name="scan" size={18} color="#fff" />
+            <Text className="text-white text-sm font-semibold">
+              Scan New Resume
+            </Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <EmptyStateView theme={theme} />
       )}
