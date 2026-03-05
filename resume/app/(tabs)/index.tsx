@@ -230,6 +230,7 @@ function DashboardView({
 
 export default function HomeScreen() {
   const [user, setUser] = useState<any>(null);
+  const [resumeDataLoading, setResumeDataLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
   const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
@@ -258,6 +259,7 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!user?.uid) return;
+      setResumeDataLoading(true);
 
       (async () => {
         try {
@@ -304,10 +306,9 @@ export default function HomeScreen() {
             setLastFeedback(null);
             setHasHistoryOnly(false);
           }
-        } catch {
-          setLastFeedback(null);
-          setHasHistoryOnly(false);
-        }
+        } finally {
+  setResumeDataLoading(false);
+}
       })();
     }, [user?.uid]),
   );
@@ -316,13 +317,13 @@ export default function HomeScreen() {
     return <Redirect href="../login" />;
   }
 
-  if (loading) {
+  if (loading || resumeDataLoading) {
     return (
       <View
         className="flex-1 items-center justify-center"
         style={{ backgroundColor: colors.surface }}
       >
-        <Text>Loading…</Text>
+        <Text>Loading...</Text>
       </View>
     );
   }
