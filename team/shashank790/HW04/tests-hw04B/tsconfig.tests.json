@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "../../../../resume/*"
+      ]
+    },
+    "rootDir": "../../../..",
+    "outDir": ".compiled",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "lib": ["ES2020", "DOM"]
+  },
+  "include": [
+    "../../../../resume/utils/feedback.ts",
+    "../../../../resume/utils/pendingUpload.ts",
+    "../../../../resume/types/feedback.ts"
+  ]
+}
