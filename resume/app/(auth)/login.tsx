@@ -67,7 +67,6 @@ export default function LoginScreen() {
           }}
           resizeMode="contain"
         />
-        <Text style={{ textAlign: "center" }} className="text-3xl font-bold">SkillScan</Text>
         <Text style={{ textAlign: "center" }} className="text-gray-500 mt-2">
           AI resume feedback on demand
         </Text>
