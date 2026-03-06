@@ -1,0 +1,125 @@
+# team09-SkillScan
+
+Design Document: ./docs/DESIGN.md  
+User Manual: [./docs/MANUAL.md](docs/MANUAL.md)
+
+## SkillScan - MVP installation instructions
+
+### Android
+1. Download the APK:
+   https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/download/v1.0.0/skillscan_mvp.apk
+2. Open on your Android device
+3. Install and launch on device
+
+### iOS
+Direct installation is not supported without TestFlight.
+You may instead run locally using Expo Go if desired.
+
+## Installation (MVP) - To run locally
+These steps let anyone install and run the MVP locally (mobile app + backend).
+
+### Prerequisites
+- Node.js 18+
+- [pnpm](https://pnpm.io/) (for the Expo app)
+- Python 3.10+
+- [uv](https://docs.astral.sh/uv/) (for the backend)
+- A Google Gemini API key
+- A Firebase project (for Auth/Firestore)
+
+### 1) Backend (Flask + Gemini)
+```bash
+cd resume/backend
+uv sync
+```
+
+Create `resume/backend/.env`:
+```
+GEMINI_API_KEY=your_key_here
+```
+
+Run the backend:
+```bash
+cd resume/backend
+uv run python server.py
+```
+
+The server runs at `http://0.0.0.0:5050` by default.
+
+### 2) Mobile App (Expo)
+Install dependencies:
+```bash
+cd resume
+pnpm install
+```
+
+Create `resume/.env` with Firebase config and API base URL:
+```
+EXPO_PUBLIC_FIREBASE_API_KEY=...
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=...
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+EXPO_PUBLIC_FIREBASE_APP_ID=...
+
+# Local backend URL
+EXPO_PUBLIC_ANALYZE_API_URL=http://localhost:5050
+```
+
+If running on a physical device, use your machine’s LAN IP, e.g.
+`EXPO_PUBLIC_ANALYZE_API_URL=http://192.168.1.10:5050`.
+
+If you do not set `EXPO_PUBLIC_ANALYZE_API_URL`, the app uses the hosted backend at `https://skillscan-backend.onrender.com` by default.
+
+Start the app:
+```bash
+cd resume
+pnpm start
+```
+
+### 3) Quick Verification
+1. Start the backend (`uv run python server.py`).
+2. Start the Expo app (`pnpm start`).
+3. Open the app in Expo Go or a simulator, upload a resume, and confirm a feedback response is returned.
+
+## Running checks locally
+
+These are the same checks that run in CI. Fix any failures before pushing.
+
+### Frontend (from `resume/`)
+```bash
+cd resume
+pnpm install
+pnpm run lint       # ESLint via expo lint
+pnpm run typecheck  # TypeScript type-check (tsc --noEmit)
+```
+
+### Backend (from `resume/backend/`)
+```bash
+cd resume/backend
+uv sync --dev
+uv run ruff check .        # Lint with ruff
+uv run pytest tests/ -v    # Smoke tests (no API key needed)
+```
+
+## Project Description
+This project is a cross-platform mobile application that helps users evaluate and improve their resumes using Gemini feedback. The app allows users to upload a resume in either PDF or image format, after which the resume is analyzed using Google Gemini to generate a structured rating and feedback. The goal is to provide quick, accessible, and actionable resume insights for students and job seekers directly from their mobile devices.
+
+## Platform
+React Native (Expo). Mobile-first: the primary platform is mobile; we prefer voice and minimal text input. Heavy in-app resume editing and PDF export are out of scope for this app.
+
+## Backend
+The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask + Google Gemini). It exposes `GET /` (health) and `POST /analyze` (upload a resume file). See [resume/backend/README.md](resume/backend/README.md) for setup and run instructions.
+
+## Roles
+#### Product Owner - Shiyuan Wang
+#### Scrum Master - Fred Zheng
+#### Scribe - Fred Zheng
+
+## Team Members
+- Shiyuan Wang
+- Fred Zheng
+- Derrick Lee
+- Shashank Bhagwani
+- Anthony Wong
+- Ayala Wang
+- Junjie Liu
