@@ -5,6 +5,7 @@ This README documents the structure and organization of the HW04 contribution fo
 
 ## Project Structure
 
+```
 team/AyalaWang/HW04/
 ├── README.md (this file)
 ├── HW04.md (submission responses)
@@ -12,6 +13,7 @@ team/AyalaWang/HW04/
 ├── feedback-priorityactions-BEFORE.jpeg
 ├── feedbackpage-AFTER.png (to be added)
 └── resume-focus-panel-AFTER.jpeg (to be added)
+```
 
 ## Implementation Files
 
