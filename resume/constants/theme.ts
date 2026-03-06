@@ -11,21 +11,21 @@ const tintColorDark = '#818CF8';
 export const Colors = {
   light: {
     text: '#0F172A',
-    background: '#fff',
+    background: '#F3F6FA',
     tint: tintColorLight,
-    icon: '#64748B',
-    tabIconDefault: '#94A3B8',
+    icon: '#475569',
+    tabIconDefault: '#64748B',
     tabIconSelected: tintColorLight,
-    surface: '#F8FAFC',
-    card: '#FAFBFC',
+    surface: '#EDF2F7',
+    card: '#FFFFFF',
     // Design system (slate/indigo)
     slate: {
-      50: '#F8FAFC',
-      100: '#F1F5F9',
-      400: '#94A3B8',
-      500: '#64748B',
-      600: '#475569',
-      700: '#334155',
+      50: '#F1F5F9',
+      100: '#E2E8F0',
+      400: '#8495AA',
+      500: '#526277',
+      600: '#334155',
+      700: '#1E293B',
       900: '#0F172A',
     },
     indigo: {

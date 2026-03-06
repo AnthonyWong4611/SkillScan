@@ -4,12 +4,8 @@ import { useColorScheme as useSystemColorScheme } from 'react-native'; // system
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type ThemeType = 'light' | 'dark';
-
-interface ThemeContextType {
-  theme: ThemeType;
-  toggleTheme: () => void;
-  colors: typeof Colors.light;
-}
+const THEME_STORAGE_KEY = 'theme';
+const THEME_OVERRIDE_STORAGE_KEY = 'theme_override';
 
 interface ThemeContextType {
   theme: ThemeType;
@@ -20,31 +16,62 @@ interface ThemeContextType {
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  // get system theme
   const systemScheme = useSystemColorScheme();
-  const initialTheme: ThemeType = systemScheme === 'dark' ? 'dark' : 'light';
+  const systemTheme: ThemeType = systemScheme === 'dark' ? 'dark' : 'light';
 
-  const [theme, setTheme] = useState<ThemeType>(initialTheme);
+  // Start from system preference; user override can replace this after hydration.
+  const [theme, setTheme] = useState<ThemeType>(systemTheme);
   const [hydrated, setHydrated] = useState(false);
+  const [hasManualOverride, setHasManualOverride] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
+
     (async () => {
       try {
-        const saved = await AsyncStorage.getItem('theme');
-        if (saved === 'light' || saved === 'dark') setTheme(saved);
+        const [saved, overrideFlag] = await Promise.all([
+          AsyncStorage.getItem(THEME_STORAGE_KEY),
+          AsyncStorage.getItem(THEME_OVERRIDE_STORAGE_KEY),
+        ]);
+        if (!mounted) return;
+
+        const hasSavedOverride = overrideFlag === 'true';
+
+        if (hasSavedOverride && (saved === 'light' || saved === 'dark')) {
+          setTheme(saved);
+          setHasManualOverride(true);
+          return;
+        }
+
+        // No explicit saved override: follow current device system preference.
+        setTheme(systemTheme);
+        setHasManualOverride(false);
       } finally {
-        setHydrated(true);
+        if (mounted) setHydrated(true);
       }
     })();
-  }, []);
+
+    return () => {
+      mounted = false;
+    };
+  }, [systemTheme]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    AsyncStorage.setItem('theme', theme).catch(() => {});
-  }, [theme, hydrated]);
+    // Keep theme aligned with device preference unless user has manually chosen one.
+    if (!hydrated || hasManualOverride) return;
+    setTheme(systemTheme);
+  }, [hydrated, hasManualOverride, systemTheme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setHasManualOverride(true);
+    setTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      AsyncStorage.multiSet([
+        [THEME_STORAGE_KEY, next],
+        [THEME_OVERRIDE_STORAGE_KEY, 'true'],
+      ]).catch(() => {});
+      return next;
+    });
   };
 
   const colors = Colors[theme];
