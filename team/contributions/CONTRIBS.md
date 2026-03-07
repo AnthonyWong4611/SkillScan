@@ -96,16 +96,19 @@ _TBD (member template)_
 
 ---
 
-## Junjie Li
+## Junjie Liu
 
-_TBD (member template)_
-- Primary implementation contributions:
-- PRs/issues to highlight:
-- Non-coding contributions (testing, reviews, planning, docs):
-- Notes reconciling graph activity with ground-truth work:
+### Implementation Contributions
+- Adjusted/implemented light/dark theme that is consistent throughout the app. Light/dark theme also follows system defaults.
+- Adjusted UI to better visibility in light mode.
+- Assisted in improving response screen & job description input. 
+- Added in toggle button animation to fix display error.
+- Assisted in logo creation.
+  
+- Non-coding contributions (testing, reviews, planning, docs): Assisted in Peer Evaluation feedback & story creation.
 
 ### Graph vs Ground Truth (Junjie)
-- `junjiel123` shows 22 commits.
+- `junjiel123` shows 22 commits. Junjie also contributed somewhat to team documentation that is documented in the repository but not reflected in code-commit metrics.
 
 ---
 
