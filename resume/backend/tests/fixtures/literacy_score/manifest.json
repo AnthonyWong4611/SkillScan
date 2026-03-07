@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "strong_swe",
+      "fixture": "strong_swe.json",
+      "expected_min": 97,
+      "expected_max": 100,
+      "baseline_score": 100,
+      "warning_delta": 3,
+      "notes": "Strong SWE resume with complete contact info, solid dates, quantified bullets, projects, and ATS-safe layout."
+    },
+    {
+      "id": "student_projects",
+      "fixture": "student_projects.json",
+      "expected_min": 80,
+      "expected_max": 88,
+      "baseline_score": 84,
+      "warning_delta": 4,
+      "notes": "Early-career profile with limited experience but strong projects and good ATS structure."
+    },
+    {
+      "id": "ats_risky_layout",
+      "fixture": "ats_risky_layout.json",
+      "expected_min": 68,
+      "expected_max": 76,
+      "baseline_score": 72,
+      "warning_delta": 4,
+      "notes": "Usable content with decent contact and experience detail should still land above average, while layout risk and moderate parse confidence prevent it from scoring like a top-tier resume."
+    },
+    {
+      "id": "scanned_sparse",
+      "fixture": "scanned_sparse.json",
+      "expected_min": 12,
+      "expected_max": 20,
+      "baseline_score": 16,
+      "warning_delta": 3,
+      "notes": "Sparse parsed content from a scan-like resume should remain low even if a few fields are present."
+    },
+    {
+      "id": "placeholder_resume",
+      "fixture": "placeholder_resume.json",
+      "expected_min": 0,
+      "expected_max": 10,
+      "baseline_score": 3,
+      "warning_delta": 2,
+      "notes": "Template-like placeholder content should be heavily penalized."
+    }
+  ]
+}
