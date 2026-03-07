@@ -1,13 +1,15 @@
-"""Benchmark-style regression tests for resume literacy scoring."""
+"""Benchmark-style regression tests for resume literacy scoring.
 
-"""
-This Benchmark takes a set of real resume payloads and checks that their literacy scores fall within expected ranges. 
-These ranges are intentionally wide to allow for some variability in the scoring while still catching major regressions. 
-Each case can optionally specify a baseline score and a warning delta to alert if the score drifts significantly from the baseline,
-even if it still falls within the expected range.  
-These tests are meant to be run as part of the CI pipeline to catch unintended changes to the literacy scoring logic. 
-As well test future changes to the literacy scoring logic against real resume data to ensure that the scores remain reasonable 
-and consistent with past behavior.
+This benchmark uses frozen resume payloads and checks that their literacy
+scores stay within expected ranges. The ranges are intentionally wide enough
+to tolerate modest scoring changes while still catching major regressions.
+
+Each case can optionally define a baseline score and warning delta. When a
+score stays within range but drifts too far from baseline, the test emits a
+warning instead of failing.
+
+These tests are meant for CI and for validating future literacy-score rubric
+changes against a stable set of representative resume payloads.
 """
 
 from __future__ import annotations
