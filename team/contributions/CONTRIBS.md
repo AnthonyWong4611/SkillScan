@@ -64,11 +64,16 @@ Ayala primarily contributed to implementation and improvement of the Feedback pa
 
 ## Derrick Lee
 
-_TBD (member template)_
-- Primary implementation contributions:
-- PRs/issues to highlight:
-- Non-coding contributions (testing, reviews, planning, docs):
-- Notes reconciling graph activity with ground-truth work:
+### Frontend
+- Created Profile Screen
+- Created functions to update user email and password changes
+- Created initial hooks for camera and file upload
+- Added logo to the user login screen
+
+### Backend
+- Refactored backend
+- Created scoring logic for the backend
+- Created a regression benchmark for scoring logic
 
 ### Graph vs Ground Truth (Derrick)
 - `DderrickLee` shows 19 commits.
