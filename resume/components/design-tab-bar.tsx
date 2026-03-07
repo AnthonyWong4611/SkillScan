@@ -13,7 +13,7 @@ const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 const TAB_LABELS: Record<string, string> = {
-  index: 'Resume',
+  index: 'Activity',
   upload: 'Scan',
   explore: 'Profile',
 };
@@ -106,7 +106,7 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
             activeOpacity={0.7}
           >
             <View
-              className="p-2 rounded-xl mb-1"
+              className="p-2 rounded-full mb-1"
               style={isFocused && indigo50 ? { backgroundColor: indigo50 } : undefined}
             >
               <Ionicons name={iconName} size={24} color={color} />

@@ -1,47 +1,346 @@
 import { auth } from '@/constants/firebase';
-import { fetchResumes } from '@/utils/resumeUtils';
-import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { platformStyles } from '@/constants/platform-styles';
+import { useTheme } from '@/contexts/ThemeProvider';
 import type { Resume } from '@/types/resume';
+import { fetchResumes } from '@/utils/resumeUtils';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+
+function getTimestampValue(value: unknown) {
+  if (!value) return 0;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof value === 'object' && value !== null) {
+    if ('seconds' in value && typeof (value as { seconds?: unknown }).seconds === 'number') {
+      return (value as { seconds: number }).seconds * 1000;
+    }
+    if ('toDate' in value && typeof (value as { toDate?: unknown }).toDate === 'function') {
+      return ((value as { toDate: () => Date }).toDate()).getTime();
+    }
+  }
+  return 0;
+}
+
+function formatUploadedAt(value: unknown) {
+  const time = getTimestampValue(value);
+  if (!time) return 'Recently analyzed';
+  return new Date(time).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function getScoreTone(score: number | undefined, colors: ReturnType<typeof useTheme>['colors']) {
+  if (score == null) {
+    return {
+      background: colors.slate[100],
+      color: colors.slate[600],
+      label: 'Pending',
+    };
+  }
+
+  if (score >= 80) {
+    return {
+      background: colors.green[100],
+      color: colors.green[600],
+      label: 'Strong',
+    };
+  }
+
+  if (score >= 60) {
+    return {
+      background: colors.amber[100],
+      color: colors.amber[600],
+      label: 'Needs work',
+    };
+  }
+
+  return {
+    background: colors.red[100],
+    color: colors.red[600],
+    label: 'Low score',
+  };
+}
 
 export default function HistoryScreen() {
   const [resumes, setResumes] = useState<Resume[]>([]);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
   const user = auth.currentUser;
+  const { colors } = useTheme();
+  const slate = colors.slate ?? {};
 
   useEffect(() => {
-    if (!user) return;
-    fetchResumes(user.uid).then(setResumes);
+    const loadResumes = async () => {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const items = await fetchResumes(user.uid);
+        setResumes(items);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadResumes();
   }, [user]);
+
+  const stats = useMemo(() => {
+    const scored = resumes.filter((resume) => typeof resume.score === 'number');
+    const averageScore = scored.length
+      ? Math.round(
+          scored.reduce((sum, resume) => sum + Number(resume.score ?? 0), 0) /
+            scored.length
+        )
+      : null;
+
+    return {
+      total: resumes.length,
+      averageScore,
+      latest: resumes[0]?.uploadedAt ?? null,
+    };
+  }, [resumes]);
+
+  if (loading) {
+    return (
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: colors.background }}
+      >
+        <Text style={{ color: slate[500] }}>Loading history…</Text>
+      </View>
+    );
+  }
 
   if (!resumes.length) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <Text>No resumes analyzed yet.</Text>
+      <View
+        className="flex-1 items-center justify-center px-8"
+        style={{ backgroundColor: colors.background }}
+      >
+        <View
+          className="w-20 h-20 rounded-full items-center justify-center mb-5"
+          style={{ backgroundColor: colors.indigo[50] }}
+        >
+          <Ionicons name="document-text-outline" size={34} color={colors.indigo[600]} />
+        </View>
+        <Text
+          className="text-xl font-bold"
+          style={{ color: colors.text }}
+        >
+          No resumes uploaded yet
+        </Text>
+        <Text
+          className="text-sm text-center mt-2"
+          style={{ color: slate[500] }}
+        >
+          Once you analyze a resume, it will show up here with its score and feedback.
+        </Text>
+        <TouchableOpacity
+          className="mt-6 px-5 py-3 rounded-xl"
+          style={[{ backgroundColor: colors.tint }, platformStyles.shadowCardTint]}
+          onPress={() => router.push('/(tabs)/upload')}
+          activeOpacity={0.85}
+        >
+          <Text className="font-semibold text-white">Scan Resume</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 p-6">
-      {resumes.map((resume) => (
-        <TouchableOpacity
-          key={resume.id}
-          className="p-4 rounded-xl mb-3 bg-white border border-slate-100"
-          onPress={() =>
-            router.push({
-              pathname: '/feedback',
-              params: { resumeId: resume.id },
-            })
-          }
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{
+        paddingHorizontal: 24,
+        paddingTop: 18,
+        paddingBottom: 28,
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="mb-5">
+        <Text
+          className="text-3xl font-bold tracking-tight"
+          style={{ color: colors.text }}
         >
-          <Text className="font-semibold">{resume.fileName}</Text>
-          <Text className="text-sm text-gray-500">
-            Score: {resume.score ?? '—'}
+          My Resumes
+        </Text>
+        <Text
+          className="text-sm mt-2 leading-5"
+          style={{ color: slate[500] }}
+        >
+          Review past analyses, compare scores, and reopen feedback.
+        </Text>
+      </View>
+
+      <View className="flex-row gap-3 mb-5">
+        <View
+          className="flex-1 rounded-2xl p-4"
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
+            platformStyles.shadowCardSubtle,
+          ]}
+        >
+          <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
+            Total Resumes
           </Text>
-        </TouchableOpacity>
-      ))}
+          <Text
+            className="text-2xl font-bold mt-2"
+            style={{ color: colors.text }}
+          >
+            {stats.total}
+          </Text>
+        </View>
+        <View
+          className="flex-1 rounded-2xl p-4"
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
+            platformStyles.shadowCardSubtle,
+          ]}
+        >
+          <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
+            Avg. Score
+          </Text>
+          <Text
+            className="text-2xl font-bold mt-2"
+            style={{ color: colors.text }}
+          >
+            {stats.averageScore != null ? stats.averageScore : '—'}
+          </Text>
+        </View>
+      </View>
+
+      <View
+        className="rounded-3xl p-4 mb-5"
+        style={[
+          { backgroundColor: colors.indigo[50] },
+          platformStyles.shadowCard,
+        ]}
+      >
+        <View className="flex-row items-center justify-between">
+          <View className="flex-1 pr-4">
+            <Text
+              className="text-xs font-semibold tracking-widest"
+              style={{ color: colors.indigo[600] }}
+            >
+              MOST RECENT
+            </Text>
+            <Text
+              className="text-lg font-bold mt-2"
+              style={{ color: colors.text }}
+              numberOfLines={1}
+            >
+              {resumes[0]?.fileName}
+            </Text>
+            <Text className="text-sm mt-1" style={{ color: slate[500] }}>
+              {formatUploadedAt(stats.latest)}
+            </Text>
+          </View>
+          <View
+            className="px-4 py-3 rounded-2xl items-center"
+            style={{ backgroundColor: colors.card }}
+          >
+            <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
+              Score
+            </Text>
+            <Text
+              className="text-2xl font-bold mt-1"
+              style={{ color: colors.text }}
+            >
+              {resumes[0]?.score ?? '—'}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View className="mb-2">
+        <Text
+          className="text-[11px] font-bold tracking-widest"
+          style={{ color: slate[400] }}
+        >
+          SAVED ANALYSES
+        </Text>
+      </View>
+
+      {resumes.map((resume) => {
+        const scoreTone = getScoreTone(resume.score, colors);
+
+        return (
+          <TouchableOpacity
+            key={resume.id}
+            className="rounded-3xl p-4 mb-3"
+            style={[
+              { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
+              platformStyles.shadowFileCard,
+            ]}
+            onPress={() =>
+              router.push({
+                pathname: '/feedback',
+                params: { resumeId: resume.id },
+              })
+            }
+            activeOpacity={0.88}
+          >
+            <View className="flex-row items-start justify-between gap-3">
+              <View className="flex-1">
+                <Text
+                  className="text-base font-semibold"
+                  style={{ color: colors.text }}
+                  numberOfLines={1}
+                >
+                  {resume.fileName}
+                </Text>
+                <Text className="text-sm mt-1" style={{ color: slate[500] }}>
+                  {formatUploadedAt(resume.uploadedAt)}
+                </Text>
+              </View>
+
+              <View
+                className="px-3 py-2 rounded-2xl items-center min-w-[74px]"
+                style={{ backgroundColor: scoreTone.background }}
+              >
+                <Text
+                  className="text-[11px] font-semibold"
+                  style={{ color: scoreTone.color }}
+                >
+                  {scoreTone.label}
+                </Text>
+                <Text
+                  className="text-lg font-bold mt-0.5"
+                  style={{ color: scoreTone.color }}
+                >
+                  {resume.score ?? '—'}
+                </Text>
+              </View>
+            </View>
+
+            <View className="flex-row items-center justify-between mt-3">
+              <View className="flex-row items-center">
+                <View
+                  className="w-9 h-9 rounded-xl items-center justify-center mr-3"
+                  style={{ backgroundColor: slate[100] }}
+                >
+                  <Ionicons name="sparkles-outline" size={18} color={slate[600]} />
+                </View>
+                <Text className="text-sm font-medium" style={{ color: colors.text }}>
+                  Open Feedback
+                </Text>
+              </View>
+
+              <Ionicons name="chevron-forward" size={20} color={slate[400]} />
+            </View>
+          </TouchableOpacity>
+        );
+      })}
     </ScrollView>
   );
 }

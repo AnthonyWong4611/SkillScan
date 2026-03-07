@@ -618,17 +618,21 @@ export default function FeedbackScreen() {
         )}
 
         <View
-          className="rounded-2xl p-4 mb-4"
-          style={[{ backgroundColor: cardBg }, platformStyles.shadowFileCard]}
+          className="rounded-2xl p-4 mb-4 border border-slate-100"
+          style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
         >
-          <ThemedText type="subtitle" className="mb-2.5">
+          <ThemedText type="subtitle" className="mb-1.5">
             Recommended jobs
+          </ThemedText>
+          <ThemedText className="text-sm mb-3" style={{ color: colors.icon }}>
+            Matches related to this resume.
           </ThemedText>
           {jobRecommendations.length > 0 ? (
             jobRecommendations.slice(0, 10).map((job) => (
               <TouchableOpacity
                 key={job.id}
-                className="flex-row items-center rounded-xl p-3 mb-2.5 border border-slate-100"
+                className="flex-row items-center rounded-xl p-3 mb-2"
+                style={{ backgroundColor: surfaceBg }}
                 onPress={() => {
                   void openExternalUrl(job.applyUrl);
                 }}
@@ -637,15 +641,19 @@ export default function FeedbackScreen() {
                 {job.logoUrl ? (
                   <Image
                     source={{ uri: job.logoUrl }}
-                    className="w-11 h-11 rounded-lg mr-3"
+                    className="w-10 h-10 rounded-lg mr-3"
                     resizeMode="cover"
                   />
                 ) : (
                   <View
-                    className="w-11 h-11 rounded-lg mr-3 items-center justify-center"
-                    style={{ backgroundColor: '#EEF2FF' }}
+                    className="w-10 h-10 rounded-lg mr-3 items-center justify-center"
+                    style={{ backgroundColor: colors.indigo[50] }}
                   >
-                    <Ionicons name="briefcase-outline" size={18} color="#3730A3" />
+                    <Ionicons
+                      name="briefcase-outline"
+                      size={18}
+                      color={colors.indigo[600]}
+                    />
                   </View>
                 )}
 
@@ -659,13 +667,15 @@ export default function FeedbackScreen() {
                   </ThemedText>
                 </View>
 
-                <Ionicons name="open-outline" size={18} color={colors.icon} />
+                <Ionicons name="chevron-forward" size={18} color={colors.icon} />
               </TouchableOpacity>
             ))
           ) : (
-            <ThemedText className="text-sm" style={{ color: colors.icon }}>
-              No job recommendations yet for this resume.
-            </ThemedText>
+            <View className="rounded-xl p-3" style={{ backgroundColor: surfaceBg }}>
+              <ThemedText className="text-sm" style={{ color: colors.icon }}>
+                No job recommendations yet for this resume.
+              </ThemedText>
+            </View>
           )}
         </View>
 

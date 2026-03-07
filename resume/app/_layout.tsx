@@ -53,6 +53,18 @@ export default function RootLayout() {
             options={{ headerShown: true, title: 'Feedback' }}
           />
           <Stack.Screen
+            name="profile"
+            options={{ headerShown: true, title: 'Edit Profile' }}
+          />
+          <Stack.Screen
+            name="history"
+            options={{ headerShown: true, title: 'My Resumes' }}
+          />
+          <Stack.Screen
+            name="recommended-jobs"
+            options={{ headerShown: true, title: 'Job Recommendations' }}
+          />
+          <Stack.Screen
             name="LoadingScreen"
             options={{
               headerShown: true,
@@ -69,4 +81,3 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
-

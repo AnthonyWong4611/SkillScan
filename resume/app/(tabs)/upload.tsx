@@ -12,6 +12,7 @@ import { Platform ,
   ScrollView,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {
@@ -29,13 +30,13 @@ import { useTheme } from '@/contexts/ThemeProvider';
 import { setPendingUploadFile, setSourceUploadFile } from '@/utils/pendingUpload';
 
 export default function UploadScreen() {
-
   const [selectedFile, setSelectedFile] = useState<PickedImage | null>(null);
   const [picking, setPicking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [username, setUsername] = useState('');
   // const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const { colors } = useTheme();
+  const { height: screenHeight } = useWindowDimensions();
   // const colors = Colors[theme];
   // const slate = (colors as any).slate ?? {};
   // const tint = colors.tint as string;
@@ -202,6 +203,7 @@ export default function UploadScreen() {
   const busy = picking || submitting;
   const tint = colors.tint as string;
   const slate = (colors as any).slate ?? {};
+  const previewHeight = Math.min(Math.max(screenHeight * 0.38, 220), 360);
 
   return (
     <ScrollView
@@ -209,12 +211,12 @@ export default function UploadScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 24,
-        paddingBottom: 120,
+        paddingTop: 96,
+        paddingBottom: 28,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View className="mb-8">
+      <View className="mb-5">
         <Text className="text-sm mb-1" style={{ color: colors.text }}>
           Hello, {username || 'there'}
         </Text>
@@ -243,12 +245,7 @@ export default function UploadScreen() {
           >
             <Ionicons name="scan" size={22} color="#fff" />
             <Text className="text-white text-base font-semibold">
-              Upload & Scan Resume
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity className="mt-4 py-2" onPress={() => { }}>
-            <Text className="text-xs font-semibold" style={{ color: tint }}>
-              Import from LinkedIn
+              Upload & Scan
             </Text>
           </TouchableOpacity>
           <View
@@ -329,7 +326,7 @@ export default function UploadScreen() {
         </View>
       ) : (
         <View
-          className="rounded-[20px] p-5 border border-slate-100"
+          className="rounded-[20px] p-4 border border-slate-100"
           style={[
             { backgroundColor: colors.card },
             platformStyles.shadowFileCard,
@@ -343,7 +340,10 @@ export default function UploadScreen() {
           </Text>
 
           {isImage && (
-            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+            <View
+              className="mb-4 rounded-xl overflow-hidden bg-slate-100"
+              style={{ height: previewHeight }}
+            >
               <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ alignItems: 'center' }}
@@ -355,7 +355,7 @@ export default function UploadScreen() {
                   source={{ uri: selectedFile.uri }}
                   style={{
                     width: '100%',
-                    height: 600,
+                    height: previewHeight,
                     resizeMode: 'contain',
                   }}
                 />
@@ -364,7 +364,10 @@ export default function UploadScreen() {
           )}
 
           {isPdf && (
-            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+            <View
+              className="mb-4 rounded-xl overflow-hidden bg-slate-100"
+              style={{ height: Platform.OS === 'web' ? previewHeight : 120 }}
+            >
               {Platform.OS === 'web' ? (
                 <iframe
                   src={`${selectedFile.uri}#toolbar=1&navpanes=0&scrollbar=1`}

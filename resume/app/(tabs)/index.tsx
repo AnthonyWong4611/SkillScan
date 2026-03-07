@@ -59,12 +59,7 @@ function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
       >
         <Ionicons name="scan" size={18} color="#fff" />
         <Text className="text-white text-sm font-semibold">
-          Upload & Scan Resume
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity className="mt-4 py-2" onPress={() => {}}>
-        <Text className="text-xs font-semibold text-tint">
-          Import from LinkedIn
+          Upload & Scan
         </Text>
       </TouchableOpacity>
     </View>
