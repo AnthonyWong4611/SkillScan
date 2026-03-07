@@ -1,0 +1,134 @@
+{
+  "score": 69,
+  "ats_score": 48,
+  "overall": "Content is usable, but layout complexity and mixed extraction quality create ATS risk.",
+  "strengths": [
+    "Core contact information is present.",
+    "Some experience bullets describe concrete work."
+  ],
+  "weaknesses": [
+    "Formatting likely uses columns or tables.",
+    "One role is missing complete date information.",
+    "Parse confidence is moderate with warnings."
+  ],
+  "improvements": [
+    "Convert to a single-column resume.",
+    "Remove table-based formatting.",
+    "Clarify missing employment dates."
+  ],
+  "rewrite_example": "Before: Responsible for dashboard work.\\nAfter: Built dashboard views for a sales operations team and reduced weekly reporting effort by 6 hours.",
+  "target_roles": [
+    "Business Analyst",
+    "Operations Analyst"
+  ],
+  "role_domain": "operations",
+  "role_keywords": [
+    "operations analyst",
+    "dashboards",
+    "sql",
+    "reporting"
+  ],
+  "parsed_resume": {
+    "contact": {
+      "name": "Taylor Brooks",
+      "email": "taylor.brooks@example.com",
+      "phone": "555-333-8899",
+      "location": "Oakland, CA",
+      "links": [
+        "https://linkedin.com/in/taylorbrooks"
+      ]
+    },
+    "summary": "Operations analyst with experience in reporting, coordination, and dashboard support.",
+    "experience": [
+      {
+        "title": "Operations Analyst",
+        "org": "North Bay Logistics",
+        "location": "Oakland, CA",
+        "start_date": {
+          "year": 2023,
+          "month": 1,
+          "source": "Jan 2023"
+        },
+        "end_date": {
+          "year": 2024,
+          "month": 11,
+          "source": "Nov 2024"
+        },
+        "is_current": false,
+        "bullets": [
+          "Built monthly dashboard views for 14 warehouse managers.",
+          "Reduced manual reporting effort by 6 hours per week."
+        ],
+        "raw_text": "Operations Analyst at North Bay Logistics, Jan 2023 to Nov 2024."
+      },
+      {
+        "title": "Project Coordinator",
+        "org": null,
+        "location": "Remote",
+        "start_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "end_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "is_current": null,
+        "bullets": [
+          "Responsible for cross-team communication and meeting follow-up.",
+          "Managed status updates across vendor workstreams."
+        ],
+        "raw_text": "Project Coordinator role with unclear dates and extracted formatting issues."
+      }
+    ],
+    "education": [
+      {
+        "school": "San Jose State University",
+        "degree": "B.A.",
+        "field": "Business Administration",
+        "location": "San Jose, CA",
+        "start_date": {
+          "year": 2018,
+          "month": 8,
+          "source": "Aug 2018"
+        },
+        "end_date": {
+          "year": 2022,
+          "month": 5,
+          "source": "May 2022"
+        },
+        "gpa": null,
+        "details": []
+      }
+    ],
+    "projects": [],
+    "skills": [
+      {
+        "category": "Tools",
+        "skills": [
+          "Excel",
+          "SQL",
+          "Tableau",
+          "PowerPoint",
+          "Salesforce"
+        ]
+      }
+    ],
+    "certifications": [],
+    "other": [],
+    "layout_hints": {
+      "likely_two_column": "yes",
+      "tables_or_textboxes_suspected": "yes",
+      "scanned_or_image_pdf": "no"
+    },
+    "meta": {
+      "parse_confidence": 0.58,
+      "warnings": [
+        "Dates ambiguous",
+        "Possible table-based layout"
+      ]
+    }
+  }
+}

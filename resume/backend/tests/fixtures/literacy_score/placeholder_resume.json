@@ -1,0 +1,46 @@
+{
+  "score": 5,
+  "ats_score": 5,
+  "overall": "This looks like a template or placeholder resume rather than completed application material.",
+  "strengths": [],
+  "weaknesses": [
+    "Placeholder text appears throughout the document.",
+    "Structured sections are effectively empty."
+  ],
+  "improvements": [
+    "Replace all template content with real experience and skills.",
+    "Add valid contact information and dates."
+  ],
+  "rewrite_example": "",
+  "target_roles": [],
+  "role_domain": "",
+  "role_keywords": [],
+  "parsed_resume": {
+    "contact": {
+      "name": "Your Name",
+      "email": null,
+      "phone": null,
+      "location": null,
+      "links": []
+    },
+    "summary": "Lorem ipsum sample resume to be filled with real accomplishments and contact information later.",
+    "experience": [],
+    "education": [],
+    "projects": [],
+    "skills": [],
+    "certifications": [],
+    "other": [
+      "Insert experience here",
+      "To be filled"
+    ],
+    "layout_hints": {
+      "likely_two_column": "no",
+      "tables_or_textboxes_suspected": "no",
+      "scanned_or_image_pdf": "no"
+    },
+    "meta": {
+      "parse_confidence": 0.91,
+      "warnings": []
+    }
+  }
+}

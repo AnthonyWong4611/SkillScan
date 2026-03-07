@@ -1,54 +1,68 @@
-"""Tests for rule-based resume literacy scoring."""
+"""Benchmark-style regression tests for resume literacy scoring."""
 
-from services.literacy_score import compute_literacy_score
+"""
+This Benchmark takes a set of real resume payloads and checks that their literacy scores fall within expected ranges. 
+These ranges are intentionally wide to allow for some variability in the scoring while still catching major regressions. 
+Each case can optionally specify a baseline score and a warning delta to alert if the score drifts significantly from the baseline,
+even if it still falls within the expected range.  
+These tests are meant to be run as part of the CI pipeline to catch unintended changes to the literacy scoring logic. 
+As well test future changes to the literacy scoring logic against real resume data to ensure that the scores remain reasonable 
+and consistent with past behavior.
+"""
 
+from __future__ import annotations
 
-def test_literacy_score_strong_resume_shape():
-    payload = {
-        "parsed_resume": {
-            "contact": {
-                "name": "Alex Doe",
-                "email": "alex@example.com",
-                "phone": "(555) 123-4567",
-                "links": ["https://linkedin.com/in/alex-doe"],
-            },
-            "summary": "Entry-level software engineer with internship experience.",
-            "experience": [
-                {
-                    "title": "Software Engineer Intern",
-                    "org": "Example Corp",
-                    "bullets": [
-                        "Built internal tooling in Python.",
-                        "Improved ETL processing speed by 20%.",
-                    ],
-                },
-                {
-                    "title": "Teaching Assistant",
-                    "org": "University",
-                    "bullets": [
-                        "Held weekly office hours.",
-                        "Supported over 60 students in data structures.",
-                    ],
-                },
-            ],
-            "education": [{"school": "University of California", "degree": "B.S. CS"}],
-            "skills": [{"category": "Languages", "skills": ["Python", "Java"]}],
-        }
-    }
+import json
+import importlib.util
+import warnings
+from pathlib import Path
 
-    assert compute_literacy_score(payload) >= 80
+import pytest
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+LITERACY_SCORE_PATH = BACKEND_ROOT / "services" / "literacy_score.py"
+MODULE_SPEC = importlib.util.spec_from_file_location(
+    "literacy_score", LITERACY_SCORE_PATH
+)
+if MODULE_SPEC is None or MODULE_SPEC.loader is None:
+    raise ImportError(f"Could not load module from {LITERACY_SCORE_PATH}")
+literacy_score_module = importlib.util.module_from_spec(MODULE_SPEC)
+MODULE_SPEC.loader.exec_module(literacy_score_module)
+compute_literacy_score = literacy_score_module.compute_literacy_score
 
 
-def test_literacy_score_penalizes_missing_content_and_placeholders():
-    payload = {
-        "parsed_resume": {
-            "contact": {"name": "Your Name", "email": None, "phone": None, "links": []},
-            "summary": "Lorem ipsum sample resume to be filled.",
-            "experience": [],
-            "education": [],
-            "skills": [],
-        }
-    }
+FIXTURE_DIR = Path(__file__).parent / "fixtures" / "literacy_score"
+MANIFEST_PATH = FIXTURE_DIR / "manifest.json"
+MANIFEST = json.loads(MANIFEST_PATH.read_text())
+CASES = MANIFEST["cases"]
 
-    assert compute_literacy_score(payload) <= 30
 
+def _load_payload(fixture_name: str) -> dict:
+    return json.loads((FIXTURE_DIR / fixture_name).read_text())
+
+
+@pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
+def test_literacy_score_benchmark_ranges(case: dict) -> None:
+    payload = _load_payload(case["fixture"])
+    score = compute_literacy_score(payload)
+
+    if not case["expected_min"] <= score <= case["expected_max"]:
+        pytest.fail(
+            f"{case['id']} scored {score}, expected "
+            f"{case['expected_min']}-{case['expected_max']}. "
+            f"Notes: {case['notes']}"
+        )
+
+    baseline_score = case.get("baseline_score")
+    warning_delta = case.get("warning_delta")
+    if isinstance(baseline_score, int) and isinstance(warning_delta, int):
+        drift = abs(score - baseline_score)
+        if drift > warning_delta:
+            warnings.warn(
+                (
+                    f"{case['id']} drifted by {drift} points from baseline "
+                    f"{baseline_score} while still passing the configured range."
+                ),
+                UserWarning,
+                stacklevel=1,
+            )

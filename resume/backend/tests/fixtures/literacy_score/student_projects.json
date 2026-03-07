@@ -1,0 +1,152 @@
+{
+  "score": 80,
+  "ats_score": 84,
+  "overall": "Promising early-career resume with strong project work and decent structure, though work history is still limited.",
+  "strengths": [
+    "Projects show hands-on implementation.",
+    "Resume is easy to scan and mostly ATS-safe.",
+    "Bullets are action oriented."
+  ],
+  "weaknesses": [
+    "Professional experience is limited.",
+    "Not every bullet is quantified."
+  ],
+  "improvements": [
+    "Add one more quantified bullet under experience.",
+    "Expand technical skills for target roles."
+  ],
+  "rewrite_example": "Before: Helped build a web app.\\nAfter: Built a web app feature that processed 500+ resume uploads during testing.",
+  "target_roles": [
+    "Junior Software Engineer",
+    "Full Stack Developer",
+    "Software Engineering Intern"
+  ],
+  "role_domain": "software",
+  "role_keywords": [
+    "junior software engineer",
+    "react",
+    "typescript",
+    "python",
+    "full stack"
+  ],
+  "parsed_resume": {
+    "contact": {
+      "name": "Maya Patel",
+      "email": "maya.patel@example.com",
+      "phone": null,
+      "location": null,
+      "links": [
+        "https://linkedin.com/in/mayapatel"
+      ]
+    },
+    "summary": "Computer science student with project-heavy experience in web apps, APIs, and machine learning coursework.",
+    "experience": [
+      {
+        "title": "Software Engineering Intern",
+        "org": "Campus Labs",
+        "location": "Remote",
+        "start_date": {
+          "year": 2025,
+          "month": 6,
+          "source": "Jun 2025"
+        },
+        "end_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "is_current": true,
+        "bullets": [
+          "Built an internal admin page that processed 500+ resume uploads during pilot testing."
+        ],
+        "raw_text": "Software Engineering Intern at Campus Labs, Jun 2025 to Present."
+      }
+    ],
+    "education": [
+      {
+        "school": "University of California, Davis",
+        "degree": "B.S.",
+        "field": "Computer Science",
+        "location": "Davis, CA",
+        "start_date": {
+          "year": 2022,
+          "month": 9,
+          "source": "Sep 2022"
+        },
+        "end_date": {
+          "year": 2026,
+          "month": 6,
+          "source": "Jun 2026"
+        },
+        "gpa": null,
+        "details": [
+          "Operating Systems",
+          "Machine Learning"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Interview Prep Tracker",
+        "links": [
+          "https://github.com/mayapatel/interview-prep-tracker"
+        ],
+        "bullets": [
+          "Developed a React and Flask app for tracking 200+ interview problems and study sessions.",
+          "Designed a PostgreSQL schema that simplified progress reporting for weekly review."
+        ],
+        "tech": [
+          "React",
+          "Flask",
+          "PostgreSQL"
+        ],
+        "raw_text": "Interview Prep Tracker project."
+      },
+      {
+        "name": "Course Match Predictor",
+        "links": [],
+        "bullets": [
+          "Implemented a classifier that improved validation F1 by 9% on class recommendation data.",
+          "Created data cleaning scripts for student schedule and preference records."
+        ],
+        "tech": [
+          "Python",
+          "scikit-learn",
+          "Pandas"
+        ],
+        "raw_text": "Machine learning course project."
+      }
+    ],
+    "skills": [
+      {
+        "category": "Languages",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "SQL",
+          "Java"
+        ]
+      },
+      {
+        "category": "Tools",
+        "skills": [
+          "React",
+          "Flask",
+          "Git",
+          "Pandas"
+        ]
+      }
+    ],
+    "certifications": [],
+    "other": [],
+    "layout_hints": {
+      "likely_two_column": "no",
+      "tables_or_textboxes_suspected": "no",
+      "scanned_or_image_pdf": "no"
+    },
+    "meta": {
+      "parse_confidence": 0.83,
+      "warnings": []
+    }
+  }
+}
