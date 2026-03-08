@@ -81,9 +81,10 @@ function DashboardView({
   theme: 'light' | 'dark';
 }) {
   const colors = Colors[theme as keyof typeof Colors];
+  const rawScore = data.literacy_score ?? data.score;
   const score =
-    data.score != null
-      ? Math.min(100, Math.max(0, Number(data.score)))
+    rawScore != null
+      ? Math.min(100, Math.max(0, Number(rawScore)))
       : null;
   const displayScore = score ?? 80;
   const weaknesses = Array.isArray(data.weaknesses) ? data.weaknesses : [];
@@ -269,11 +270,16 @@ export default function HomeScreen() {
             const parsed = JSON.parse(latest.feedback) as unknown;
             const normalized: FeedbackData = {
               ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
+              score:
+                (parsed as any)?.score != null
+                  ? (parsed as any).score
+                  : latest.score,
               strengths: Array.isArray((parsed as any)?.strengths) ? (parsed as any).strengths : undefined,
               weaknesses: Array.isArray((parsed as any)?.weaknesses) ? (parsed as any).weaknesses : undefined,
               improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
             };
             const meaningful =
+              normalized.literacy_score != null ||
               normalized.score != null ||
               (normalized.improvements?.length ?? 0) > 0 ||
               (normalized.weaknesses?.length ?? 0) > 0;
@@ -330,7 +336,8 @@ export default function HomeScreen() {
 
   const hasFeedback =
     lastFeedback &&
-    (lastFeedback.score != null ||
+    (lastFeedback.literacy_score != null ||
+      lastFeedback.score != null ||
       (lastFeedback.improvements?.length ?? 0) > 0 ||
       (lastFeedback.weaknesses?.length ?? 0) > 0);
 
