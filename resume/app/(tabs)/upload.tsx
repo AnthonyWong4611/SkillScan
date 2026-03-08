@@ -209,7 +209,7 @@ export default function UploadScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 24,
+        paddingTop: 56,
         paddingBottom: 120,
       }}
       showsVerticalScrollIndicator={false}
