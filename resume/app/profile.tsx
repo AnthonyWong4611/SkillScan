@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, Pressable, Alert, ScrollView, Modal } from "react-native";
-import { auth } from "@/constants/firebase";
-import { updateUserProfile } from "@/types/updateUserProfile";
+import React, { useEffect, useState } from 'react';
+import { View, Text, TextInput, Pressable, Alert, ScrollView, Modal } from 'react-native';
+import { auth } from '@/constants/firebase';
+import { platformStyles } from '@/constants/platform-styles';
+import { useTheme } from '@/contexts/ThemeProvider';
+import { updateUserProfile } from '@/types/updateUserProfile';
 import {
   updateProfile,
   updateEmail,
@@ -10,78 +12,71 @@ import {
   EmailAuthProvider,
   onAuthStateChanged,
   reload,
-} from "firebase/auth";
-
-
-
+} from 'firebase/auth';
 
 export default function Profile() {
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const [pwModalOpen, setPwModalOpen] = useState(false);
+  const [pwLoading, setPwLoading] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+
+  const { colors } = useTheme();
+  const slate = colors.slate ?? {};
 
   useEffect(() => {
-    // initialize from currentUser if already loaded
     const u = auth.currentUser;
     if (u) {
-      setUsername(u.displayName ?? "");
-      setEmail(u.email ?? "");
+      setUsername(u.displayName ?? '');
+      setEmail(u.email ?? '');
     }
 
-    // subscribe to auth changes
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        setUsername(user.displayName ?? "");
-        setEmail(user.email ?? "");
+        setUsername(user.displayName ?? '');
+        setEmail(user.email ?? '');
       } else {
-        setUsername("");
-        setEmail("");
+        setUsername('');
+        setEmail('');
       }
     });
 
     return () => unsubscribe();
   }, []);
 
-  const [loading, setLoading] = useState(false);
-
-  // Password modal state
-  const [pwModalOpen, setPwModalOpen] = useState(false);
-  const [pwLoading, setPwLoading] = useState(false);
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmNewPassword, setConfirmNewPassword] = useState("");
-
-  // Save profile info ONLY (username/email)
   const handleSaveProfile = async () => {
     if (!username.trim()) {
-      return Alert.alert("Username required", "Please enter a username.");
+      return Alert.alert('Username required', 'Please enter a username.');
     }
 
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     if (!emailValid) {
-      return Alert.alert("Invalid email", "Enter a valid email.");
+      return Alert.alert('Invalid email', 'Enter a valid email.');
     }
 
     const user = auth.currentUser;
-    if (!user) return Alert.alert("Not signed in", "No authenticated user.");
+    if (!user) return Alert.alert('Not signed in', 'No authenticated user.');
 
     try {
       setLoading(true);
 
-      // update display name if changed
       if (user.displayName !== username) {
         await updateProfile(user, { displayName: username });
       }
 
-      // update email if changed (may require recent login)
       if (user.email !== email) {
         try {
           await updateEmail(user, email);
         } catch (err: any) {
-          if (err?.code === "auth/requires-recent-login") {
+          if (err?.code === 'auth/requires-recent-login') {
             Alert.alert(
-              "Re-authentication required",
-              "To change your email, please re-login and try again."
+              'Re-authentication required',
+              'To change your email, please re-login and try again.',
             );
             return;
           }
@@ -89,44 +84,39 @@ export default function Profile() {
         }
       }
 
-
       await updateUserProfile(user.uid, username, email);
       await reload(user);
-      Alert.alert("Profile updated");
+      Alert.alert('Profile updated');
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to update profile.");
+      Alert.alert('Error', e?.message || 'Failed to update profile.');
     } finally {
       setLoading(false);
     }
   };
 
-  // Save password ONLY (modal)
   const handleSavePassword = async () => {
-    if (!currentPassword) return Alert.alert("Missing current password");
-    if (newPassword.length < 8) return Alert.alert("Password must be 8+ characters");
-    if (newPassword !== confirmNewPassword) return Alert.alert("Passwords don’t match");
+    if (!currentPassword) return Alert.alert('Missing current password');
+    if (newPassword.length < 8) return Alert.alert('Password must be 8+ characters');
+    if (newPassword !== confirmNewPassword) return Alert.alert('Passwords do not match');
 
     const user = auth.currentUser;
-    if (!user) return Alert.alert("Not signed in", "No authenticated user.");
+    if (!user) return Alert.alert('Not signed in', 'No authenticated user.');
 
     try {
       setPwLoading(true);
 
-      // Reauthenticate first
-      const cred = EmailAuthProvider.credential(user.email || "", currentPassword);
+      const cred = EmailAuthProvider.credential(user.email || '', currentPassword);
       await reauthenticateWithCredential(user, cred);
-
-      // Then update password
       await updatePassword(user, newPassword);
 
-      Alert.alert("Saved", "Password updated.");
+      Alert.alert('Saved', 'Password updated.');
 
       setPwModalOpen(false);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmNewPassword("");
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to update password.");
+      Alert.alert('Error', e?.message || 'Failed to update password.');
     } finally {
       setPwLoading(false);
     }
@@ -134,102 +124,165 @@ export default function Profile() {
 
   const closePwModal = () => {
     setPwModalOpen(false);
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmNewPassword("");
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmNewPassword('');
   };
 
   return (
     <>
-      <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="p-6">
-        <Text className="text-2xl font-bold mb-6">Profile</Text>
+      <ScrollView
+        className="flex-1"
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={{ padding: 24 }}
+      >
+        <Text className="text-2xl font-bold mb-6" style={{ color: colors.text }}>
+          Profile
+        </Text>
 
-        {/* Single Card */}
-        <View className="bg-white rounded-2xl p-5 shadow-md gap-4">
-          {/* Username */}
-          <Text className="text-sm font-medium text-gray-700">Username</Text>
+        <View
+          className="rounded-2xl p-5 gap-4 border"
+          style={[
+            {
+              backgroundColor: colors.card,
+              borderColor: slate[100] ?? '#E2E8F0',
+            },
+            platformStyles.shadowCardSubtle,
+          ]}
+        >
+          <Text className="text-sm font-medium" style={{ color: slate[700] ?? colors.text }}>
+            Username
+          </Text>
           <TextInput
             placeholder="Username"
+            placeholderTextColor={slate[400] ?? '#94A3B8'}
             autoCapitalize="none"
-            className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+            style={{
+              borderWidth: 1,
+              borderColor: slate[100] ?? '#E2E8F0',
+              borderRadius: 12,
+              padding: 14,
+              backgroundColor: colors.surface,
+              color: colors.text,
+            }}
             value={username}
             onChangeText={setUsername}
           />
 
-          {/* Email */}
-          <Text className="text-sm font-medium text-gray-700">Email</Text>
+          <Text className="text-sm font-medium" style={{ color: slate[700] ?? colors.text }}>
+            Email
+          </Text>
           <TextInput
             placeholder="Email"
+            placeholderTextColor={slate[400] ?? '#94A3B8'}
             autoCapitalize="none"
             keyboardType="email-address"
-            className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+            style={{
+              borderWidth: 1,
+              borderColor: slate[100] ?? '#E2E8F0',
+              borderRadius: 12,
+              padding: 14,
+              backgroundColor: colors.surface,
+              color: colors.text,
+            }}
             value={email}
             onChangeText={setEmail}
           />
 
-          {/* Divider */}
-          <View className="h-px bg-gray-100 my-2" />
+          <View className="h-px my-2" style={{ backgroundColor: slate[100] ?? '#E2E8F0' }} />
 
-          {/* Change Password button (opens modal) */}
           <Pressable
             onPress={() => setPwModalOpen(true)}
-            className="bg-black rounded-xl py-4 items-center mt-2 active:opacity-80"
+            className="rounded-xl py-4 items-center mt-2 active:opacity-80"
+            style={{ backgroundColor: colors.tint }}
           >
             <Text className="text-white font-semibold text-base">Change Password</Text>
           </Pressable>
 
-          {/* Save profile */}
           <Pressable
             onPress={handleSaveProfile}
             disabled={loading}
-            className={`bg-black rounded-xl py-4 items-center mt-2 active:opacity-80 ${
-              loading ? "opacity-60" : ""
-            }`}
+            className={`rounded-xl py-4 items-center mt-2 active:opacity-80 ${loading ? 'opacity-60' : ''}`}
+            style={{ backgroundColor: colors.tint }}
           >
             <Text className="text-white font-semibold text-base">
-              {loading ? "Saving..." : "Save Changes"}
+              {loading ? 'Saving...' : 'Save Changes'}
             </Text>
           </Pressable>
         </View>
       </ScrollView>
 
-      {/* ✅ Modal must be rendered here */}
       <Modal
         visible={pwModalOpen}
         transparent
         animationType="fade"
         onRequestClose={closePwModal}
       >
-        <View className="flex-1 bg-black/40 justify-center px-6">
-          <View className="bg-white rounded-2xl p-5 shadow-md gap-4">
-            <Text className="text-lg font-semibold">Change Password</Text>
-            
-            {/* Current password */}
-            <Text className="text-sm font-medium text-gray-700">Current Password</Text>
+        <View className="flex-1 justify-center px-6" style={{ backgroundColor: '#00000066' }}>
+          <View
+            className="rounded-2xl p-5 gap-4 border"
+            style={{
+              backgroundColor: colors.card,
+              borderColor: slate[100] ?? '#E2E8F0',
+            }}
+          >
+            <Text className="text-lg font-semibold" style={{ color: colors.text }}>
+              Change Password
+            </Text>
+
+            <Text className="text-sm font-medium" style={{ color: slate[700] ?? colors.text }}>
+              Current Password
+            </Text>
             <TextInput
               placeholder="Current password"
+              placeholderTextColor={slate[400] ?? '#94A3B8'}
               secureTextEntry
-              className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+              style={{
+                borderWidth: 1,
+                borderColor: slate[100] ?? '#E2E8F0',
+                borderRadius: 12,
+                padding: 14,
+                backgroundColor: colors.surface,
+                color: colors.text,
+              }}
               value={currentPassword}
               onChangeText={setCurrentPassword}
             />
 
-            {/* New password */}
-            <Text className="text-sm font-medium text-gray-700">New Password</Text>
+            <Text className="text-sm font-medium" style={{ color: slate[700] ?? colors.text }}>
+              New Password
+            </Text>
             <TextInput
               placeholder="New password"
+              placeholderTextColor={slate[400] ?? '#94A3B8'}
               secureTextEntry
-              className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+              style={{
+                borderWidth: 1,
+                borderColor: slate[100] ?? '#E2E8F0',
+                borderRadius: 12,
+                padding: 14,
+                backgroundColor: colors.surface,
+                color: colors.text,
+              }}
               value={newPassword}
               onChangeText={setNewPassword}
             />
 
-            {/* Confirm new password */}
-            <Text className="text-sm font-medium text-gray-700">Confirm New Password</Text>
+            <Text className="text-sm font-medium" style={{ color: slate[700] ?? colors.text }}>
+              Confirm New Password
+            </Text>
             <TextInput
               placeholder="Confirm new password"
+              placeholderTextColor={slate[400] ?? '#94A3B8'}
               secureTextEntry
-              className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+              style={{
+                borderWidth: 1,
+                borderColor: slate[100] ?? '#E2E8F0',
+                borderRadius: 12,
+                padding: 14,
+                backgroundColor: colors.surface,
+                color: colors.text,
+              }}
               value={confirmNewPassword}
               onChangeText={setConfirmNewPassword}
             />
@@ -238,22 +291,26 @@ export default function Profile() {
               <Pressable
                 onPress={closePwModal}
                 disabled={pwLoading}
-                className={`flex-1 border border-gray-200 rounded-xl py-4 items-center active:opacity-80 ${
-                  pwLoading ? "opacity-60" : ""
-                }`}
+                className={`flex-1 rounded-xl py-4 items-center active:opacity-80 ${pwLoading ? 'opacity-60' : ''}`}
+                style={{
+                  borderWidth: 1,
+                  borderColor: slate[100] ?? '#E2E8F0',
+                  backgroundColor: colors.surface,
+                }}
               >
-                <Text className="font-semibold text-base">Cancel</Text>
+                <Text className="font-semibold text-base" style={{ color: colors.text }}>
+                  Cancel
+                </Text>
               </Pressable>
 
               <Pressable
                 onPress={handleSavePassword}
                 disabled={pwLoading}
-                className={`flex-1 bg-black rounded-xl py-4 items-center active:opacity-80 ${
-                  pwLoading ? "opacity-60" : ""
-                }`}
+                className={`flex-1 rounded-xl py-4 items-center active:opacity-80 ${pwLoading ? 'opacity-60' : ''}`}
+                style={{ backgroundColor: colors.tint }}
               >
                 <Text className="text-white font-semibold text-base">
-                  {pwLoading ? "Saving..." : "Save"}
+                  {pwLoading ? 'Saving...' : 'Save'}
                 </Text>
               </Pressable>
             </View>
