@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { View, TextInput, Alert, Text, Pressable , Image } from 'react-native';
 import { useRouter } from "expo-router";
 
@@ -15,6 +15,7 @@ import { ensureUserDoc } from "../../types/ensureUserDoc";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const passwordInputRef = useRef<TextInput>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -92,6 +93,9 @@ export default function LoginScreen() {
           className="border border-gray-200 rounded-xl p-4 bg-gray-50"
           value={email}
           onChangeText={setEmail}
+          returnKeyType="next"
+          blurOnSubmit={false}
+          onSubmitEditing={() => passwordInputRef.current?.focus()}
         />
   
         <TextInput
@@ -100,6 +104,11 @@ export default function LoginScreen() {
           className="border border-gray-200 rounded-xl p-4 bg-gray-50"
           value={password}
           onChangeText={setPassword}
+          ref={passwordInputRef}
+          returnKeyType="go"
+          onSubmitEditing={() => {
+            void handleLogin();
+          }}
         />
   
         {/* Primary button */}
