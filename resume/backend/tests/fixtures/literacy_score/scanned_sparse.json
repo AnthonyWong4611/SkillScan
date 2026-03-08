@@ -1,0 +1,86 @@
+{
+  "score": 18,
+  "ats_score": 10,
+  "overall": "The resume appears partially scanned and only a small amount of structured content was extracted.",
+  "strengths": [],
+  "weaknesses": [
+    "Very little structured content was recovered.",
+    "Scan quality appears poor.",
+    "Sections are sparse."
+  ],
+  "improvements": [
+    "Use a text-based PDF export instead of a scan.",
+    "Add complete experience bullets and skills.",
+    "Confirm dates are readable."
+  ],
+  "rewrite_example": "",
+  "target_roles": [],
+  "role_domain": "",
+  "role_keywords": [],
+  "parsed_resume": {
+    "contact": {
+      "name": "Chris Nguyen",
+      "email": "chris.nguyen@example.com",
+      "phone": null,
+      "location": null,
+      "links": []
+    },
+    "summary": "Customer support applicant with limited extracted content because the source document appears to be a scan with low text quality.",
+    "experience": [
+      {
+        "title": "Support Associate",
+        "org": null,
+        "location": null,
+        "start_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "end_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "is_current": null,
+        "bullets": [],
+        "raw_text": "Support Associate role text is incomplete and partially unreadable from the scanned resume image."
+      }
+    ],
+    "education": [
+      {
+        "school": "City College",
+        "degree": null,
+        "field": null,
+        "location": null,
+        "start_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "end_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "gpa": null,
+        "details": []
+      }
+    ],
+    "projects": [],
+    "skills": [],
+    "certifications": [],
+    "other": [],
+    "layout_hints": {
+      "likely_two_column": "unknown",
+      "tables_or_textboxes_suspected": "unknown",
+      "scanned_or_image_pdf": "yes"
+    },
+    "meta": {
+      "parse_confidence": 0.22,
+      "warnings": [
+        "Text appears scanned",
+        "Low extraction confidence"
+      ]
+    }
+  }
+}

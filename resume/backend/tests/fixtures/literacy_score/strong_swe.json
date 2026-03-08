@@ -1,0 +1,177 @@
+{
+  "score": 92,
+  "ats_score": 90,
+  "overall": "Strong backend-focused software engineer resume with clear impact, solid structure, and ATS-safe formatting.",
+  "strengths": [
+    "Quantified engineering impact appears throughout the experience section.",
+    "Projects reinforce production-ready backend and full-stack work.",
+    "Contact and section structure are easy for ATS systems to parse."
+  ],
+  "weaknesses": [
+    "Could tailor keywords further for a specific role."
+  ],
+  "improvements": [
+    "Add one line clarifying target backend domains.",
+    "Move the most impressive metric to the top bullet."
+  ],
+  "rewrite_example": "Before: Worked on internal tooling.\\nAfter: Built internal tooling in Python that automated daily reporting for 12,000+ customer events.",
+  "target_roles": [
+    "Backend Software Engineer",
+    "Full Stack Engineer",
+    "Platform Engineer"
+  ],
+  "role_domain": "software",
+  "role_keywords": [
+    "backend engineer",
+    "python",
+    "flask",
+    "postgresql",
+    "react",
+    "docker"
+  ],
+  "parsed_resume": {
+    "contact": {
+      "name": "Jordan Lee",
+      "email": "jordan.lee@example.com",
+      "phone": "(555) 111-2222",
+      "location": "Berkeley, CA",
+      "links": [
+        "https://linkedin.com/in/jordanlee",
+        "https://github.com/jordanlee"
+      ]
+    },
+    "summary": "Backend-focused software engineer with internship and research experience building scalable data and ML systems.",
+    "experience": [
+      {
+        "title": "Software Engineer Intern",
+        "org": "Nimbus Analytics",
+        "location": "San Francisco, CA",
+        "start_date": {
+          "year": 2024,
+          "month": 6,
+          "source": "Jun 2024"
+        },
+        "end_date": {
+          "year": 2024,
+          "month": 8,
+          "source": "Aug 2024"
+        },
+        "is_current": false,
+        "bullets": [
+          "Built a Python data pipeline that processed 12000+ customer events per day.",
+          "Optimized PostgreSQL queries and reduced dashboard load time by 38%.",
+          "Led integration of monitoring alerts that cut incident response time by 25%."
+        ],
+        "raw_text": "Software Engineer Intern at Nimbus Analytics, Jun 2024 to Aug 2024."
+      },
+      {
+        "title": "Undergraduate Research Assistant",
+        "org": "UC Berkeley RISELab",
+        "location": "Berkeley, CA",
+        "start_date": {
+          "year": 2023,
+          "month": 9,
+          "source": "Sep 2023"
+        },
+        "end_date": {
+          "year": null,
+          "month": null,
+          "source": null
+        },
+        "is_current": true,
+        "bullets": [
+          "Developed evaluation scripts for 3 large language model experiments.",
+          "Designed a benchmarking workflow that shortened result review from 2 hours to 20 minutes."
+        ],
+        "raw_text": "Undergraduate Research Assistant at UC Berkeley RISELab, Sep 2023 to Present."
+      }
+    ],
+    "education": [
+      {
+        "school": "University of California, Berkeley",
+        "degree": "B.S.",
+        "field": "Computer Science",
+        "location": "Berkeley, CA",
+        "start_date": {
+          "year": 2021,
+          "month": 8,
+          "source": "Aug 2021"
+        },
+        "end_date": {
+          "year": 2025,
+          "month": 5,
+          "source": "May 2025"
+        },
+        "gpa": "3.8/4.0",
+        "details": [
+          "Data Structures",
+          "Databases",
+          "Machine Learning"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "ResumeAI",
+        "links": [
+          "https://github.com/jordanlee/resumeai"
+        ],
+        "bullets": [
+          "Created a Flask service that scored resumes and generated fit recommendations.",
+          "Implemented React dashboards used by 40 beta testers."
+        ],
+        "tech": [
+          "React",
+          "TypeScript",
+          "Flask",
+          "PostgreSQL"
+        ],
+        "raw_text": "ResumeAI project with Flask, React, and PostgreSQL."
+      },
+      {
+        "name": "CacheLab",
+        "links": [],
+        "bullets": [
+          "Engineered a C++ caching simulator that improved benchmark throughput by 1.8x."
+        ],
+        "tech": [
+          "C++"
+        ],
+        "raw_text": "Systems project focused on caching simulation."
+      }
+    ],
+    "skills": [
+      {
+        "category": "Languages",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "SQL",
+          "C++"
+        ]
+      },
+      {
+        "category": "Frameworks",
+        "skills": [
+          "Flask",
+          "React",
+          "Node.js",
+          "PostgreSQL",
+          "Docker",
+          "Git"
+        ]
+      }
+    ],
+    "certifications": [],
+    "other": [],
+    "layout_hints": {
+      "likely_two_column": "no",
+      "tables_or_textboxes_suspected": "no",
+      "scanned_or_image_pdf": "no"
+    },
+    "meta": {
+      "parse_confidence": 0.96,
+      "warnings": []
+    }
+  }
+}
