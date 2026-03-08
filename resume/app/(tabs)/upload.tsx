@@ -343,7 +343,10 @@ export default function UploadScreen() {
           </Text>
 
           {isImage && (
-            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+            <View
+              className="mb-4 rounded-xl overflow-hidden bg-slate-100"
+              style={{ height: 420 }}
+            >
               <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ alignItems: 'center' }}
@@ -355,7 +358,7 @@ export default function UploadScreen() {
                   source={{ uri: selectedFile.uri }}
                   style={{
                     width: '100%',
-                    height: 600,
+                    height: 420,
                     resizeMode: 'contain',
                   }}
                 />
@@ -364,8 +367,11 @@ export default function UploadScreen() {
           )}
 
           {isPdf && (
-            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
-              {Platform.OS === 'web' ? (
+            Platform.OS === 'web' ? (
+              <View
+                className="mb-4 rounded-xl overflow-hidden bg-slate-100"
+                style={{ height: 420 }}
+              >
                 <iframe
                   src={`${selectedFile.uri}#toolbar=1&navpanes=0&scrollbar=1`}
                   style={{
@@ -374,7 +380,9 @@ export default function UploadScreen() {
                     border: 'none',
                   }}
                 />
-              ) : (
+              </View>
+            ) : (
+              <View className="mb-4 rounded-xl overflow-hidden bg-slate-100">
                 <View className="flex-row items-center gap-3 p-5">
                   <View className="w-12 h-12 rounded-xl bg-indigo-100 items-center justify-center">
                     <Ionicons name="document-text" size={24} color={tint} />
@@ -395,8 +403,8 @@ export default function UploadScreen() {
                     </Text>
                   </View>
                 </View>
-              )}
-            </View>
+              </View>
+            )
           )}
           <View className="mb-5">
             <Text
