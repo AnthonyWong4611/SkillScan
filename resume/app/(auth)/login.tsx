@@ -8,6 +8,7 @@ import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
 } from "firebase/auth";
+import type { FirebaseError } from "firebase/app";
 
 import { auth } from "@/constants/firebase";
 import { ensureUserDoc } from "../../types/ensureUserDoc";
@@ -34,7 +35,16 @@ export default function LoginScreen() {
       await ensureUserDoc(cred.user);
 
     } catch (e: any) {
-      Alert.alert("Login failed", e.message);
+      const code = (e as FirebaseError)?.code;
+      if (
+        code === "auth/invalid-credential" ||
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found"
+      ) {
+        Alert.alert("Login failed", "Email or password is incorrect.");
+      } else {
+        Alert.alert("Login failed", "Unable to sign in. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

@@ -14,11 +14,14 @@ export const unstable_settings = {
 function RootNavigator() {
   const { colors, theme } = useTheme();
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack
         screenOptions={{
           gestureEnabled: true,
           fullScreenGestureEnabled: Platform.OS === 'ios',
+          contentStyle: {
+            backgroundColor: colors.background,
+          },
           headerStyle: {
             backgroundColor: colors.card,
           },
