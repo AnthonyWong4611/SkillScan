@@ -135,7 +135,7 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
 
           // NEW behavior for center scan button
           if (route.name === 'upload') {
-            openUploadChooser();
+            router.push("/upload");
             return;
           }
 
