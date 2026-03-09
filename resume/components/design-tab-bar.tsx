@@ -2,9 +2,16 @@ import { platformStyles } from '@/constants/platform-styles';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Text, TouchableOpacity, View , useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { router } from "expo-router";
+
+import {
+  pickDocument,
+  pickFromLibrary,
+  takePhoto,
+} from '@/hooks/use-file-picker';
 
 const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   index: 'document-text',
@@ -25,11 +32,14 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
+
   const tint = colors.tint as string;
   const inactive = colors.tabIconDefault ?? '#94A3B8';
   const barBg = colors.card ?? colors.background;
+
   const cx = screenWidth / 2;
   const h = 120;
+
   const path = [
     `M 0 0`,
     `L ${cx - NOTCH_R} 0`,
@@ -39,6 +49,62 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
     `L 0 ${h}`,
     `Z`,
   ].join(' ');
+
+
+  const handlePickFromLibrary = async () => {
+    const file = await pickFromLibrary();
+    if (!file) return;
+
+    router.push({
+      pathname: "/LoadingScreen",
+      params: {
+        uri: file.uri,
+        name: file.name,
+        type: file.mimeType,
+      },
+    });
+  };
+
+  const handleTakePhoto = async () => {
+    const file = await takePhoto();
+    if (!file) return;
+
+    router.push({
+      pathname: "/LoadingScreen",
+      params: {
+        uri: file.uri,
+        name: file.name,
+        type: file.mimeType,
+      },
+    });
+  };
+
+  const handlePickDocument = async () => {
+    const file = await pickDocument();
+    if (!file) return;
+
+    router.push({
+      pathname: "/LoadingScreen",
+      params: {
+        uri: file.uri,
+        name: file.name,
+        type: file.mimeType,
+      },
+    });
+  };
+
+  const openUploadChooser = () => {
+    Alert.alert(
+      "Upload Resume",
+      "Choose how to upload",
+      [
+        { text: "Camera", onPress: handleTakePhoto },
+        { text: "Photo Library", onPress: handlePickFromLibrary },
+        { text: "Upload File", onPress: handlePickDocument },
+        { text: "Cancel", style: "cancel" }
+      ]
+    );
+  };
 
   return (
     <View
@@ -57,18 +123,28 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
           <Path fill={barBg} d={path} />
         </Svg>
       </View>
+
       {state.routes.map((route, index) => {
         const isCenter = route.name === 'upload';
         const isFocused = state.index === index;
+
         const iconName = TAB_ICONS[route.name] ?? 'ellipse';
         const label = TAB_LABELS[route.name] ?? route.name;
 
         const onPress = () => {
+
+          // NEW behavior for center scan button
+          if (route.name === 'upload') {
+            openUploadChooser();
+            return;
+          }
+
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
             canPreventDefault: true,
           });
+
           if (!isFocused && !event.defaultPrevented) {
             navigation.navigate(route.name, route.params);
           }
@@ -98,6 +174,7 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
 
         const color = isFocused ? tint : inactive;
         const indigo50 = (colors as { indigo?: { 50?: string } })?.indigo?.[50];
+
         return (
           <TouchableOpacity
             key={route.key}
