@@ -36,12 +36,20 @@ export function DesignActionCard({
 }: DesignActionCardProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
+  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
   const c = colorMap[colorClass];
 
   return (
     <TouchableOpacity
-      className="flex-row items-center p-4 rounded-2xl mb-3 border border-slate-100"
-      style={[{ backgroundColor: colors.card }, platformStyles.shadowCardSubtle]}
+      className="flex-row items-center p-4 rounded-2xl mb-3"
+      style={[
+        {
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor,
+        },
+        platformStyles.shadowCardSubtle,
+      ]}
       onPress={onPress}
       activeOpacity={0.8}
     >

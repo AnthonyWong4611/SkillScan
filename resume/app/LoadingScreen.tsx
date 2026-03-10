@@ -233,7 +233,7 @@ export default function LoadingScreen() {
               storagePath: '',
               fileType: type ?? 'application/pdf',
               feedback: JSON.stringify(data),
-              score: data.score ?? null,
+              score: data.literacy_score ?? data.score ?? null,
               jobRecommendations,
               jobRecommendationsFetchedAt: new Date().toISOString(),
               version: 1,

@@ -81,9 +81,11 @@ function DashboardView({
   theme: 'light' | 'dark';
 }) {
   const colors = Colors[theme as keyof typeof Colors];
+  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
+  const rawScore = data.literacy_score ?? data.score;
   const score =
-    data.score != null
-      ? Math.min(100, Math.max(0, Number(data.score)))
+    rawScore != null
+      ? Math.min(100, Math.max(0, Number(rawScore)))
       : null;
   const displayScore = score ?? 80;
   const weaknesses = Array.isArray(data.weaknesses) ? data.weaknesses : [];
@@ -118,11 +120,21 @@ function DashboardView({
           </Text>
         </View>
         <TouchableOpacity
-          className="w-11 h-11 rounded-full items-center justify-center border border-slate-100"
-          style={[{ backgroundColor: colors.card }, platformStyles.shadowButton]}
+          className="w-11 h-11 rounded-full items-center justify-center"
+          style={[
+            {
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor,
+            },
+            platformStyles.shadowButton,
+          ]}
         >
           <Ionicons name="notifications" size={22} color={colors.icon} />
-          <View className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" />
+          <View
+            className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500"
+            style={{ borderWidth: 2, borderColor: colors.card }}
+          />
         </TouchableOpacity>
       </View>
 
@@ -147,9 +159,13 @@ function DashboardView({
           </Text>
         </View>
         <View
-          className="flex-1 p-5 rounded-2xl border border-slate-100"
+          className="flex-1 p-5 rounded-2xl"
           style={[
-            { backgroundColor: colors.card },
+            {
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor,
+            },
             platformStyles.shadowCardSubtle,
           ]}
         >
@@ -269,11 +285,16 @@ export default function HomeScreen() {
             const parsed = JSON.parse(latest.feedback) as unknown;
             const normalized: FeedbackData = {
               ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
+              score:
+                (parsed as any)?.score != null
+                  ? (parsed as any).score
+                  : latest.score,
               strengths: Array.isArray((parsed as any)?.strengths) ? (parsed as any).strengths : undefined,
               weaknesses: Array.isArray((parsed as any)?.weaknesses) ? (parsed as any).weaknesses : undefined,
               improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
             };
             const meaningful =
+              normalized.literacy_score != null ||
               normalized.score != null ||
               (normalized.improvements?.length ?? 0) > 0 ||
               (normalized.weaknesses?.length ?? 0) > 0;
@@ -330,7 +351,8 @@ export default function HomeScreen() {
 
   const hasFeedback =
     lastFeedback &&
-    (lastFeedback.score != null ||
+    (lastFeedback.literacy_score != null ||
+      lastFeedback.score != null ||
       (lastFeedback.improvements?.length ?? 0) > 0 ||
       (lastFeedback.weaknesses?.length ?? 0) > 0);
 

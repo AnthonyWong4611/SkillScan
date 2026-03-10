@@ -202,6 +202,8 @@ export default function UploadScreen() {
   const busy = picking || submitting;
   const tint = colors.tint as string;
   const slate = (colors as any).slate ?? {};
+  const borderColor = slate[100] ?? '#E2E8F0';
+  const previewBg = slate[50] ?? colors.surface ?? '#F8FAFC';
 
   return (
     <ScrollView
@@ -209,7 +211,7 @@ export default function UploadScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 24,
+        paddingTop: 56,
         paddingBottom: 120,
       }}
       showsVerticalScrollIndicator={false}
@@ -263,9 +265,13 @@ export default function UploadScreen() {
           </Text>
           <View className="flex-row gap-3 w-full">
             <TouchableOpacity
-              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              className="flex-1 items-center justify-center py-5 rounded-2xl"
               style={[
-                { backgroundColor: colors.card },
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor,
+                },
                 platformStyles.shadowCardSubtle,
               ]}
               onPress={handlePickFromLibrary}
@@ -284,9 +290,13 @@ export default function UploadScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              className="flex-1 items-center justify-center py-5 rounded-2xl"
               style={[
-                { backgroundColor: colors.card },
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor,
+                },
                 platformStyles.shadowCardSubtle,
               ]}
               onPress={handleTakePhoto}
@@ -305,9 +315,13 @@ export default function UploadScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              className="flex-1 items-center justify-center py-5 rounded-2xl"
               style={[
-                { backgroundColor: colors.card },
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor,
+                },
                 platformStyles.shadowCardSubtle,
               ]}
               onPress={handlePickDocument}
@@ -329,9 +343,13 @@ export default function UploadScreen() {
         </View>
       ) : (
         <View
-          className="rounded-[20px] p-5 border border-slate-100"
+          className="rounded-[20px] p-5"
           style={[
-            { backgroundColor: colors.card },
+            {
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor,
+            },
             platformStyles.shadowFileCard,
           ]}
         >
@@ -343,7 +361,10 @@ export default function UploadScreen() {
           </Text>
 
           {isImage && (
-            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
+            <View
+              className="mb-4 rounded-xl overflow-hidden"
+              style={{ height: 420, backgroundColor: previewBg }}
+            >
               <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ alignItems: 'center' }}
@@ -355,7 +376,7 @@ export default function UploadScreen() {
                   source={{ uri: selectedFile.uri }}
                   style={{
                     width: '100%',
-                    height: 600,
+                    height: 420,
                     resizeMode: 'contain',
                   }}
                 />
@@ -364,8 +385,11 @@ export default function UploadScreen() {
           )}
 
           {isPdf && (
-            <View className="h-[600px] mb-4 rounded-xl overflow-hidden bg-slate-100">
-              {Platform.OS === 'web' ? (
+            Platform.OS === 'web' ? (
+              <View
+                className="mb-4 rounded-xl overflow-hidden"
+                style={{ height: 420, backgroundColor: previewBg }}
+              >
                 <iframe
                   src={`${selectedFile.uri}#toolbar=1&navpanes=0&scrollbar=1`}
                   style={{
@@ -374,7 +398,9 @@ export default function UploadScreen() {
                     border: 'none',
                   }}
                 />
-              ) : (
+              </View>
+            ) : (
+              <View className="mb-4 rounded-xl overflow-hidden" style={{ backgroundColor: previewBg }}>
                 <View className="flex-row items-center gap-3 p-5">
                   <View className="w-12 h-12 rounded-xl bg-indigo-100 items-center justify-center">
                     <Ionicons name="document-text" size={24} color={tint} />
@@ -395,8 +421,8 @@ export default function UploadScreen() {
                     </Text>
                   </View>
                 </View>
-              )}
-            </View>
+              </View>
+            )
           )}
           <View className="mb-5">
             <Text
