@@ -181,9 +181,13 @@ export default function ProfileScreen() {
     >
       <View className="items-center mb-8">
         <View
-          className="w-24 h-24 rounded-full items-center justify-center mb-4 border-4 border-white"
+          className="w-24 h-24 rounded-full items-center justify-center mb-4"
           style={[
-            { backgroundColor: slate[100] ?? '#E2E8F0' },
+            {
+              backgroundColor: slate[100] ?? '#E2E8F0',
+              borderWidth: 4,
+              borderColor: colors.background,
+            },
             platformStyles.shadowCard,
           ]}
         >
