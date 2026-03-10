@@ -52,3 +52,14 @@ Evidence of the original implementation can be seen in the repository code:
 - `resume/app/(tabs)/upload.tsx`
 - `resume/components/design-tab-bar.tsx`
 - `app.json` (media permissions configuration)
+
+---
+
+## Screenshots
+
+### Old Upload Flow
+<img width="2238" height="1910" alt="image" src="https://github.com/user-attachments/assets/5f69e5d3-dad9-4fc0-bde0-eb52d288b6f6" />
+
+### New Upload Flow
+<img width="854" height="1912" alt="image" src="https://github.com/user-attachments/assets/23adba34-bdf2-4e06-bd7d-5b8d6582f4ea" />
+
