@@ -25,6 +25,7 @@ export function ResumeStrengthCard({
 }: ResumeStrengthCardProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
+  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
   const displayScore = score ?? 80;
   const hasScore = score != null;
 
@@ -32,8 +33,15 @@ export function ResumeStrengthCard({
 
   return (
     <View
-      className={`rounded-[32px] p-6 ${marginClass} items-center overflow-hidden border border-slate-100`}
-      style={[{ backgroundColor: colors.card }, platformStyles.shadowCard]}
+      className={`rounded-[32px] p-6 ${marginClass} items-center overflow-hidden`}
+      style={[
+        {
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor,
+        },
+        platformStyles.shadowCard,
+      ]}
     >
       <Text
         className="text-sm font-medium mb-4 z-[1]"

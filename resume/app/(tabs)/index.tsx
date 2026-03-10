@@ -81,6 +81,7 @@ function DashboardView({
   theme: 'light' | 'dark';
 }) {
   const colors = Colors[theme as keyof typeof Colors];
+  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
   const rawScore = data.literacy_score ?? data.score;
   const score =
     rawScore != null
@@ -119,11 +120,21 @@ function DashboardView({
           </Text>
         </View>
         <TouchableOpacity
-          className="w-11 h-11 rounded-full items-center justify-center border border-slate-100"
-          style={[{ backgroundColor: colors.card }, platformStyles.shadowButton]}
+          className="w-11 h-11 rounded-full items-center justify-center"
+          style={[
+            {
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor,
+            },
+            platformStyles.shadowButton,
+          ]}
         >
           <Ionicons name="notifications" size={22} color={colors.icon} />
-          <View className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" />
+          <View
+            className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500"
+            style={{ borderWidth: 2, borderColor: colors.card }}
+          />
         </TouchableOpacity>
       </View>
 
@@ -148,9 +159,13 @@ function DashboardView({
           </Text>
         </View>
         <View
-          className="flex-1 p-5 rounded-2xl border border-slate-100"
+          className="flex-1 p-5 rounded-2xl"
           style={[
-            { backgroundColor: colors.card },
+            {
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor,
+            },
             platformStyles.shadowCardSubtle,
           ]}
         >

@@ -8,6 +8,8 @@ import {
 } from "firebase/auth";
 
 import { auth } from "@/constants/firebase";
+import { platformStyles } from "@/constants/platform-styles";
+import { useTheme } from "@/contexts/ThemeProvider";
 import { ensureUserDoc } from "../../types/ensureUserDoc";
 
 export default function RegisterScreen() {
@@ -17,6 +19,8 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const { colors } = useTheme();
+  const slate = colors.slate ?? {};
 
   const handleRegister = async () => {
     try {
@@ -53,40 +57,74 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white justify-center px-6">
+    <View className="flex-1 justify-center px-6" style={{ backgroundColor: colors.background }}>
   
       {/* Header */}
       <View className="mb-10">
-        <Text className="text-3xl font-bold">Create account</Text>
-        <Text className="text-gray-500 mt-2">
+        <Text className="text-3xl font-bold" style={{ color: colors.text }}>Create account</Text>
+        <Text className="mt-2" style={{ color: slate[500] ?? '#64748B' }}>
           Start getting Resume Feedback Now
         </Text>
       </View>
   
       {/* Card */}
-      <View className="bg-white rounded-2xl p-5 shadow-md gap-4">
+      <View
+        className="rounded-2xl p-5 gap-4"
+        style={[
+          {
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: slate[100] ?? '#E2E8F0',
+          },
+          platformStyles.shadowCardSubtle,
+        ]}
+      >
   
         <TextInput
           placeholder="Email"
+          placeholderTextColor={slate[400] ?? '#94A3B8'}
           autoCapitalize="none"
           keyboardType="email-address"
-          className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+          style={{
+            borderWidth: 1,
+            borderColor: slate[100] ?? '#E2E8F0',
+            borderRadius: 12,
+            padding: 16,
+            backgroundColor: colors.surface,
+            color: colors.text,
+          }}
           value={email}
           onChangeText={setEmail}
         />
   
         <TextInput
           placeholder="Password"
+          placeholderTextColor={slate[400] ?? '#94A3B8'}
           secureTextEntry
-          className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+          style={{
+            borderWidth: 1,
+            borderColor: slate[100] ?? '#E2E8F0',
+            borderRadius: 12,
+            padding: 16,
+            backgroundColor: colors.surface,
+            color: colors.text,
+          }}
           value={password}
           onChangeText={setPassword}
         />
   
         <TextInput
           placeholder="Confirm password"
+          placeholderTextColor={slate[400] ?? '#94A3B8'}
           secureTextEntry
-          className="border border-gray-200 rounded-xl p-4 bg-gray-50"
+          style={{
+            borderWidth: 1,
+            borderColor: slate[100] ?? '#E2E8F0',
+            borderRadius: 12,
+            padding: 16,
+            backgroundColor: colors.surface,
+            color: colors.text,
+          }}
           value={confirm}
           onChangeText={setConfirm}
         />
@@ -95,7 +133,8 @@ export default function RegisterScreen() {
         <Pressable
           onPress={handleRegister}
           disabled={loading}
-          className="bg-black rounded-xl py-4 items-center mt-2 active:opacity-80"
+          className="rounded-xl py-4 items-center mt-2 active:opacity-80"
+          style={{ backgroundColor: colors.tint }}
         >
           <Text className="text-white font-semibold text-base">
             {loading ? "Creating account..." : "Create Account"}
@@ -108,9 +147,9 @@ export default function RegisterScreen() {
         onPress={() => router.back()}
         className="items-center mt-6"
       >
-        <Text className="text-gray-600">
+        <Text style={{ color: slate[500] ?? '#64748B' }}>
           Already have an account?{" "}
-          <Text className="font-semibold text-black">Sign in</Text>
+          <Text className="font-semibold" style={{ color: colors.text }}>Sign in</Text>
         </Text>
       </Pressable>
   
