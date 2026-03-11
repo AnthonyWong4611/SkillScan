@@ -5,7 +5,7 @@ import {
 } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
-import { Platform ,
+import { Platform,
   ActivityIndicator,
   Alert,
   Image,
@@ -34,22 +34,8 @@ export default function UploadScreen() {
   const [picking, setPicking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [username, setUsername] = useState('');
-  // const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const { colors } = useTheme();
   const { height: screenHeight } = useWindowDimensions();
-  // const colors = Colors[theme];
-  // const slate = (colors as any).slate ?? {};
-  // const tint = colors.tint as string;
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     const updateTheme = async () => {
-  //       const saved = await AsyncStorage.getItem('theme');
-  //       if (saved === 'light' || saved === 'dark') setTheme(saved);
-  //     };
-  //     updateTheme();
-  //   }, [])
-  // );
 
   useEffect(() => {
     const loadUser = async () => {
@@ -187,7 +173,6 @@ export default function UploadScreen() {
     });
   };
 
-
   const fileName = selectedFile?.name?.toLowerCase() || '';
 
   const isImage =
@@ -203,6 +188,8 @@ export default function UploadScreen() {
   const busy = picking || submitting;
   const tint = colors.tint as string;
   const slate = (colors as any).slate ?? {};
+  const borderColor = slate[100] ?? '#E2E8F0';
+  const previewBg = slate[50] ?? colors.surface ?? '#F8FAFC';
   const previewHeight = Math.min(Math.max(screenHeight * 0.38, 220), 360);
 
   return (
@@ -245,7 +232,12 @@ export default function UploadScreen() {
           >
             <Ionicons name="scan" size={22} color="#fff" />
             <Text className="text-white text-base font-semibold">
-              Upload & Scan
+              Upload & Scan Resume
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity className="mt-4 py-2" onPress={() => { }}>
+            <Text className="text-xs font-semibold" style={{ color: tint }}>
+              Import from LinkedIn
             </Text>
           </TouchableOpacity>
           <View
@@ -260,9 +252,13 @@ export default function UploadScreen() {
           </Text>
           <View className="flex-row gap-3 w-full">
             <TouchableOpacity
-              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              className="flex-1 items-center justify-center py-5 rounded-2xl"
               style={[
-                { backgroundColor: colors.card },
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor,
+                },
                 platformStyles.shadowCardSubtle,
               ]}
               onPress={handlePickFromLibrary}
@@ -281,9 +277,13 @@ export default function UploadScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              className="flex-1 items-center justify-center py-5 rounded-2xl"
               style={[
-                { backgroundColor: colors.card },
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor,
+                },
                 platformStyles.shadowCardSubtle,
               ]}
               onPress={handleTakePhoto}
@@ -302,9 +302,13 @@ export default function UploadScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center justify-center py-5 rounded-2xl border border-slate-100"
+              className="flex-1 items-center justify-center py-5 rounded-2xl"
               style={[
-                { backgroundColor: colors.card },
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor,
+                },
                 platformStyles.shadowCardSubtle,
               ]}
               onPress={handlePickDocument}
@@ -326,9 +330,13 @@ export default function UploadScreen() {
         </View>
       ) : (
         <View
-          className="rounded-[20px] p-4 border border-slate-100"
+          className="rounded-[20px] p-4"
           style={[
-            { backgroundColor: colors.card },
+            {
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor,
+            },
             platformStyles.shadowFileCard,
           ]}
         >
@@ -341,8 +349,8 @@ export default function UploadScreen() {
 
           {isImage && (
             <View
-              className="mb-4 rounded-xl overflow-hidden bg-slate-100"
-              style={{ height: previewHeight }}
+              className="mb-4 rounded-xl overflow-hidden"
+              style={{ height: previewHeight, backgroundColor: previewBg }}
             >
               <ScrollView
                 style={{ flex: 1 }}
@@ -364,11 +372,11 @@ export default function UploadScreen() {
           )}
 
           {isPdf && (
-            <View
-              className="mb-4 rounded-xl overflow-hidden bg-slate-100"
-              style={{ height: Platform.OS === 'web' ? previewHeight : 120 }}
-            >
-              {Platform.OS === 'web' ? (
+            Platform.OS === 'web' ? (
+              <View
+                className="mb-4 rounded-xl overflow-hidden"
+                style={{ height: previewHeight, backgroundColor: previewBg }}
+              >
                 <iframe
                   src={`${selectedFile.uri}#toolbar=1&navpanes=0&scrollbar=1`}
                   style={{
@@ -377,7 +385,9 @@ export default function UploadScreen() {
                     border: 'none',
                   }}
                 />
-              ) : (
+              </View>
+            ) : (
+              <View className="mb-4 rounded-xl overflow-hidden" style={{ backgroundColor: previewBg }}>
                 <View className="flex-row items-center gap-3 p-5">
                   <View className="w-12 h-12 rounded-xl bg-indigo-100 items-center justify-center">
                     <Ionicons name="document-text" size={24} color={tint} />
@@ -398,8 +408,8 @@ export default function UploadScreen() {
                     </Text>
                   </View>
                 </View>
-              )}
-            </View>
+              </View>
+            )
           )}
           <View className="mb-5">
             <Text
@@ -444,7 +454,7 @@ export default function UploadScreen() {
       {picking && (
         <View
           className="absolute inset-0 items-center justify-center"
-          style={{ backgroundColor: colors.background + 'E6' }} // 90% opacity
+          style={{ backgroundColor: colors.background + 'E6' }}
         >
           <ActivityIndicator size="large" color={tint} />
           <Text

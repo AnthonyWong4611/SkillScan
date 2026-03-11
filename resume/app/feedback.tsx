@@ -50,6 +50,8 @@ function ActionCard({
   checked,
   applied,
   cardBg,
+  borderColor,
+  surfaceBg,
   textColor,
   chevronColor,
   onToggle,
@@ -60,6 +62,8 @@ function ActionCard({
   checked: boolean;
   applied: boolean;
   cardBg: string;
+  borderColor: string;
+  surfaceBg: string;
   textColor: string;
   chevronColor: string;
   onToggle: () => void;
@@ -72,10 +76,18 @@ function ActionCard({
         ? 'bulb-outline'
         : 'create-outline';
   const iconBg = iconBgByColorClass[item.colorClass];
+
   return (
     <View
-      className="rounded-2xl mb-3 border border-slate-100"
-      style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
+      className="rounded-2xl mb-3"
+      style={[
+        {
+          backgroundColor: cardBg,
+          borderWidth: 1,
+          borderColor,
+        },
+        platformStyles.shadowCardSubtle,
+      ]}
     >
       <View className="flex-row items-center p-4">
         <View
@@ -105,9 +117,9 @@ function ActionCard({
           <TouchableOpacity
             className="flex-row items-center mt-3 px-3 py-2 rounded-lg"
             style={{
-              backgroundColor: checked || applied ? '#16A34A' : '#F8FAFC',
+              backgroundColor: checked || applied ? '#16A34A' : surfaceBg,
               borderWidth: 1,
-              borderColor: checked || applied ? '#16A34A' : '#CBD5E1',
+              borderColor: checked || applied ? '#16A34A' : borderColor,
             }}
             onPress={onToggleChecked}
             activeOpacity={0.85}
@@ -117,7 +129,7 @@ function ActionCard({
               className="w-5 h-5 rounded border items-center justify-center mr-2"
               style={{
                 borderColor: checked || applied ? '#1D4ED8' : '#94A3B8',
-                backgroundColor: checked || applied ? '#1D4ED8' : '#FFFFFF',
+                backgroundColor: checked || applied ? '#1D4ED8' : cardBg,
               }}
             >
               {(checked || applied) && <Ionicons name="checkmark" size={13} color="#fff" />}
@@ -207,6 +219,7 @@ async function openExternalUrl(url: string) {
     Alert.alert('Link error', 'Unable to open this job link right now.');
   }
 }
+
 export default function FeedbackScreen() {
   const { feedback, resumeId, jobs, uri, name, type } = useLocalSearchParams<{
     feedback?: string;
@@ -243,7 +256,7 @@ export default function FeedbackScreen() {
     };
     loadFromFirestore();
   }, [resumeId]);
-  
+
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
 
@@ -274,6 +287,7 @@ export default function FeedbackScreen() {
 
   const cardBg = colors.card;
   const surfaceBg = colors.surface ?? colors.background;
+  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
 
   const suggestionEntries = React.useMemo(() => {
     const entries: { id: string; title: string; text: string }[] = [];
@@ -500,7 +514,6 @@ export default function FeedbackScreen() {
         }
       } catch {
         jobsFallbackFetchedRef.current = loadedFeedback;
-        // Non-blocking fallback; keep the feedback page usable.
       }
     };
 
@@ -545,6 +558,8 @@ export default function FeedbackScreen() {
                   checked={isSelected}
                   applied={isApplied}
                   cardBg={cardBg}
+                  borderColor={borderColor}
+                  surfaceBg={surfaceBg}
                   textColor={colors.text}
                   chevronColor={colors.icon}
                   onToggle={() =>

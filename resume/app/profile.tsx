@@ -104,7 +104,7 @@ export default function Profile() {
   const handleSavePassword = async () => {
     if (!currentPassword) return Alert.alert('Missing current password');
     if (newPassword.length < 8) return Alert.alert('Password must be 8+ characters');
-    if (newPassword !== confirmNewPassword) return Alert.alert('Passwords don’t match');
+    if (newPassword !== confirmNewPassword) return Alert.alert('Passwords do not match');
 
     const user = auth.currentUser;
     if (!user) return Alert.alert('Not signed in', 'No authenticated user.');
