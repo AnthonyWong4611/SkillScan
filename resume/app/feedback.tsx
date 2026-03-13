@@ -5,13 +5,23 @@ import {
   JOB_RECOMMENDATIONS_ENDPOINT,
   LAST_FEEDBACK_STORAGE_KEY,
 } from '@/constants/api';
+import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
 import { uiPatterns } from '@/constants/ui-patterns';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { FeedbackData, PriorityAction } from '@/types/feedback';
 import type { JobRecommendation } from '@/types/jobs';
+import {
+  getLatestEditableResumeSession,
+  setLatestEditableResumeSession,
+} from '@/utils/latestEditableResume';
 import { buildPriorityActions } from '@/utils/feedback';
+import { getSourceUploadFile } from '@/utils/pendingUpload';
+import {
+  buildEditableSuggestions,
+  buildSuggestionsEmailBody,
+} from '@/utils/resumeEditor';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -26,9 +36,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { auth, db } from '@/constants/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { getSourceUploadFile } from '@/utils/pendingUpload';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   red: '#FEE2E2',
@@ -205,7 +213,7 @@ function getRewriteSuggestion(data: FeedbackData): string | null {
 async function openExternalUrl(url: string) {
   const target = (url || '').trim();
   if (!target) {
-    Alert.alert('Invalid link', 'This job link is missing.');
+    Alert.alert('Invalid link', 'This link is missing.');
     return;
   }
   try {
@@ -217,7 +225,7 @@ async function openExternalUrl(url: string) {
     await Linking.openURL(target);
   } catch (error) {
     console.error('Failed to open external URL:', target, error);
-    Alert.alert('Link error', 'Unable to open this job link right now.');
+    Alert.alert('Link error', 'Unable to open this link right now.');
   }
 }
 
@@ -255,7 +263,7 @@ export default function FeedbackScreen() {
         }
       }
     };
-    loadFromFirestore();
+    void loadFromFirestore();
   }, [resumeId]);
 
   const colorScheme = useColorScheme();
@@ -289,6 +297,18 @@ export default function FeedbackScreen() {
   const cardBg = colors.card;
   const surfaceBg = colors.surface ?? colors.background;
   const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
+  const editableSuggestions = React.useMemo(
+    () => buildEditableSuggestions(data),
+    [data]
+  );
+  const latestEditableSession = getLatestEditableResumeSession();
+  const canEditNow = Boolean(
+    latestEditableSession?.uri &&
+      latestEditableSession?.name &&
+      latestEditableSession?.type &&
+      ((resumeId && latestEditableSession.resumeId === resumeId) ||
+        (!resumeId && uri && latestEditableSession.uri === uri))
+  );
 
   const suggestionEntries = React.useMemo(() => {
     const entries: { id: string; title: string; text: string }[] = [];
@@ -311,12 +331,12 @@ export default function FeedbackScreen() {
 
   const mergedPriorityActions = React.useMemo(() => {
     const baseActions: MergedPriorityItem[] = priorityActions.map((item) => ({
-      id: item.id,
-      title: item.title,
-      detail: item.description,
-      iconType: item.iconType,
-      colorClass: item.colorClass,
-    }));
+        id: item.id,
+        title: item.title,
+        detail: item.description,
+        iconType: item.iconType,
+        colorClass: item.colorClass,
+      }));
 
     const suggestionActions: MergedPriorityItem[] = suggestionEntries.map((entry, index) => ({
       id: `suggestion-${entry.id}`,
@@ -341,6 +361,13 @@ export default function FeedbackScreen() {
       return next;
     });
   };
+
+  const sendSuggestionsEmail = React.useCallback(() => {
+    const recipient = auth.currentUser?.email ?? '';
+    const subject = encodeURIComponent(`SkillScan suggestions for ${name ?? 'your resume'}`);
+    const body = encodeURIComponent(buildSuggestionsEmailBody(data, editableSuggestions));
+    void openExternalUrl(`mailto:${encodeURIComponent(recipient)}?subject=${subject}&body=${body}`);
+  }, [data, editableSuggestions, name]);
 
   const applySelectedChanges = () => {
     const run = async () => {
@@ -461,6 +488,20 @@ export default function FeedbackScreen() {
   };
 
   useEffect(() => {
+    if (!loadedFeedback || !uri || !name || !type) return;
+
+    setLatestEditableResumeSession({
+      resumeId,
+      uri,
+      name,
+      type,
+      feedback: loadedFeedback,
+      suggestions: editableSuggestions,
+      updatedAt: Date.now(),
+    });
+  }, [editableSuggestions, loadedFeedback, name, resumeId, type, uri]);
+
+  useEffect(() => {
     if (!feedback) return;
 
     let parsed: FeedbackData;
@@ -475,7 +516,7 @@ export default function FeedbackScreen() {
     const hasWeaknesses = (parsed.weaknesses?.length ?? 0) > 0;
 
     if (!parsed.error && (hasScore || hasImprovements || hasWeaknesses)) {
-      AsyncStorage.setItem(LAST_FEEDBACK_STORAGE_KEY, feedback);
+      void AsyncStorage.setItem(LAST_FEEDBACK_STORAGE_KEY, feedback);
     }
   }, [feedback]);
 
@@ -518,7 +559,7 @@ export default function FeedbackScreen() {
       }
     };
 
-    fetchJobsFallback();
+    void fetchJobsFallback();
   }, [loadedFeedback, jobRecommendations.length]);
 
   return (
@@ -540,7 +581,7 @@ export default function FeedbackScreen() {
           score={score ?? null}
           variant="detail"
           overall={overall}
-          improvementsCount={improvements.length}
+          improvementsCount={(data.improvements ?? []).length}
         />
 
         {mergedPriorityActions.length > 0 && (
@@ -632,6 +673,31 @@ export default function FeedbackScreen() {
             ))}
           </View>
         )}
+
+        <View className="flex-row gap-3 mb-4">
+          <TouchableOpacity
+            className={`${uiPatterns.ctaButtonInline} flex-1`}
+            style={{ backgroundColor: colors.tint }}
+            onPress={sendSuggestionsEmail}
+          >
+            <Text
+              className="font-semibold text-center"
+              style={{
+                color: colorScheme === 'dark' ? '#11181C' : '#fff',
+              }}
+            >
+              Email me these suggestions
+            </Text>
+          </TouchableOpacity>
+          {canEditNow ? (
+            <TouchableOpacity
+              className={`${uiPatterns.ctaButtonInline} flex-1 bg-transparent border border-slate-500`}
+              onPress={() => router.push('/resume-editor')}
+            >
+              <ThemedText type="defaultSemiBold">Edit now</ThemedText>
+            </TouchableOpacity>
+          ) : null}
+        </View>
 
         <View
           className={`${uiPatterns.surfaceCard} mb-4 border border-slate-100`}

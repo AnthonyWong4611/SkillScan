@@ -3,6 +3,7 @@ import { platformStyles } from '@/constants/platform-styles';
 import { uiPatterns } from '@/constants/ui-patterns';
 import { useTheme } from '@/contexts/ThemeProvider';
 import type { Resume } from '@/types/resume';
+import { getLatestEditableResumeSession } from '@/utils/latestEditableResume';
 import { fetchResumes } from '@/utils/resumeUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -75,6 +76,7 @@ export default function HistoryScreen() {
   const user = auth.currentUser;
   const { colors } = useTheme();
   const slate = colors.slate ?? {};
+  const latestEditableSession = getLatestEditableResumeSession();
 
   useEffect(() => {
     const loadResumes = async () => {
@@ -276,8 +278,15 @@ export default function HistoryScreen() {
         </Text>
       </View>
 
-      {resumes.map((resume) => {
+      {resumes.map((resume, index) => {
         const scoreTone = getScoreTone(resume.score, colors);
+        const canEditNow = Boolean(
+          index === 0 &&
+            resume.id &&
+            latestEditableSession?.resumeId &&
+            latestEditableSession.resumeId === resume.id &&
+            latestEditableSession.uri
+        );
 
         return (
           <TouchableOpacity
@@ -341,7 +350,23 @@ export default function HistoryScreen() {
                 </Text>
               </View>
 
-              <Ionicons name="chevron-forward" size={20} color={slate[400]} />
+              {canEditNow ? (
+                <TouchableOpacity
+                  className="px-3 py-2 rounded-xl"
+                  style={{ backgroundColor: colors.indigo[50] }}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    router.push('/resume-editor');
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text className="text-sm font-semibold" style={{ color: colors.indigo[600] }}>
+                    Edit now
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <Ionicons name="chevron-forward" size={20} color={slate[400]} />
+              )}
             </View>
           </TouchableOpacity>
         );
