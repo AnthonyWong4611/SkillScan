@@ -82,7 +82,7 @@ function DashboardView({
 }) {
   const colors = Colors[theme as keyof typeof Colors];
   const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
-  const rawScore = data.literacy_score ?? data.score;
+  const rawScore = data.score ?? data.literacy_score;
   const score =
     rawScore != null
       ? Math.min(100, Math.max(0, Number(rawScore)))
