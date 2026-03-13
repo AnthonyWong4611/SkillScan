@@ -6,7 +6,7 @@ import time
 from uuid import uuid4
 
 from flask import jsonify, make_response
-from pypdf import PdfReader, PdfWriter, Transformation
+from pypdf import PdfReader, PdfWriter
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.utils import ImageReader, simpleSplit
@@ -277,7 +277,6 @@ def render_styled_draft_request(*, request, public_backend_base_url=""):
     uploaded_file = request.files["file"]
     file_bytes = uploaded_file.read()
     mime_type = uploaded_file.mimetype or "application/pdf"
-    file_name = uploaded_file.filename or "resume"
     suggestions_raw = request.form.get("suggestions", "[]")
 
     try:
