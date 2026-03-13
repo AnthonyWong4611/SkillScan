@@ -13,6 +13,7 @@ export const unstable_settings = {
 
 function RootNavigator() {
   const { colors, theme } = useTheme();
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack
@@ -55,6 +56,10 @@ function RootNavigator() {
           options={{ headerShown: true, title: 'Feedback' }}
         />
         <Stack.Screen
+          name="profile"
+          options={{ headerShown: true, title: 'Edit Profile' }}
+        />
+        <Stack.Screen
           name="LoadingScreen"
           options={{
             headerShown: true,
@@ -78,4 +83,3 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
-

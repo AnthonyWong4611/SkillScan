@@ -5,13 +5,15 @@ import {
 } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
-import { Platform ,
+import { uiPatterns } from '@/constants/ui-patterns';
+import { Platform,
   ActivityIndicator,
   Alert,
   Image,
   ScrollView,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {
@@ -29,26 +31,12 @@ import { useTheme } from '@/contexts/ThemeProvider';
 import { setPendingUploadFile, setSourceUploadFile } from '@/utils/pendingUpload';
 
 export default function UploadScreen() {
-
   const [selectedFile, setSelectedFile] = useState<PickedImage | null>(null);
   const [picking, setPicking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [username, setUsername] = useState('');
-  // const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const { colors } = useTheme();
-  // const colors = Colors[theme];
-  // const slate = (colors as any).slate ?? {};
-  // const tint = colors.tint as string;
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     const updateTheme = async () => {
-  //       const saved = await AsyncStorage.getItem('theme');
-  //       if (saved === 'light' || saved === 'dark') setTheme(saved);
-  //     };
-  //     updateTheme();
-  //   }, [])
-  // );
+  const { height: screenHeight } = useWindowDimensions();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -186,7 +174,6 @@ export default function UploadScreen() {
     });
   };
 
-
   const fileName = selectedFile?.name?.toLowerCase() || '';
 
   const isImage =
@@ -204,6 +191,7 @@ export default function UploadScreen() {
   const slate = (colors as any).slate ?? {};
   const borderColor = slate[100] ?? '#E2E8F0';
   const previewBg = slate[50] ?? colors.surface ?? '#F8FAFC';
+  const previewHeight = Math.min(Math.max(screenHeight * 0.38, 220), 360);
 
   return (
     <ScrollView
@@ -211,12 +199,12 @@ export default function UploadScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 56,
-        paddingBottom: 120,
+        paddingTop: 96,
+        paddingBottom: 28,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View className="mb-8">
+      <View className="mb-5">
         <Text className="text-sm mb-1" style={{ color: colors.text }}>
           Hello, {username || 'there'}
         </Text>
@@ -343,7 +331,7 @@ export default function UploadScreen() {
         </View>
       ) : (
         <View
-          className="rounded-[20px] p-5"
+          className={uiPatterns.surfaceCard}
           style={[
             {
               backgroundColor: colors.card,
@@ -363,7 +351,7 @@ export default function UploadScreen() {
           {isImage && (
             <View
               className="mb-4 rounded-xl overflow-hidden"
-              style={{ height: 420, backgroundColor: previewBg }}
+              style={{ height: previewHeight, backgroundColor: previewBg }}
             >
               <ScrollView
                 style={{ flex: 1 }}
@@ -376,7 +364,7 @@ export default function UploadScreen() {
                   source={{ uri: selectedFile.uri }}
                   style={{
                     width: '100%',
-                    height: 420,
+                    height: previewHeight,
                     resizeMode: 'contain',
                   }}
                 />
@@ -388,7 +376,7 @@ export default function UploadScreen() {
             Platform.OS === 'web' ? (
               <View
                 className="mb-4 rounded-xl overflow-hidden"
-                style={{ height: 420, backgroundColor: previewBg }}
+                style={{ height: previewHeight, backgroundColor: previewBg }}
               >
                 <iframe
                   src={`${selectedFile.uri}#toolbar=1&navpanes=0&scrollbar=1`}
@@ -435,7 +423,7 @@ export default function UploadScreen() {
             </Text>
           </View>
           <TouchableOpacity
-            className="py-4 rounded-xl items-center justify-center min-h-[52px]"
+            className={uiPatterns.ctaButtonInline}
             style={{ backgroundColor: tint }}
             onPress={handleAnalyze}
             disabled={submitting}
@@ -467,7 +455,7 @@ export default function UploadScreen() {
       {picking && (
         <View
           className="absolute inset-0 items-center justify-center"
-          style={{ backgroundColor: colors.background + 'E6' }} // 90% opacity
+          style={{ backgroundColor: colors.background + 'E6' }}
         >
           <ActivityIndicator size="large" color={tint} />
           <Text
