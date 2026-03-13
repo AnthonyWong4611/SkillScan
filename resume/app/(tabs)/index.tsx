@@ -99,7 +99,7 @@ function DashboardView({
       contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
     >
-      <View className="flex-row justify-between items-center mb-8">
+      <View className="mb-8">
         <View>
           <Text
             className="text-2xl font-bold tracking-tight"
@@ -114,23 +114,6 @@ function DashboardView({
             Ready to land that job?
           </Text>
         </View>
-        <TouchableOpacity
-          className="w-11 h-11 rounded-full items-center justify-center"
-          style={[
-            {
-              backgroundColor: colors.card,
-              borderWidth: 1,
-              borderColor,
-            },
-            platformStyles.shadowButton,
-          ]}
-        >
-          <Ionicons name="notifications" size={22} color={colors.icon} />
-          <View
-            className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500"
-            style={{ borderWidth: 2, borderColor: colors.card }}
-          />
-        </TouchableOpacity>
       </View>
 
       <ResumeStrengthCard score={displayScore} />

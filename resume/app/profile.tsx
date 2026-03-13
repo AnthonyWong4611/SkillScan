@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { auth } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { updateUserProfile } from '@/types/updateUserProfile';
 import {
@@ -104,7 +105,7 @@ export default function Profile() {
   const handleSavePassword = async () => {
     if (!currentPassword) return Alert.alert('Missing current password');
     if (newPassword.length < 8) return Alert.alert('Password must be 8+ characters');
-    if (newPassword !== confirmNewPassword) return Alert.alert('Passwords don’t match');
+    if (newPassword !== confirmNewPassword) return Alert.alert('Passwords do not match');
 
     const user = auth.currentUser;
     if (!user) return Alert.alert('Not signed in', 'No authenticated user.');
@@ -155,14 +156,14 @@ export default function Profile() {
         </View>
 
         <View
-          className="rounded-3xl p-4 mb-5"
+          className={`${uiPatterns.surfaceCardSpacious} mb-5`}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
           ]}
         >
           <Text
-            className="text-[11px] font-bold tracking-widest mb-2"
+            className={`${uiPatterns.sectionEyebrow} mb-2`}
             style={{ color: slate[400] }}
           >
             ACCOUNT
@@ -176,7 +177,7 @@ export default function Profile() {
               placeholder="Username"
               placeholderTextColor={slate[400]}
               autoCapitalize="none"
-              className="rounded-2xl px-4 py-4"
+              className={uiPatterns.formInput}
               style={{
                 backgroundColor: colors.background,
                 color: colors.text,
@@ -197,7 +198,7 @@ export default function Profile() {
               placeholderTextColor={slate[400]}
               autoCapitalize="none"
               keyboardType="email-address"
-              className="rounded-2xl px-4 py-4"
+              className={uiPatterns.formInput}
               style={{
                 backgroundColor: colors.background,
                 color: colors.text,
@@ -211,14 +212,14 @@ export default function Profile() {
         </View>
 
         <View
-          className="rounded-3xl p-4 mb-5"
+          className={`${uiPatterns.surfaceCardSpacious} mb-5`}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
           ]}
         >
           <Text
-            className="text-[11px] font-bold tracking-widest mb-2"
+            className={`${uiPatterns.sectionEyebrow} mb-2`}
             style={{ color: slate[400] }}
           >
             SECURITY
@@ -229,7 +230,7 @@ export default function Profile() {
 
           <Pressable
             onPress={() => setPwModalOpen(true)}
-            className="rounded-2xl py-4 items-center"
+            className={uiPatterns.secondaryButton}
             style={{ backgroundColor: colors.background, borderColor: slate[100], borderWidth: 1 }}
           >
             <Text className="font-semibold text-base" style={{ color: colors.text }}>
@@ -241,7 +242,7 @@ export default function Profile() {
         <Pressable
           onPress={handleSaveProfile}
           disabled={loading}
-          className={`rounded-2xl py-4 items-center ${loading ? 'opacity-60' : ''}`}
+          className={`${uiPatterns.ctaButtonInline} ${loading ? 'opacity-60' : ''}`}
           style={[{ backgroundColor: colors.tint }, platformStyles.shadowCardTint]}
         >
           <Text className="text-white font-semibold text-base">
@@ -258,7 +259,7 @@ export default function Profile() {
       >
         <View className="flex-1 bg-black/40 justify-center px-6">
           <View
-            className="rounded-3xl p-5"
+            className={uiPatterns.modalCard}
             style={{ backgroundColor: colors.card }}
           >
             <Text
@@ -275,7 +276,7 @@ export default function Profile() {
               placeholder="Current password"
               placeholderTextColor={slate[400]}
               secureTextEntry
-              className="rounded-2xl px-4 py-4 mb-4"
+              className={`${uiPatterns.formInput} mb-4`}
               style={{
                 backgroundColor: colors.background,
                 color: colors.text,
@@ -293,7 +294,7 @@ export default function Profile() {
               placeholder="New password"
               placeholderTextColor={slate[400]}
               secureTextEntry
-              className="rounded-2xl px-4 py-4 mb-4"
+              className={`${uiPatterns.formInput} mb-4`}
               style={{
                 backgroundColor: colors.background,
                 color: colors.text,
@@ -311,7 +312,7 @@ export default function Profile() {
               placeholder="Confirm new password"
               placeholderTextColor={slate[400]}
               secureTextEntry
-              className="rounded-2xl px-4 py-4 mb-5"
+              className={`${uiPatterns.formInput} mb-5`}
               style={{
                 backgroundColor: colors.background,
                 color: colors.text,
@@ -326,7 +327,7 @@ export default function Profile() {
               <Pressable
                 onPress={closePwModal}
                 disabled={pwLoading}
-                className={`flex-1 rounded-2xl py-4 items-center ${pwLoading ? 'opacity-60' : ''}`}
+                className={`flex-1 ${uiPatterns.secondaryButton} ${pwLoading ? 'opacity-60' : ''}`}
                 style={{ backgroundColor: colors.background, borderColor: slate[100], borderWidth: 1 }}
               >
                 <Text className="font-semibold text-base" style={{ color: colors.text }}>
@@ -337,7 +338,7 @@ export default function Profile() {
               <Pressable
                 onPress={handleSavePassword}
                 disabled={pwLoading}
-                className={`flex-1 rounded-2xl py-4 items-center ${pwLoading ? 'opacity-60' : ''}`}
+                className={`flex-1 ${uiPatterns.secondaryButton} ${pwLoading ? 'opacity-60' : ''}`}
                 style={{ backgroundColor: colors.tint }}
               >
                 <Text className="text-white font-semibold text-base">

@@ -1,13 +1,14 @@
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { fetchResumes } from '@/utils/resumeUtils';
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect , useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { doc, getDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View, Animated, Pressable} from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View, Animated, Pressable } from 'react-native';
 import { useTheme } from '@/contexts/ThemeProvider';
 
 export default function ProfileScreen() {
@@ -34,6 +35,7 @@ export default function ProfileScreen() {
     try {
       const snap = await getDoc(doc(db, 'users', currentUser.uid));
       const resumes = await fetchResumes(currentUser.uid);
+
       if (snap.exists()) {
         const d = snap.data();
         setUsername(d.username ?? '');
@@ -42,6 +44,7 @@ export default function ProfileScreen() {
         setUsername('');
         setDisplayName(currentUser.displayName ?? currentUser.email ?? 'User');
       }
+
       setResumeCount(resumes.length);
       setMatchedResumeCount(
         resumes.filter(
@@ -90,8 +93,8 @@ export default function ProfileScreen() {
     const width = 44;
     const height = 26;
     const pad = 2;
-    const knob = height - pad * 2;     // 22
-    const travel = width - pad * 2 - knob; // 18
+    const knob = height - pad * 2;
+    const travel = width - pad * 2 - knob;
 
     const t = useRef(new Animated.Value(value ? 1 : 0)).current;
 
@@ -101,7 +104,7 @@ export default function ProfileScreen() {
         stiffness: 320,
         damping: 22,
         mass: 0.7,
-        useNativeDriver: false, // needed for backgroundColor interpolation
+        useNativeDriver: false,
       }).start();
     }, [value, t]);
 
@@ -123,7 +126,7 @@ export default function ProfileScreen() {
             height,
             padding: pad,
             borderRadius: height / 2,
-            justifyContent: "center",
+            justifyContent: 'center',
             backgroundColor,
           }}
         >
@@ -153,29 +156,29 @@ export default function ProfileScreen() {
     toggle?: {
       value: boolean;
       onChange: (next: boolean) => void;
-    }
+    };
   }) => {
     const Container: any = toggle ? View : TouchableOpacity;
 
     return (
       <Container
-        className="flex-row items-center justify-between py-3.5 px-4"
+        className="flex-row items-center justify-between py-4 px-4"
         style={{ backgroundColor: colors.card }}
         onPress={toggle ? undefined : onPress}
         disabled={toggle ? true : !onPress}
         activateOpacity={toggle ? 1 : 0.7}
-        >
+      >
         <View className="flex-row items-center gap-3">
           <View
-            className="w-9 h-9 rounded-[10px] items-center justify-center"
+            className={uiPatterns.iconTile}
             style={{ backgroundColor: slate[100] }}
           >
             <Ionicons name={icon} size={18} color={slate[600]} />
           </View>
 
-        <Text className="text-sm font-medium" style={{ color: colors.text }}>
-          {label}
-        </Text>
+          <Text className="text-sm font-medium" style={{ color: colors.text }}>
+            {label}
+          </Text>
         </View>
 
         {toggle ? (
@@ -186,8 +189,8 @@ export default function ProfileScreen() {
         ) : (
           <Ionicons name="chevron-forward" size={20} color={slate[400]} />
         )}
-        </Container>
-    )
+      </Container>
+    );
   };
 
   return (
@@ -212,14 +215,18 @@ export default function ProfileScreen() {
           className="text-sm mt-2 leading-5"
           style={{ color: slate[500] }}
         >
-          Manage your account, review saved activity, and keep your resume workflow moving.
+          Manage your account details and app preferences.
         </Text>
       </View>
 
       <View
-        className="rounded-3xl p-4 mb-4"
+        className={`${uiPatterns.surfaceCardSpacious} mb-4`}
         style={[
-          { backgroundColor: colors.indigo[50] },
+          {
+            backgroundColor: colors.indigo[50],
+            borderColor: colors.indigo[100] ?? slate[100],
+            borderWidth: 1,
+          },
           platformStyles.shadowCardSubtle,
         ]}
       >
@@ -265,7 +272,7 @@ export default function ProfileScreen() {
 
       <View className="flex-row gap-3 mb-4">
         <View
-          className="flex-1 rounded-2xl p-3.5"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
@@ -282,7 +289,7 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <View
-          className="flex-1 rounded-2xl p-3.5"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
@@ -302,57 +309,35 @@ export default function ProfileScreen() {
 
       <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-2"
+          className={`${uiPatterns.sectionEyebrow} mb-2`}
           style={{ color: slate[400] }}
         >
           ACCOUNT
         </Text>
         <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+          className={uiPatterns.sectionCard}
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100] },
+            platformStyles.shadowCardSubtle,
+          ]}
         >
-          <Row icon="person-outline" label="Personal Info" onPress={() => router.push("/profile")} />
+          <Row icon="person-outline" label="Personal Info" onPress={() => router.push('/profile')} />
         </View>
       </View>
 
       <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-2"
-          style={{ color: slate[400] }}
-        >
-          ACTIVITY
-        </Text>
-        <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
-        >
-          <Row
-            icon="document-text-outline"
-            label="My Resumes"
-            onPress={() => router.push('/history')}
-          />
-          <View
-            className="h-px ml-16"
-            style={{ backgroundColor: slate[50] }}
-          />
-          <Row
-            icon="briefcase-outline"
-            label="Recommended Jobs"
-            onPress={() => router.push('/recommended-jobs' as any)}
-          />
-        </View>
-      </View>
-
-      <View className="mb-4">
-        <Text
-          className="text-[11px] font-bold tracking-widest mb-2"
+          className={`${uiPatterns.sectionEyebrow} mb-2`}
           style={{ color: slate[400] }}
         >
           THEME
         </Text>
         <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+          className={uiPatterns.sectionCard}
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100] },
+            platformStyles.shadowCardSubtle,
+          ]}
         >
           <Row
             icon="sunny-outline"
@@ -369,8 +354,8 @@ export default function ProfileScreen() {
         className="flex-row items-center justify-center gap-2 py-3 mt-0.5"
         onPress={async () => {
           await signOut(auth);
-          router.replace("/login");
-        }}        
+          router.replace('/login');
+        }}
         activeOpacity={0.8}
       >
         <Ionicons name="log-out-outline" size={20} color="#DC2626" />

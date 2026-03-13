@@ -1,0 +1,17 @@
+export const uiPatterns = {
+  statCard: 'flex-1 rounded-2xl p-4',
+  surfaceCard: 'rounded-2xl p-4',
+  surfaceCardSpacious: 'rounded-2xl p-5',
+  listCard: 'rounded-2xl p-4 mb-3',
+  expandableCard: 'rounded-2xl mb-3 overflow-hidden',
+  nestedSurface: 'rounded-xl p-3',
+  badge: 'px-3 py-2 rounded-xl items-center justify-center',
+  iconTile: 'w-10 h-10 rounded-xl items-center justify-center',
+  sectionCard: 'rounded-2xl border overflow-hidden',
+  sectionEyebrow: 'text-[11px] font-bold tracking-widest',
+  formInput: 'rounded-2xl px-4 py-4',
+  modalCard: 'rounded-2xl p-5',
+  ctaButton: 'mt-6 px-5 py-4 rounded-2xl items-center justify-center',
+  ctaButtonInline: 'py-4 rounded-2xl items-center justify-center min-h-[52px]',
+  secondaryButton: 'py-4 rounded-2xl items-center justify-center',
+} as const;
