@@ -1,12 +1,21 @@
 """Resume analysis service built on Gemini."""
 
 import json
+import os
+from typing import Any
 
 from google.genai import types
 
 
 class ModelOutputError(Exception):
     """Raised when model output cannot be parsed into valid JSON."""
+
+
+DEFAULT_MODEL_CANDIDATES = [
+    "gemini-2.5-flash",
+    "gemini-2-flash",
+    "gemini-2-flash-lite",
+]
 
 
 def strip_fences(text):
@@ -16,9 +25,259 @@ def strip_fences(text):
     return cleaned
 
 
+def extract_json_payload(text):
+    cleaned = strip_fences(text)
+    if not cleaned:
+        return ""
+
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        return cleaned[start : end + 1]
+    return cleaned
+
+
+def _string_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item).strip() for item in value if str(item).strip()]
+
+
+def _nullable_string(value: Any):
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _normalize_date(value: Any):
+    if not isinstance(value, dict):
+        return {"year": None, "month": None, "source": None}
+    year = value.get("year")
+    month = value.get("month")
+    return {
+        "year": year if isinstance(year, (int, float)) else None,
+        "month": month if isinstance(month, (int, float)) else None,
+        "source": _nullable_string(value.get("source")),
+    }
+
+
+def coerce_analysis_payload(payload: Any):
+    if not isinstance(payload, dict):
+        payload = {}
+
+    parsed_resume = payload.get("parsed_resume")
+    if not isinstance(parsed_resume, dict):
+        parsed_resume = {}
+
+    contact = parsed_resume.get("contact")
+    if not isinstance(contact, dict):
+        contact = {}
+
+    def normalize_experience_item(item: Any):
+        if not isinstance(item, dict):
+            item = {}
+        return {
+            "title": _nullable_string(item.get("title")),
+            "org": _nullable_string(item.get("org")),
+            "location": _nullable_string(item.get("location")),
+            "start_date": _normalize_date(item.get("start_date")),
+            "end_date": _normalize_date(item.get("end_date")),
+            "is_current": item.get("is_current") if isinstance(item.get("is_current"), bool) else None,
+            "bullets": _string_list(item.get("bullets")),
+            "raw_text": _nullable_string(item.get("raw_text")),
+        }
+
+    def normalize_education_item(item: Any):
+        if not isinstance(item, dict):
+            item = {}
+        return {
+            "school": _nullable_string(item.get("school")),
+            "degree": _nullable_string(item.get("degree")),
+            "field": _nullable_string(item.get("field")),
+            "location": _nullable_string(item.get("location")),
+            "start_date": _normalize_date(item.get("start_date")),
+            "end_date": _normalize_date(item.get("end_date")),
+            "gpa": _nullable_string(item.get("gpa")),
+            "details": _string_list(item.get("details")),
+        }
+
+    def normalize_project_item(item: Any):
+        if not isinstance(item, dict):
+            item = {}
+        return {
+            "name": _nullable_string(item.get("name")),
+            "links": _string_list(item.get("links")),
+            "bullets": _string_list(item.get("bullets")),
+            "tech": _string_list(item.get("tech")),
+            "raw_text": _nullable_string(item.get("raw_text")),
+        }
+
+    def normalize_skill_item(item: Any):
+        if not isinstance(item, dict):
+            item = {}
+        return {
+            "category": _nullable_string(item.get("category")),
+            "skills": _string_list(item.get("skills")),
+        }
+
+    layout_hints = parsed_resume.get("layout_hints")
+    if not isinstance(layout_hints, dict):
+        layout_hints = {}
+
+    meta = parsed_resume.get("meta")
+    if not isinstance(meta, dict):
+        meta = {}
+
+    def normalize_score(value: Any):
+        if isinstance(value, (int, float)):
+            return max(0, min(100, int(round(value))))
+        return 0
+
+    parse_confidence = meta.get("parse_confidence")
+    if not isinstance(parse_confidence, (int, float)):
+        parse_confidence = 0.0
+
+    return {
+        "score": normalize_score(payload.get("score")),
+        "ats_score": normalize_score(payload.get("ats_score")),
+        "overall": _nullable_string(payload.get("overall")) or "",
+        "strengths": _string_list(payload.get("strengths")),
+        "weaknesses": _string_list(payload.get("weaknesses")),
+        "improvements": _string_list(payload.get("improvements")),
+        "rewrite_example": _nullable_string(payload.get("rewrite_example")) or "",
+        "target_roles": _string_list(payload.get("target_roles")),
+        "role_domain": _nullable_string(payload.get("role_domain")) or "",
+        "role_keywords": _string_list(payload.get("role_keywords")),
+        "parsed_resume": {
+            "contact": {
+                "name": _nullable_string(contact.get("name")),
+                "email": _nullable_string(contact.get("email")),
+                "phone": _nullable_string(contact.get("phone")),
+                "location": _nullable_string(contact.get("location")),
+                "links": _string_list(contact.get("links")),
+            },
+            "summary": _nullable_string(parsed_resume.get("summary")),
+            "experience": [
+                normalize_experience_item(item)
+                for item in parsed_resume.get("experience", [])
+                if isinstance(parsed_resume.get("experience", []), list)
+            ],
+            "education": [
+                normalize_education_item(item)
+                for item in parsed_resume.get("education", [])
+                if isinstance(parsed_resume.get("education", []), list)
+            ],
+            "projects": [
+                normalize_project_item(item)
+                for item in parsed_resume.get("projects", [])
+                if isinstance(parsed_resume.get("projects", []), list)
+            ],
+            "skills": [
+                normalize_skill_item(item)
+                for item in parsed_resume.get("skills", [])
+                if isinstance(parsed_resume.get("skills", []), list)
+            ],
+            "certifications": _string_list(parsed_resume.get("certifications")),
+            "other": _string_list(parsed_resume.get("other")),
+            "layout_hints": {
+                "likely_two_column": str(layout_hints.get("likely_two_column") or "unknown"),
+                "tables_or_textboxes_suspected": str(
+                    layout_hints.get("tables_or_textboxes_suspected") or "unknown"
+                ),
+                "scanned_or_image_pdf": str(
+                    layout_hints.get("scanned_or_image_pdf") or "unknown"
+                ),
+            },
+            "meta": {
+                "parse_confidence": max(0.0, min(1.0, float(parse_confidence))),
+                "warnings": _string_list(meta.get("warnings")),
+            },
+        },
+    }
+
+
+def build_unreadable_fallback(warning: str = "Model output could not be parsed reliably."):
+    return coerce_analysis_payload(
+        {
+            "score": 0,
+            "ats_score": 0,
+            "overall": "The resume could not be analyzed reliably from this upload. Try a clearer file or a PDF export if available.",
+            "strengths": [],
+            "weaknesses": ["Analysis confidence is low for this upload."],
+            "improvements": [
+                "Upload a clearer resume file or export the document as a PDF before analyzing again."
+            ],
+            "rewrite_example": "",
+            "target_roles": [],
+            "role_domain": "",
+            "role_keywords": [],
+            "parsed_resume": {
+                "contact": {
+                    "name": None,
+                    "email": None,
+                    "phone": None,
+                    "location": None,
+                    "links": [],
+                },
+                "summary": None,
+                "experience": [],
+                "education": [],
+                "projects": [],
+                "skills": [],
+                "certifications": [],
+                "other": [],
+                "layout_hints": {
+                    "likely_two_column": "unknown",
+                    "tables_or_textboxes_suspected": "unknown",
+                    "scanned_or_image_pdf": "unknown",
+                },
+                "meta": {
+                    "parse_confidence": 0.0,
+                    "warnings": [warning],
+                },
+            },
+        }
+    )
+
+
+def _get_model_candidates():
+    configured = os.environ.get("GEMINI_MODEL_FALLBACKS", "").strip()
+    if configured:
+        candidates = [item.strip() for item in configured.split(",") if item.strip()]
+        if candidates:
+            return candidates
+    return DEFAULT_MODEL_CANDIDATES
+
+
+def is_quota_error(err: Exception):
+    message = str(err).lower()
+    return "resource_exhausted" in message or "quota exceeded" in message
+
+
+def generate_content_with_fallback(client, *, contents, config=None):
+    last_error = None
+    for model_name in _get_model_candidates():
+        try:
+            return client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config,
+            )
+        except Exception as err:
+            last_error = err
+            if not is_quota_error(err):
+                raise
+            print(f"Model quota hit for {model_name}, trying fallback.")
+            continue
+    if last_error:
+        raise last_error
+    raise RuntimeError("No Gemini models configured")
+
+
 def repair_json_with_model(client, bad_json_text):
-    repair = client.models.generate_content(
-        model="gemini-2.5-flash",
+    repair = generate_content_with_fallback(
+        client,
         contents=(
             "Convert the following into strictly valid JSON.\n"
             "Requirements:\n"
@@ -28,14 +287,22 @@ def repair_json_with_model(client, bad_json_text):
             "- Do not add markdown/code fences.\n\n"
             f"{bad_json_text}"
         ),
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0,
+        ),
     )
-    repaired_text = strip_fences(repair.text or "")
+    repaired_text = extract_json_payload(repair.text or "")
     return json.loads(repaired_text)
 
 
 def analyze_resume(client, file_bytes, mime_type):
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
+    response = generate_content_with_fallback(
+        client,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0,
+        ),
         contents=[
             types.Content(
                 role="user",
@@ -207,11 +474,11 @@ def analyze_resume(client, file_bytes, mime_type):
         ],
     )
 
-    text = strip_fences(response.text or "")
+    text = extract_json_payload(response.text or "")
     try:
-        return json.loads(text)
+        return coerce_analysis_payload(json.loads(text))
     except Exception:
         try:
-            return repair_json_with_model(client, text)
-        except Exception as err:
-            raise ModelOutputError("Invalid model output") from err
+            return coerce_analysis_payload(repair_json_with_model(client, text))
+        except Exception:
+            return build_unreadable_fallback()

@@ -60,6 +60,24 @@ async function withTimeout<T>(
   }
 }
 
+function buildAnalysisErrorMessage(status: number, data: any): string {
+  const serverMessage =
+    data && typeof data.error === 'string' ? data.error : `Request failed (${status})`;
+
+  if (status === 429) {
+    const retryAfterSeconds =
+      data && typeof data.retryAfterSeconds === 'number'
+        ? data.retryAfterSeconds
+        : null;
+    if (retryAfterSeconds != null) {
+      return `Analysis is temporarily rate-limited. Please try again in about ${retryAfterSeconds} seconds.`;
+    }
+    return 'Analysis is temporarily rate-limited. Please wait a bit and try again.';
+  }
+
+  return serverMessage;
+}
+
 function buildJobQuery(data: any): string {
   const strengths = Array.isArray(data?.strengths) ? data.strengths : [];
   const improvements = Array.isArray(data?.improvements) ? data.improvements : [];
@@ -184,9 +202,7 @@ export default function LoadingScreen() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const msg =
-          (data && typeof data.error === 'string' && data.error) ||
-          `Request failed (${response.status})`;
+        const msg = buildAnalysisErrorMessage(response.status, data);
         setError(msg);
         setLoading(false);
         return;

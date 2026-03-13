@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
@@ -13,7 +14,11 @@ from services.job_recommendations import (
 )
 from services.literacy_score import compute_literacy_score
 from services.resume_analysis import ModelOutputError, analyze_resume
-from services.resume_apply_fixes import apply_fixes_request, get_generated_pdf_response
+from services.resume_apply_fixes import apply_fixes_request
+from services.resume_styled_export import (
+    get_generated_pdf_response,
+    render_styled_draft_request,
+)
 
 # setup
 load_dotenv()
@@ -51,6 +56,32 @@ ADZUNA_COUNTRY = os.environ.get("ADZUNA_COUNTRY", "us")
 PUBLIC_BACKEND_BASE_URL = os.environ.get("PUBLIC_BACKEND_BASE_URL", "").strip()
 
 
+def _parse_retry_after_seconds(message: str) -> int | None:
+    match = re.search(r"retry in\s+([0-9]+(?:\.[0-9]+)?)s", message, flags=re.IGNORECASE)
+    if not match:
+        return None
+    try:
+        return max(1, int(round(float(match.group(1)))))
+    except Exception:
+        return None
+
+
+def _quota_error_response(err: Exception):
+    message = str(err)
+    lowered = message.lower()
+    if "resource_exhausted" not in lowered and "quota exceeded" not in lowered:
+        return None
+
+    retry_after_seconds = _parse_retry_after_seconds(message)
+    payload = {
+        "error": "Analysis quota is temporarily exhausted. Please try again shortly.",
+        "code": "quota_exhausted",
+    }
+    if retry_after_seconds is not None:
+        payload["retryAfterSeconds"] = retry_after_seconds
+    return jsonify(payload), 429
+
+
 @app.get("/")
 def health():
     return "backend alive"
@@ -76,6 +107,9 @@ def analyze():
         return jsonify({"error": "Invalid model output"}), 502
     except Exception as err:
         print("ERROR:", err)
+        quota_response = _quota_error_response(err)
+        if quota_response is not None:
+            return quota_response
         return jsonify({"error": str(err)}), 500
 
 
@@ -95,6 +129,18 @@ def apply_fixes():
 @app.get("/resume/generated/<token>.pdf")
 def get_generated_pdf(token):
     return get_generated_pdf_response(token)
+
+
+@app.post("/resume/render-styled-draft")
+def render_styled_draft():
+    try:
+        return render_styled_draft_request(
+            request=request,
+            public_backend_base_url=PUBLIC_BACKEND_BASE_URL,
+        )
+    except Exception as err:
+        print("RENDER_STYLED_DRAFT ERROR:", err)
+        return jsonify({"error": str(err)}), 500
 
 
 @app.post("/jobs/recommendations")

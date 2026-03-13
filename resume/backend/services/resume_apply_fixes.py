@@ -11,7 +11,11 @@ from pypdf import PdfReader
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-from services.resume_analysis import repair_json_with_model, strip_fences
+from services.resume_analysis import (
+    generate_content_with_fallback,
+    repair_json_with_model,
+    strip_fences,
+)
 
 GENERATED_PDF_TTL_SECONDS = 20 * 60
 GENERATED_PDF_MAX_ITEMS = 40
@@ -148,8 +152,8 @@ def apply_fixes_request(*, client, request, public_backend_base_url=""):
 
     revised_text = ""
     if original_text:
-        edit_plan = client.models.generate_content(
-            model="gemini-2.5-flash",
+        edit_plan = generate_content_with_fallback(
+            client,
             contents=(
                 "You are editing an existing resume text.\n"
                 "Task: apply requested fixes with MINIMAL edits, preserving formatting.\n"
@@ -162,6 +166,10 @@ def apply_fixes_request(*, client, request, public_backend_base_url=""):
                 "- Make at most 12 edits.\n\n"
                 f"Requested fixes:\n{changes_block}\n\n"
                 f"Original text:\n{original_text[:24000]}"
+            ),
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0,
             ),
         )
         edits_text = strip_fences(edit_plan.text or "")
@@ -178,8 +186,8 @@ def apply_fixes_request(*, client, request, public_backend_base_url=""):
         if applied_count == 0:
             revised_text = original_text
     else:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
+        response = generate_content_with_fallback(
+            client,
             contents=[
                 types.Content(
                     role="user",
@@ -198,6 +206,9 @@ def apply_fixes_request(*, client, request, public_backend_base_url=""):
                     ],
                 )
             ],
+            config=types.GenerateContentConfig(
+                temperature=0,
+            ),
         )
         revised_text = strip_fences(response.text or "")
 

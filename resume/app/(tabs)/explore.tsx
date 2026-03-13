@@ -1,5 +1,6 @@
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { fetchResumes } from '@/utils/resumeUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
@@ -161,7 +162,7 @@ export default function ProfileScreen() {
 
     return (
       <Container
-        className="flex-row items-center justify-between py-3.5 px-4"
+        className="flex-row items-center justify-between py-4 px-4"
         style={{ backgroundColor: colors.card }}
         onPress={toggle ? undefined : onPress}
         disabled={toggle ? true : !onPress}
@@ -169,7 +170,7 @@ export default function ProfileScreen() {
       >
         <View className="flex-row items-center gap-3">
           <View
-            className="w-9 h-9 rounded-[10px] items-center justify-center"
+            className={uiPatterns.iconTile}
             style={{ backgroundColor: slate[100] }}
           >
             <Ionicons name={icon} size={18} color={slate[600]} />
@@ -214,14 +215,18 @@ export default function ProfileScreen() {
           className="text-sm mt-2 leading-5"
           style={{ color: slate[500] }}
         >
-          Manage your account, review saved activity, and keep your resume workflow moving.
+          Manage your account details and app preferences.
         </Text>
       </View>
 
       <View
-        className="rounded-3xl p-4 mb-4"
+        className={`${uiPatterns.surfaceCardSpacious} mb-4`}
         style={[
-          { backgroundColor: colors.indigo[50] },
+          {
+            backgroundColor: colors.indigo[50],
+            borderColor: colors.indigo[100] ?? slate[100],
+            borderWidth: 1,
+          },
           platformStyles.shadowCardSubtle,
         ]}
       >
@@ -267,7 +272,7 @@ export default function ProfileScreen() {
 
       <View className="flex-row gap-3 mb-4">
         <View
-          className="flex-1 rounded-2xl p-3.5"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
@@ -284,7 +289,7 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <View
-          className="flex-1 rounded-2xl p-3.5"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
@@ -304,14 +309,17 @@ export default function ProfileScreen() {
 
       <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-2"
+          className={`${uiPatterns.sectionEyebrow} mb-2`}
           style={{ color: slate[400] }}
         >
           ACCOUNT
         </Text>
         <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+          className={uiPatterns.sectionCard}
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100] },
+            platformStyles.shadowCardSubtle,
+          ]}
         >
           <Row icon="person-outline" label="Personal Info" onPress={() => router.push('/profile')} />
         </View>
@@ -319,42 +327,17 @@ export default function ProfileScreen() {
 
       <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-2"
-          style={{ color: slate[400] }}
-        >
-          ACTIVITY
-        </Text>
-        <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
-        >
-          <Row
-            icon="document-text-outline"
-            label="My Resumes"
-            onPress={() => router.push('/history')}
-          />
-          <View
-            className="h-px ml-16"
-            style={{ backgroundColor: slate[50] }}
-          />
-          <Row
-            icon="briefcase-outline"
-            label="Recommended Jobs"
-            onPress={() => router.push('/recommended-jobs')}
-          />
-        </View>
-      </View>
-
-      <View className="mb-4">
-        <Text
-          className="text-[11px] font-bold tracking-widest mb-2"
+          className={`${uiPatterns.sectionEyebrow} mb-2`}
           style={{ color: slate[400] }}
         >
           THEME
         </Text>
         <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
+          className={uiPatterns.sectionCard}
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100] },
+            platformStyles.shadowCardSubtle,
+          ]}
         >
           <Row
             icon="sunny-outline"
