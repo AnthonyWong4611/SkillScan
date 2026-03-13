@@ -93,8 +93,8 @@ function DashboardView({
   const priorityActions = buildPriorityActions(weaknesses, improvements);
   const fixesCount = improvements.length + weaknesses.length;
   const atsPercent =
-    data.ats_score != null
-      ? Math.min(100, Math.max(0, Number(data.ats_score)))
+    data.literacy_score != null
+      ? Math.min(100, Math.max(0, Number(data.literacy_score)))
       : Math.min(100, Math.max(0, (score ?? displayScore) + 13));
 
   return (

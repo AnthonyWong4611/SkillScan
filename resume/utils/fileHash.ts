@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 
 const SHA256_K = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1,
@@ -158,7 +158,29 @@ async function readBytesFromWeb(uri: string, file: File | null) {
   return arrayBufferToUint8Array(buffer);
 }
 
+async function readBytesWithFetch(uri: string) {
+  const response = await fetch(uri);
+  const buffer = await response.arrayBuffer();
+  return arrayBufferToUint8Array(buffer);
+}
+
 async function readBytesFromNative(uri: string) {
+  try {
+    return await readBytesWithFetch(uri);
+  } catch (fetchError) {
+    const blobUtilModuleAvailable = Boolean(
+      NativeModules && 'ReactNativeBlobUtil' in NativeModules,
+    );
+
+    if (!blobUtilModuleAvailable) {
+      throw new Error(
+        `Unable to read local file for hashing in this runtime: ${
+          fetchError instanceof Error ? fetchError.message : 'unknown error'
+        }`,
+      );
+    }
+  }
+
   const module = await import('react-native-blob-util');
   const blobUtil = module.default;
   const base64 = await blobUtil.fs.readFile(normalizePath(uri), 'base64');

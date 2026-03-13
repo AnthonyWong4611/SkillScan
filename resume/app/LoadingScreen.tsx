@@ -221,7 +221,7 @@ export default function LoadingScreen() {
             body: formData,
           },
         ),
-        60000,
+        90000,
         'Resume analysis request',
       );
 
@@ -253,7 +253,7 @@ export default function LoadingScreen() {
               }),
             },
           ),
-          20000,
+          40000,
           'Job recommendations request',
         );
 
