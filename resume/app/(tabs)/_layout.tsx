@@ -16,7 +16,7 @@ export default function TabLayout() {
         tabBarShowLabel: false,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Resume' }} />
+      <Tabs.Screen name="index" options={{ title: 'Activity' }} />
       <Tabs.Screen name="upload" options={{ title: 'Scan' }} />
       <Tabs.Screen name="explore" options={{ title: 'Profile' }} />
     </Tabs>

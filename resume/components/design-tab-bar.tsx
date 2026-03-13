@@ -2,16 +2,9 @@ import { platformStyles } from '@/constants/platform-styles';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, Alert } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { router } from "expo-router";
-
-import {
-  pickDocument,
-  pickFromLibrary,
-  takePhoto,
-} from '@/hooks/use-file-picker';
 
 const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   index: 'document-text',
@@ -20,7 +13,7 @@ const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 const TAB_LABELS: Record<string, string> = {
-  index: 'Resume',
+  index: 'Activity',
   upload: 'Scan',
   explore: 'Profile',
 };
@@ -50,62 +43,6 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
     `Z`,
   ].join(' ');
 
-
-  const handlePickFromLibrary = async () => {
-    const file = await pickFromLibrary();
-    if (!file) return;
-
-    router.push({
-      pathname: "/LoadingScreen",
-      params: {
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType,
-      },
-    });
-  };
-
-  const handleTakePhoto = async () => {
-    const file = await takePhoto();
-    if (!file) return;
-
-    router.push({
-      pathname: "/LoadingScreen",
-      params: {
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType,
-      },
-    });
-  };
-
-  const handlePickDocument = async () => {
-    const file = await pickDocument();
-    if (!file) return;
-
-    router.push({
-      pathname: "/LoadingScreen",
-      params: {
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType,
-      },
-    });
-  };
-
-  const openUploadChooser = () => {
-    Alert.alert(
-      "Upload Resume",
-      "Choose how to upload",
-      [
-        { text: "Camera", onPress: handleTakePhoto },
-        { text: "Photo Library", onPress: handlePickFromLibrary },
-        { text: "Upload File", onPress: handlePickDocument },
-        { text: "Cancel", style: "cancel" }
-      ]
-    );
-  };
-
   return (
     <View
       className="flex-row items-end justify-around px-12"
@@ -132,13 +69,6 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
         const label = TAB_LABELS[route.name] ?? route.name;
 
         const onPress = () => {
-
-          // NEW behavior for center scan button
-          if (route.name === 'upload') {
-            router.push("/upload");
-            return;
-          }
-
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
@@ -183,7 +113,7 @@ export function DesignTabBar({ state, descriptors, navigation }: BottomTabBarPro
             activeOpacity={0.7}
           >
             <View
-              className="p-2 rounded-xl mb-1"
+              className="p-2 rounded-full mb-1"
               style={isFocused && indigo50 ? { backgroundColor: indigo50 } : undefined}
             >
               <Ionicons name={iconName} size={24} color={color} />

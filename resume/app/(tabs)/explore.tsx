@@ -1,10 +1,12 @@
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { fetchResumes } from '@/utils/resumeUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect , useRouter } from 'expo-router';
 import { doc, getDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
-import { useEffect, useState, useRef } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View, Animated, Pressable} from 'react-native';
 import { useTheme } from '@/contexts/ThemeProvider';
 
@@ -13,35 +15,55 @@ export default function ProfileScreen() {
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(false);
+  const [resumeCount, setResumeCount] = useState(0);
+  const [matchedResumeCount, setMatchedResumeCount] = useState(0);
 
   const { theme, toggleTheme, colors } = useTheme();
   const slate = colors.slate ?? {};
   const router = useRouter();
 
+  const loadProfile = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    setUser(currentUser);
 
-  useEffect(() => {
-    const u = auth.currentUser;
-    setUser(u);
-    if (!u) {
+    if (!currentUser) {
       setLoading(false);
       return;
     }
-    (async () => {
-      try {
-        const snap = await getDoc(doc(db, 'users', u.uid));
-        if (snap.exists()) {
-          const d = snap.data();
-          setUsername(d.username ?? '');
-          setDisplayName(d.displayName ?? d.username ?? 'User');
-        } else {
-          setDisplayName(u.displayName ?? u.email ?? 'User');
-        }
-      } finally {
-        setLoading(false);
+
+    try {
+      const snap = await getDoc(doc(db, 'users', currentUser.uid));
+      const resumes = await fetchResumes(currentUser.uid);
+      if (snap.exists()) {
+        const d = snap.data();
+        setUsername(d.username ?? '');
+        setDisplayName(d.displayName ?? d.username ?? 'User');
+      } else {
+        setUsername('');
+        setDisplayName(currentUser.displayName ?? currentUser.email ?? 'User');
       }
-    })();
+      setResumeCount(resumes.length);
+      setMatchedResumeCount(
+        resumes.filter(
+          (resume) =>
+            Array.isArray(resume.jobRecommendations) &&
+            resume.jobRecommendations.length > 0
+        ).length
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadProfile();
+    }, [loadProfile])
+  );
 
   if (!loading && !user) {
     return <Redirect href="../login" />;
@@ -174,64 +196,113 @@ export default function ProfileScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 56,
-        paddingBottom: 120,
+        paddingTop: 64,
+        paddingBottom: 28,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View className="items-center mb-8">
-        <View
-          className="w-24 h-24 rounded-full items-center justify-center mb-4"
-          style={[
-            {
-              backgroundColor: slate[100] ?? '#E2E8F0',
-              borderWidth: 4,
-              borderColor: colors.background,
-            },
-            platformStyles.shadowCard,
-          ]}
-        >
-          <Text
-            className="text-4xl font-bold"
-            style={{ color: slate[600] ?? '#475569' }}
-          >
-            {(displayName || username || 'U').charAt(0).toUpperCase()}
-          </Text>
-        </View>
+      <View className="mb-4">
         <Text
-          className="text-2xl font-bold tracking-tight"
+          className="text-3xl font-bold tracking-tight"
           style={{ color: colors.text }}
         >
-          {displayName || username || 'User'}
+          Profile
         </Text>
         <Text
-          className="text-sm mt-1"
+          className="text-sm mt-2 leading-5"
           style={{ color: slate[500] }}
         >
-          {username ? `@${username}` : 'SkillScan user'}
+          Manage your account, review saved activity, and keep your resume workflow moving.
         </Text>
-        <View className="mt-3">
+      </View>
+
+      <View
+        className="rounded-3xl p-4 mb-4"
+        style={[
+          { backgroundColor: colors.indigo[50] },
+          platformStyles.shadowCardSubtle,
+        ]}
+      >
+        <View className="flex-row items-center">
           <View
-            className="px-3 py-1.5 rounded-[20px]"
-            style={{
-              backgroundColor: (colors as any).indigo[50],
-            }}
+            className="w-20 h-20 rounded-full items-center justify-center mr-4 border-4 border-white"
+            style={[
+              { backgroundColor: slate[100] ?? '#E2E8F0' },
+              platformStyles.shadowCardSubtle,
+            ]}
           >
             <Text
-              className="text-xs font-semibold"
-              style={{
-                color: (colors as any).indigo[600],
-              }}
+              className="text-3xl font-bold"
+              style={{ color: slate[600] ?? '#475569' }}
             >
-              Pro Plan
+              {(displayName || username || 'U').charAt(0).toUpperCase()}
+            </Text>
+          </View>
+
+          <View className="flex-1">
+            <Text
+              className="text-2xl font-bold tracking-tight"
+              style={{ color: colors.text }}
+              numberOfLines={1}
+            >
+              {displayName || username || 'User'}
+            </Text>
+            <Text
+              className="text-sm mt-1"
+              style={{ color: slate[500] }}
+            >
+              {username ? `@${username}` : 'SkillScan user'}
+            </Text>
+            <Text
+              className="text-[11px] font-semibold tracking-widest mt-2"
+              style={{ color: slate[500] }}
+            >
+              ACCOUNT SUMMARY
             </Text>
           </View>
         </View>
       </View>
 
-      <View className="mb-6">
+      <View className="flex-row gap-3 mb-4">
+        <View
+          className="flex-1 rounded-2xl p-3.5"
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
+            platformStyles.shadowCardSubtle,
+          ]}
+        >
+          <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
+            Scanned Resumes
+          </Text>
+          <Text
+            className="text-2xl font-bold mt-2"
+            style={{ color: colors.text }}
+          >
+            {resumeCount}
+          </Text>
+        </View>
+        <View
+          className="flex-1 rounded-2xl p-3.5"
+          style={[
+            { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
+            platformStyles.shadowCardSubtle,
+          ]}
+        >
+          <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
+            Job Match Sets
+          </Text>
+          <Text
+            className="text-2xl font-bold mt-2"
+            style={{ color: colors.text }}
+          >
+            {matchedResumeCount}
+          </Text>
+        </View>
+      </View>
+
+      <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-3"
+          className="text-[11px] font-bold tracking-widest mb-2"
           style={{ color: slate[400] }}
         >
           ACCOUNT
@@ -241,17 +312,12 @@ export default function ProfileScreen() {
           style={{ backgroundColor: colors.card, borderColor: slate[100] }}
         >
           <Row icon="person-outline" label="Personal Info" onPress={() => router.push("/profile")} />
-          <View
-            className="h-px ml-16"
-            style={{ backgroundColor: slate[50] }}
-          />
-          <Row icon="briefcase-outline" label="Career Goals" onPress={() => {}} />
         </View>
       </View>
 
-      <View className="mb-6">
+      <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-3"
+          className="text-[11px] font-bold tracking-widest mb-2"
           style={{ color: slate[400] }}
         >
           ACTIVITY
@@ -262,40 +328,24 @@ export default function ProfileScreen() {
         >
           <Row
             icon="document-text-outline"
-            label="Resume History"
+            label="My Resumes"
             onPress={() => router.push('/history')}
           />
-        </View>
-      </View>
-
-      <View className="mb-6">
-        <Text
-          className="text-[11px] font-bold tracking-widest mb-3"
-          style={{ color: slate[400] }}
-        >
-          SETTINGS
-        </Text>
-        <View
-          className="rounded-2xl border overflow-hidden"
-          style={{ backgroundColor: colors.card, borderColor: slate[100] }}
-        >
-          <Row icon="notifications-outline" label="Notifications"
-            toggle={{
-              value: isNotificationsEnabled,
-              onChange: setIsNotificationsEnabled,
-            }} />
           <View
             className="h-px ml-16"
             style={{ backgroundColor: slate[50] }}
           />
-          <Row icon="shield-checkmark-outline" label="Privacy & Data" onPress={() => {}} />
+          <Row
+            icon="briefcase-outline"
+            label="Recommended Jobs"
+            onPress={() => router.push('/recommended-jobs' as any)}
+          />
         </View>
       </View>
 
-
-      <View className="mb-6">
+      <View className="mb-4">
         <Text
-          className="text-[11px] font-bold tracking-widest mb-3"
+          className="text-[11px] font-bold tracking-widest mb-2"
           style={{ color: slate[400] }}
         >
           THEME
@@ -315,11 +365,8 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-        
-
-
       <TouchableOpacity
-        className="flex-row items-center justify-center gap-2 py-4 mt-2"
+        className="flex-row items-center justify-center gap-2 py-3 mt-0.5"
         onPress={async () => {
           await signOut(auth);
           router.replace("/login");
@@ -329,8 +376,6 @@ export default function ProfileScreen() {
         <Ionicons name="log-out-outline" size={20} color="#DC2626" />
         <Text className="text-sm font-semibold text-red-600">Sign Out</Text>
       </TouchableOpacity>
-
-      <View className="h-8" />
     </ScrollView>
   );
 }
