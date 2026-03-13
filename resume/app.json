@@ -48,6 +48,12 @@
           }
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow access to your photos to upload resumes."
+        }
+      ],
       "expo-web-browser"
     ],
     "experiments": {
