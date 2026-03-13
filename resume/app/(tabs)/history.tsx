@@ -1,5 +1,6 @@
 import { auth } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { useTheme } from '@/contexts/ThemeProvider';
 import type { Resume } from '@/types/resume';
 import { fetchResumes } from '@/utils/resumeUtils';
@@ -145,7 +146,7 @@ export default function HistoryScreen() {
           Once you analyze a resume, it will show up here with its score and feedback.
         </Text>
         <TouchableOpacity
-          className="mt-6 px-5 py-3 rounded-xl"
+          className={uiPatterns.ctaButton}
           style={[{ backgroundColor: colors.tint }, platformStyles.shadowCardTint]}
           onPress={() => router.push('/(tabs)/upload')}
           activeOpacity={0.85}
@@ -162,7 +163,7 @@ export default function HistoryScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 18,
+        paddingTop: 64,
         paddingBottom: 28,
       }}
       showsVerticalScrollIndicator={false}
@@ -184,7 +185,7 @@ export default function HistoryScreen() {
 
       <View className="flex-row gap-3 mb-5">
         <View
-          className="flex-1 rounded-2xl p-4"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
@@ -201,7 +202,7 @@ export default function HistoryScreen() {
           </Text>
         </View>
         <View
-          className="flex-1 rounded-2xl p-4"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
@@ -220,14 +221,18 @@ export default function HistoryScreen() {
       </View>
 
       <View
-        className="rounded-3xl p-4 mb-5"
+        className={`${uiPatterns.surfaceCardSpacious} mb-5`}
         style={[
-          { backgroundColor: colors.indigo[50] },
-          platformStyles.shadowCard,
+          {
+            backgroundColor: colors.indigo[50],
+            borderColor: colors.indigo[100] ?? slate[100],
+            borderWidth: 1,
+          },
+          platformStyles.shadowCardSubtle,
         ]}
       >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 pr-4">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1 pr-2">
             <Text
               className="text-xs font-semibold tracking-widest"
               style={{ color: colors.indigo[600] }}
@@ -246,14 +251,14 @@ export default function HistoryScreen() {
             </Text>
           </View>
           <View
-            className="px-4 py-3 rounded-2xl items-center"
+            className={`${uiPatterns.badge} min-w-[84px]`}
             style={{ backgroundColor: colors.card }}
           >
             <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
               Score
             </Text>
             <Text
-              className="text-2xl font-bold mt-1"
+              className="text-xl font-bold mt-1"
               style={{ color: colors.text }}
             >
               {resumes[0]?.score ?? '—'}
@@ -264,7 +269,7 @@ export default function HistoryScreen() {
 
       <View className="mb-2">
         <Text
-          className="text-[11px] font-bold tracking-widest"
+          className={uiPatterns.sectionEyebrow}
           style={{ color: slate[400] }}
         >
           SAVED ANALYSES
@@ -277,10 +282,10 @@ export default function HistoryScreen() {
         return (
           <TouchableOpacity
             key={resume.id}
-            className="rounded-3xl p-4 mb-3"
+            className={uiPatterns.listCard}
             style={[
               { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
-              platformStyles.shadowFileCard,
+              platformStyles.shadowCardSubtle,
             ]}
             onPress={() =>
               router.push({
@@ -293,7 +298,7 @@ export default function HistoryScreen() {
             <View className="flex-row items-start justify-between gap-3">
               <View className="flex-1">
                 <Text
-                  className="text-base font-semibold"
+                  className="text-[15px] font-semibold"
                   style={{ color: colors.text }}
                   numberOfLines={1}
                 >
@@ -305,7 +310,7 @@ export default function HistoryScreen() {
               </View>
 
               <View
-                className="px-3 py-2 rounded-2xl items-center min-w-[74px]"
+                className={`${uiPatterns.badge} min-w-[88px]`}
                 style={{ backgroundColor: scoreTone.background }}
               >
                 <Text
@@ -323,10 +328,10 @@ export default function HistoryScreen() {
               </View>
             </View>
 
-            <View className="flex-row items-center justify-between mt-3">
+            <View className="flex-row items-center justify-between mt-3 pt-3 border-t" style={{ borderColor: slate[100] }}>
               <View className="flex-row items-center">
                 <View
-                  className="w-9 h-9 rounded-xl items-center justify-center mr-3"
+                  className={`${uiPatterns.iconTile} mr-3`}
                   style={{ backgroundColor: slate[100] }}
                 >
                   <Ionicons name="sparkles-outline" size={18} color={slate[600]} />

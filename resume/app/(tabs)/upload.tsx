@@ -5,6 +5,7 @@ import {
 } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { Platform,
   ActivityIndicator,
   Alert,
@@ -330,7 +331,7 @@ export default function UploadScreen() {
         </View>
       ) : (
         <View
-          className="rounded-[20px] p-4"
+          className={uiPatterns.surfaceCard}
           style={[
             {
               backgroundColor: colors.card,
@@ -422,7 +423,7 @@ export default function UploadScreen() {
             </Text>
           </View>
           <TouchableOpacity
-            className="py-4 rounded-xl items-center justify-center min-h-[52px]"
+            className={uiPatterns.ctaButtonInline}
             style={{ backgroundColor: tint }}
             onPress={handleAnalyze}
             disabled={submitting}

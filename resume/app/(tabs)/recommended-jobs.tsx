@@ -1,5 +1,6 @@
 import { auth } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { useTheme } from '@/contexts/ThemeProvider';
 import type { JobRecommendation } from '@/types/jobs';
 import type { Resume } from '@/types/resume';
@@ -159,7 +160,7 @@ export default function RecommendedJobsScreen() {
           Analyze a resume first to save role recommendations tied to that upload.
         </Text>
         <TouchableOpacity
-          className="mt-6 px-5 py-3 rounded-xl"
+          className={uiPatterns.ctaButton}
           style={[{ backgroundColor: colors.tint }, platformStyles.shadowCardTint]}
           onPress={() => router.push('/(tabs)/upload')}
           activeOpacity={0.85}
@@ -176,20 +177,20 @@ export default function RecommendedJobsScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingHorizontal: 24,
-        paddingTop: 18,
+        paddingTop: 64,
         paddingBottom: 28,
       }}
       showsVerticalScrollIndicator={false}
     >
       <View className="mb-5">
         <Text
-          className="text-3xl font-bold tracking-tight text-center"
+          className="text-3xl font-bold tracking-tight"
           style={{ color: colors.text }}
         >
           Recommended Jobs
         </Text>
         <Text
-          className="text-sm mt-2 leading-5 text-center"
+          className="text-sm mt-2 leading-5"
           style={{ color: slate[500] }}
         >
           Browse saved job matches from your past resume analyses and jump back into the related feedback.
@@ -198,34 +199,34 @@ export default function RecommendedJobsScreen() {
 
       <View className="flex-row gap-3 mb-5">
         <View
-          className="flex-1 rounded-2xl p-4"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
           ]}
         >
-          <Text className="text-xs font-semibold text-center" style={{ color: slate[500] }}>
+          <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
             Matched Resumes
           </Text>
           <Text
-            className="text-2xl font-bold mt-2 text-center"
+            className="text-2xl font-bold mt-2"
             style={{ color: colors.text }}
           >
             {stats.resumesWithMatches}
           </Text>
         </View>
         <View
-          className="flex-1 rounded-2xl p-4"
+          className={uiPatterns.statCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
           ]}
         >
-          <Text className="text-xs font-semibold text-center" style={{ color: slate[500] }}>
+          <Text className="text-xs font-semibold" style={{ color: slate[500] }}>
             Recent Focus
           </Text>
           <Text
-            className="text-base font-bold mt-2 text-center"
+            className="text-base font-bold mt-2"
             style={{ color: colors.text }}
             numberOfLines={2}
           >
@@ -236,14 +237,18 @@ export default function RecommendedJobsScreen() {
 
       {stats.latestGroup ? (
         <View
-          className="rounded-3xl p-4 mb-5"
+          className={`${uiPatterns.surfaceCardSpacious} mb-5`}
           style={[
-            { backgroundColor: colors.indigo[50] },
+            {
+              backgroundColor: colors.indigo[50],
+              borderColor: colors.indigo[100] ?? slate[100],
+              borderWidth: 1,
+            },
             platformStyles.shadowCardSubtle,
           ]}
         >
-          <View className="flex-row items-center justify-between">
-            <View className="flex-1 pr-4">
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 pr-2">
               <Text
                 className="text-xs font-semibold tracking-widest"
                 style={{ color: colors.indigo[600] }}
@@ -262,7 +267,7 @@ export default function RecommendedJobsScreen() {
               </Text>
             </View>
             <View
-              className="px-4 py-3 rounded-2xl max-w-[132px] items-center justify-center"
+              className={`${uiPatterns.badge} max-w-[140px]`}
               style={{ backgroundColor: colors.card }}
             >
               <Text className="text-xs font-semibold text-center" style={{ color: slate[500] }}>
@@ -282,7 +287,7 @@ export default function RecommendedJobsScreen() {
 
       <View className="mb-2">
         <Text
-          className="text-[11px] font-bold tracking-widest text-center"
+          className={uiPatterns.sectionEyebrow}
           style={{ color: slate[400] }}
         >
           SAVED MATCHES
@@ -292,16 +297,16 @@ export default function RecommendedJobsScreen() {
       {groups.map((group) => (
         <View
           key={group.resumeId || `${group.fileName}-${group.jobs.length}`}
-          className="rounded-3xl p-4 mb-3"
+          className={uiPatterns.listCard}
           style={[
             { backgroundColor: colors.card, borderColor: slate[100], borderWidth: 1 },
             platformStyles.shadowCardSubtle,
           ]}
         >
-          <View className="flex-row items-start justify-between">
-            <View className="flex-1 pr-4">
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1 pr-2">
               <Text
-                className="text-base font-semibold"
+                className="text-[15px] font-semibold"
                 style={{ color: colors.text }}
                 numberOfLines={1}
               >
@@ -313,7 +318,7 @@ export default function RecommendedJobsScreen() {
             </View>
 
             <View
-              className="px-3 py-2 rounded-2xl items-center justify-center max-w-[136px]"
+              className={`${uiPatterns.badge} max-w-[140px]`}
               style={{ backgroundColor: colors.indigo[50] }}
             >
               <Text
@@ -336,7 +341,7 @@ export default function RecommendedJobsScreen() {
             {group.jobs.slice(0, 4).map((job) => (
               <TouchableOpacity
                 key={`${group.resumeId}-${job.id}`}
-                className="flex-row items-center rounded-2xl p-3 mb-2"
+                className={`flex-row items-center ${uiPatterns.nestedSurface} mb-2`}
                 style={{ backgroundColor: colors.background }}
                 onPress={() => {
                   void openExternalUrl(job.applyUrl);
@@ -344,7 +349,7 @@ export default function RecommendedJobsScreen() {
                 activeOpacity={0.85}
               >
                 <View
-                  className="w-10 h-10 rounded-xl mr-3 items-center justify-center"
+                  className={`${uiPatterns.iconTile} mr-3`}
                   style={{ backgroundColor: slate[100] }}
                 >
                   <Ionicons name="briefcase-outline" size={18} color={slate[600]} />

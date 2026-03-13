@@ -6,6 +6,7 @@ import {
   LAST_FEEDBACK_STORAGE_KEY,
 } from '@/constants/api';
 import { platformStyles } from '@/constants/platform-styles';
+import { uiPatterns } from '@/constants/ui-patterns';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { FeedbackData, PriorityAction } from '@/types/feedback';
@@ -79,7 +80,7 @@ function ActionCard({
 
   return (
     <View
-      className="rounded-2xl mb-3"
+      className={uiPatterns.expandableCard}
       style={[
         {
           backgroundColor: cardBg,
@@ -91,7 +92,7 @@ function ActionCard({
     >
       <View className="flex-row items-center p-4">
         <View
-          className="w-10 h-10 rounded-xl items-center justify-center mr-3"
+          className={`${uiPatterns.iconTile} mr-3`}
           style={{ backgroundColor: iconBg }}
         >
           <Ionicons name={iconName as any} size={20} color="#1a1a1a" />
@@ -115,7 +116,7 @@ function ActionCard({
             {item.detail}
           </Text>
           <TouchableOpacity
-            className="flex-row items-center mt-3 px-3 py-2 rounded-lg"
+            className={`flex-row items-center mt-3 ${uiPatterns.nestedSurface}`}
             style={{
               backgroundColor: checked || applied ? '#16A34A' : surfaceBg,
               borderWidth: 1,
@@ -530,7 +531,7 @@ export default function FeedbackScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {hasError && (
-          <View className="p-3 rounded-xl mb-4 bg-red-100">
+          <View className="rounded-2xl p-4 mb-4 bg-red-100">
             <ThemedText className="text-sm">{data.error}</ThemedText>
           </View>
         )}
@@ -572,7 +573,7 @@ export default function FeedbackScreen() {
               );
             })}
             <TouchableOpacity
-              className="py-3.5 px-5 rounded-xl items-center mt-2"
+              className={`${uiPatterns.ctaButtonInline} mt-2`}
               style={{
                 backgroundColor:
                   isApplying || selectedActionIds.size === 0 ? '#93C5FD' : '#1D4ED8',
@@ -600,7 +601,7 @@ export default function FeedbackScreen() {
 
         {strengths.length > 0 && (
           <View
-            className="rounded-2xl p-4 mb-4"
+            className={`${uiPatterns.surfaceCard} mb-4`}
             style={[{ backgroundColor: cardBg }, platformStyles.shadowFileCard]}
           >
             <ThemedText type="subtitle" className="mb-2.5">
@@ -617,7 +618,7 @@ export default function FeedbackScreen() {
 
         {weaknesses.length > 0 && (
           <View
-            className="rounded-2xl p-4 mb-4"
+            className={`${uiPatterns.surfaceCard} mb-4`}
             style={[{ backgroundColor: cardBg }, platformStyles.shadowFileCard]}
           >
             <ThemedText type="subtitle" className="mb-2.5">
@@ -633,7 +634,7 @@ export default function FeedbackScreen() {
         )}
 
         <View
-          className="rounded-2xl p-4 mb-4 border border-slate-100"
+          className={`${uiPatterns.surfaceCard} mb-4 border border-slate-100`}
           style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
         >
           <ThemedText type="subtitle" className="mb-1.5">
@@ -646,7 +647,7 @@ export default function FeedbackScreen() {
             jobRecommendations.slice(0, 10).map((job) => (
               <TouchableOpacity
                 key={job.id}
-                className="flex-row items-center rounded-xl p-3 mb-2"
+                className={`flex-row items-center ${uiPatterns.nestedSurface} mb-2`}
                 style={{ backgroundColor: surfaceBg }}
                 onPress={() => {
                   void openExternalUrl(job.applyUrl);
@@ -656,12 +657,12 @@ export default function FeedbackScreen() {
                 {job.logoUrl ? (
                   <Image
                     source={{ uri: job.logoUrl }}
-                    className="w-10 h-10 rounded-lg mr-3"
+                    className="w-10 h-10 rounded-xl mr-3"
                     resizeMode="cover"
                   />
                 ) : (
                   <View
-                    className="w-10 h-10 rounded-lg mr-3 items-center justify-center"
+                    className="w-10 h-10 rounded-xl mr-3 items-center justify-center"
                     style={{ backgroundColor: colors.indigo[50] }}
                   >
                     <Ionicons
@@ -686,7 +687,7 @@ export default function FeedbackScreen() {
               </TouchableOpacity>
             ))
           ) : (
-            <View className="rounded-xl p-3" style={{ backgroundColor: surfaceBg }}>
+            <View className={uiPatterns.nestedSurface} style={{ backgroundColor: surfaceBg }}>
               <ThemedText className="text-sm" style={{ color: colors.icon }}>
                 No job recommendations yet for this resume.
               </ThemedText>
@@ -696,7 +697,7 @@ export default function FeedbackScreen() {
 
         <View className="flex-row gap-3 mt-6">
           <TouchableOpacity
-            className="py-3.5 px-5 rounded-xl items-center min-w-[120px]"
+            className={`${uiPatterns.ctaButtonInline} min-w-[120px]`}
             style={{ backgroundColor: colors.tint }}
             onPress={() => router.push('/(tabs)/upload')}
           >
@@ -710,7 +711,7 @@ export default function FeedbackScreen() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="py-3.5 px-5 rounded-xl items-center min-w-[120px] bg-transparent border border-slate-500"
+            className={`${uiPatterns.ctaButtonInline} min-w-[120px] bg-transparent border border-slate-500`}
             onPress={() => router.push('/(tabs)')}
           >
             <ThemedText type="defaultSemiBold">Home</ThemedText>

@@ -60,14 +60,6 @@ function RootNavigator() {
           options={{ headerShown: true, title: 'Edit Profile' }}
         />
         <Stack.Screen
-          name="history"
-          options={{ headerShown: true, title: 'My Resumes' }}
-        />
-        <Stack.Screen
-          name="recommended-jobs"
-          options={{ headerShown: true, title: 'Job Recommendations' }}
-        />
-        <Stack.Screen
           name="LoadingScreen"
           options={{
             headerShown: true,
