@@ -123,3 +123,8 @@ The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask
 - Anthony Wong
 - Ayala Wang
 - Junjie Liu
+
+## Deployment
+- Instructions at https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/tag/v2.0.0
+- Apk to test on android: https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/download/v2.0.0/skillscan_final.apk
+- For iOS, follow instructions as noted above in release.
