@@ -3,11 +3,11 @@
 Design Document: ./docs/DESIGN.md  
 User Manual: [./docs/MANUAL.md](docs/MANUAL.md)
 
-## SkillScan - MVP installation instructions
+## SkillScan - Final Release installation instructions
 
 ### Android
 1. Download the APK:
-   https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/download/v1.0.0/skillscan_mvp.apk
+   https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/download/v2.0.0/skillscan_final.apk
 2. Open on your Android device
 3. Install and launch on device
 
@@ -15,8 +15,8 @@ User Manual: [./docs/MANUAL.md](docs/MANUAL.md)
 Direct installation is not supported without TestFlight.
 You may instead run locally using Expo Go if desired.
 
-## Installation (MVP) - To run locally
-These steps let anyone install and run the MVP locally (mobile app + backend).
+## Installation - To run locally
+These steps let anyone install and run the final release locally (mobile app + backend).
 
 ### Prerequisites
 - Node.js 18+
