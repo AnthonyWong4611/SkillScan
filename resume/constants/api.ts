@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /**
  * Backend API base URL for resume analysis.
  * Override with EXPO_PUBLIC_ANALYZE_API_URL for local/dev.
@@ -8,7 +10,9 @@ const EXPO_API_URL =
     : '';
 
 const IS_LOCAL_WEB_DEV =
+  Platform.OS === 'web' &&
   typeof window !== 'undefined' &&
+  !!window.location &&
   (window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1');
 
