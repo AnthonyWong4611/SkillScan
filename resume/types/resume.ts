@@ -5,6 +5,7 @@ export interface Resume {
   fileName: string;
   storagePath: string;
   fileType: string;
+  fileHash?: string;
   feedback: string;
   score?: number;
   jobRecommendations?: JobRecommendation[];

@@ -276,7 +276,7 @@ export default function FeedbackScreen() {
     data = { overall: 'Invalid response format.' };
   }
 
-  const rawScore = data.literacy_score ?? data.score;
+  const rawScore = data.score ?? data.literacy_score;
   const score = rawScore != null ? Math.min(100, Math.max(0, Number(rawScore))) : undefined;
   const overall = data.overall ?? 'No overall assessment provided.';
   const strengths = data.strengths ?? [];

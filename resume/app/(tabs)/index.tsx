@@ -77,7 +77,7 @@ function DashboardView({
 }) {
   const colors = Colors[theme as keyof typeof Colors];
   const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
-  const rawScore = data.literacy_score ?? data.score;
+  const rawScore = data.score ?? data.literacy_score;
   const score =
     rawScore != null
       ? Math.min(100, Math.max(0, Number(rawScore)))
@@ -88,8 +88,8 @@ function DashboardView({
   const priorityActions = buildPriorityActions(weaknesses, improvements);
   const fixesCount = improvements.length + weaknesses.length;
   const atsPercent =
-    data.ats_score != null
-      ? Math.min(100, Math.max(0, Number(data.ats_score)))
+    data.literacy_score != null
+      ? Math.min(100, Math.max(0, Number(data.literacy_score)))
       : Math.min(100, Math.max(0, (score ?? displayScore) + 13));
 
   return (

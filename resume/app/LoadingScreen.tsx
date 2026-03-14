@@ -15,7 +15,8 @@ import {
   View,
 } from 'react-native';
 import { auth } from '@/constants/firebase';
-import { saveResume } from '@/utils/resumeUtils';
+import { computeBinaryFileHash } from '@/utils/fileHash';
+import { fetchResumeByFileHash, saveResume } from '@/utils/resumeUtils';
 import type { JobRecommendation } from '@/types/jobs';
 import {
   clearPendingUploadFile,
@@ -163,9 +164,52 @@ export default function LoadingScreen() {
     setError(null);
     setLoading(true);
     try {
+      const pendingFile = Platform.OS === 'web' ? getPendingUploadFile() : null;
+      const user = auth.currentUser;
+      let fileHash: string | null = null;
+
+      try {
+        fileHash = await withTimeout(
+          computeBinaryFileHash({
+            uri,
+            file: pendingFile,
+          }),
+          15000,
+          'Resume hashing',
+        );
+      } catch (hashError) {
+        console.error('Resume hashing failed:', hashError);
+      }
+
+      if (user && fileHash) {
+        try {
+          const cachedResume = await withTimeout(
+            fetchResumeByFileHash(user.uid, fileHash),
+            8000,
+            'Resume cache lookup',
+          );
+
+          if (cachedResume?.id && cachedResume.feedback) {
+            router.replace({
+              pathname: '/feedback',
+              params: {
+                resumeId: cachedResume.id,
+                feedback: cachedResume.feedback,
+                jobs: JSON.stringify(cachedResume.jobRecommendations ?? []),
+                ...(uri ? { uri } : {}),
+                ...(name ? { name } : {}),
+                ...(type ? { type } : {}),
+              },
+            });
+            return;
+          }
+        } catch (cacheError) {
+          console.error('Resume cache lookup failed:', cacheError);
+        }
+      }
+
       const formData = new FormData();
       if (Platform.OS === 'web') {
-        const pendingFile = getPendingUploadFile();
         if (pendingFile) {
           formData.append(
             'file',
@@ -195,7 +239,7 @@ export default function LoadingScreen() {
             body: formData,
           },
         ),
-        60000,
+        90000,
         'Resume analysis request',
       );
 
@@ -225,7 +269,7 @@ export default function LoadingScreen() {
               }),
             },
           ),
-          20000,
+          40000,
           'Job recommendations request',
         );
 
@@ -241,13 +285,13 @@ export default function LoadingScreen() {
 
       let savedResumeId: string | null = null;
       try {
-        const user = auth.currentUser;
         if (user) {
           savedResumeId = await withTimeout(
             saveResume(user.uid, {
               fileName: name ?? 'resume.pdf',
               storagePath: '',
               fileType: type ?? 'application/pdf',
+              fileHash: fileHash ?? undefined,
               feedback: JSON.stringify(data),
               score: data.literacy_score ?? data.score ?? null,
               jobRecommendations,
