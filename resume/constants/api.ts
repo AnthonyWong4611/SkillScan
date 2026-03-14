@@ -12,16 +12,16 @@ const IS_LOCAL_WEB_DEV =
   (window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1');
 
-// export const ANALYZE_API_BASE =
-//   EXPO_API_URL ||
-//   (IS_LOCAL_WEB_DEV
-//     ? 'http://localhost:5050'
-//     : 'https://skillscan-backend.azurewebsites.net'); // faster hosted default
+export const ANALYZE_API_BASE =
+  EXPO_API_URL ||
+  (IS_LOCAL_WEB_DEV
+    ? 'http://localhost:5050'
+    : 'https://skillscan-backend.azurewebsites.net'); // faster hosted default
 
 // comment out the ANALYZE_API_BASE block above 
 // and uncomment the below if testing on eduroam wifi
 // with local backend running at backend/ with python3 server.py
-export const ANALYZE_API_BASE = 'http://192.168.0.169:5050';
+//export const ANALYZE_API_BASE = 'http://192.168.0.169:5050';
 
 export const FALLBACK_ANALYZE_API_BASE = 'https://skillscan-backend.onrender.com'; // fallback hosted backend
 
