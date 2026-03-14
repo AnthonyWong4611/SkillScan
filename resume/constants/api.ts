@@ -21,7 +21,7 @@ export const ANALYZE_API_BASE =
 // comment out the ANALYZE_API_BASE block above 
 // and uncomment the below if testing on eduroam wifi
 // with local backend running at backend/ with python3 server.py
-//export const ANALYZE_API_BASE = 'http://169.231.206.177:5050';
+//export const ANALYZE_API_BASE = 'http://192.168.0.169:5050';
 
 export const FALLBACK_ANALYZE_API_BASE = 'https://skillscan-backend.onrender.com'; // fallback hosted backend
 

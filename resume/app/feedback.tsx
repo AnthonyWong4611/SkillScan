@@ -23,6 +23,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
+import { doc, getDoc } from 'firebase/firestore';
 import React, { useEffect } from 'react';
 import {
   Alert,
@@ -33,7 +34,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { doc, getDoc } from 'firebase/firestore';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   red: '#FEE2E2',
@@ -47,7 +47,6 @@ type MergedPriorityItem = {
   detail: string;
   iconType: PriorityAction['iconType'];
   colorClass: PriorityAction['colorClass'];
-  suggestionText?: string;
 };
 
 function ActionCard({
@@ -88,10 +87,7 @@ function ActionCard({
       ]}
     >
       <View className="flex-row items-center p-4">
-        <View
-          className={`${uiPatterns.iconTile} mr-3`}
-          style={{ backgroundColor: iconBg }}
-        >
+        <View className={`${uiPatterns.iconTile} mr-3`} style={{ backgroundColor: iconBg }}>
           <Ionicons name={iconName as any} size={20} color="#1a1a1a" />
         </View>
         <View className="flex-1">
@@ -103,7 +99,11 @@ function ActionCard({
           <Text className="text-xs font-semibold mr-1.5" style={{ color: '#1D4ED8' }}>
             {expanded ? 'Hide' : 'See more'}
           </Text>
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={chevronColor} />
+          <Ionicons
+            name={expanded ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={chevronColor}
+          />
         </TouchableOpacity>
       </View>
 
@@ -200,12 +200,12 @@ export default function FeedbackScreen() {
     name?: string;
     type?: string;
   }>();
-  const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(
-    feedback ?? null
-  );
+  const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(feedback ?? null);
   const [jobRecommendations, setJobRecommendations] = React.useState<JobRecommendation[]>(
-    parseJobs(jobs)
+    parseJobs(jobs),
   );
+  const [expandedActionId, setExpandedActionId] = React.useState<string | null>(null);
+  const jobsFallbackFetchedRef = React.useRef<string | null>(null);
 
   useEffect(() => {
     setLoadedFeedback(feedback ?? null);
@@ -219,9 +219,7 @@ export default function FeedbackScreen() {
       if (!user) return;
       setLoadedFeedback(null);
       setJobRecommendations([]);
-      const snap = await getDoc(
-        doc(db, 'users', user.uid, 'resumes', resumeId)
-      );
+      const snap = await getDoc(doc(db, 'users', user.uid, 'resumes', resumeId));
       if (snap.exists()) {
         const saved = snap.data();
         if (saved.feedback) {
@@ -255,23 +253,23 @@ export default function FeedbackScreen() {
   const hasError = !!data.error;
   const priorityActions = buildPriorityActions(weaknesses, improvements);
   const suggestionBullets = getSuggestionText(data);
-  const [expandedActionId, setExpandedActionId] = React.useState<string | null>(null);
-  const jobsFallbackFetchedRef = React.useRef<string | null>(null);
 
   const cardBg = colors.card;
   const surfaceBg = colors.surface ?? colors.background;
-  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
-  const editableSuggestions = React.useMemo(
-    () => buildEditableSuggestions(data),
-    [data]
-  );
+  const borderColor = colors.slate?.[100] ?? '#E2E8F0';
+  const editableSuggestions = React.useMemo(() => buildEditableSuggestions(data), [data]);
+  const editableSuggestionCount = editableSuggestions.length;
+  const editNowLabel =
+    editableSuggestionCount === 1
+      ? 'Edit now (1 suggestion)'
+      : `Edit now (${editableSuggestionCount} suggestions)`;
   const latestEditableSession = getLatestEditableResumeSession();
   const canEditNow = Boolean(
     latestEditableSession?.uri &&
       latestEditableSession?.name &&
       latestEditableSession?.type &&
       ((resumeId && latestEditableSession.resumeId === resumeId) ||
-        (!resumeId && uri && latestEditableSession.uri === uri))
+        (!resumeId && uri && latestEditableSession.uri === uri)),
   );
 
   const suggestionEntries = React.useMemo(() => {
@@ -295,18 +293,17 @@ export default function FeedbackScreen() {
 
   const mergedPriorityActions = React.useMemo(() => {
     const baseActions: MergedPriorityItem[] = priorityActions.map((item) => ({
-        id: item.id,
-        title: item.title,
-        detail: item.description,
-        iconType: item.iconType,
-        colorClass: item.colorClass,
-      }));
+      id: item.id,
+      title: item.title,
+      detail: item.description,
+      iconType: item.iconType,
+      colorClass: item.colorClass,
+    }));
 
     const suggestionActions: MergedPriorityItem[] = suggestionEntries.map((entry, index) => ({
       id: `suggestion-${entry.id}`,
       title: entry.title,
       detail: entry.text,
-      suggestionText: entry.text,
       iconType: index % 2 === 0 ? 'bulb' : 'create',
       colorClass: 'blue',
     }));
@@ -320,6 +317,18 @@ export default function FeedbackScreen() {
     const body = encodeURIComponent(buildSuggestionsEmailBody(data, editableSuggestions));
     void openExternalUrl(`mailto:${encodeURIComponent(recipient)}?subject=${subject}&body=${body}`);
   }, [data, editableSuggestions, name]);
+
+  const handleEditNow = React.useCallback(() => {
+    if (canEditNow) {
+      router.push('/resume-editor');
+      return;
+    }
+
+    Alert.alert(
+      'Scan required',
+      'Scan this resume again from the Upload tab to enable editing and apply changes to it.',
+    );
+  }, [canEditNow]);
 
   useEffect(() => {
     if (!loadedFeedback || !uri || !name || !type) return;
@@ -423,24 +432,20 @@ export default function FeedbackScreen() {
             <ThemedText type="subtitle" className="mb-3">
               Priority actions
             </ThemedText>
-            {mergedPriorityActions.map((item) => {
-              return (
-                <ActionCard
-                  key={item.id}
-                  item={item}
-                  expanded={expandedActionId === item.id}
-                  cardBg={cardBg}
-                  borderColor={borderColor}
-                  textColor={colors.text}
-                  chevronColor={colors.icon}
-                  onToggle={() =>
-                    setExpandedActionId((current) =>
-                      current === item.id ? null : item.id,
-                    )
-                  }
-                />
-              );
-            })}
+            {mergedPriorityActions.map((item) => (
+              <ActionCard
+                key={item.id}
+                item={item}
+                expanded={expandedActionId === item.id}
+                cardBg={cardBg}
+                borderColor={borderColor}
+                textColor={colors.text}
+                chevronColor={colors.icon}
+                onToggle={() =>
+                  setExpandedActionId((current) => (current === item.id ? null : item.id))
+                }
+              />
+            ))}
           </View>
         )}
 
@@ -486,21 +491,17 @@ export default function FeedbackScreen() {
           >
             <Text
               className="font-semibold text-center"
-              style={{
-                color: colorScheme === 'dark' ? '#11181C' : '#fff',
-              }}
+              style={{ color: colorScheme === 'dark' ? '#11181C' : '#fff' }}
             >
               Email me these suggestions
             </Text>
           </TouchableOpacity>
-          {canEditNow ? (
-            <TouchableOpacity
-              className={`${uiPatterns.ctaButtonInline} flex-1 bg-transparent border border-slate-500`}
-              onPress={() => router.push('/resume-editor')}
-            >
-              <ThemedText type="defaultSemiBold">Edit now</ThemedText>
-            </TouchableOpacity>
-          ) : null}
+          <TouchableOpacity
+            className={`${uiPatterns.ctaButtonInline} flex-1 bg-transparent border border-slate-500`}
+            onPress={handleEditNow}
+          >
+            <ThemedText type="defaultSemiBold">{editNowLabel}</ThemedText>
+          </TouchableOpacity>
         </View>
 
         <View
@@ -535,11 +536,7 @@ export default function FeedbackScreen() {
                     className="w-10 h-10 rounded-xl mr-3 items-center justify-center"
                     style={{ backgroundColor: colors.indigo[50] }}
                   >
-                    <Ionicons
-                      name="briefcase-outline"
-                      size={18}
-                      color={colors.indigo[600]}
-                    />
+                    <Ionicons name="briefcase-outline" size={18} color={colors.indigo[600]} />
                   </View>
                 )}
 
@@ -571,12 +568,7 @@ export default function FeedbackScreen() {
             style={{ backgroundColor: colors.tint }}
             onPress={() => router.push('/(tabs)/upload')}
           >
-            <Text
-              className="font-semibold"
-              style={{
-                color: colorScheme === 'dark' ? '#11181C' : '#fff',
-              }}
-            >
+            <Text className="font-semibold" style={{ color: colorScheme === 'dark' ? '#11181C' : '#fff' }}>
               Upload another
             </Text>
           </TouchableOpacity>
