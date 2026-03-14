@@ -1,10 +1,10 @@
-import { DesignActionCard } from '@/components/design-action-card';
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
 import { Colors } from '@/constants/theme';
+import type { JobRecommendation } from '@/types/jobs';
 import type { FeedbackData } from '@/types/feedback';
 import { buildPriorityActions } from '@/utils/feedback';
 import { fetchLatestResume } from '@/utils/resumeUtils';
@@ -15,12 +15,62 @@ import { Redirect, router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Alert,
+  Image,
+  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { onAuthStateChanged } from 'firebase/auth';
+
+function getSuggestionItems(data: FeedbackData): string[] {
+  if (Array.isArray(data.improvements) && data.improvements.length > 0) {
+    return data.improvements.filter((item): item is string => typeof item === 'string');
+  }
+  if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+    return data.suggestions.filter((item): item is string => typeof item === 'string');
+  }
+  return [];
+}
+
+function getRewriteSuggestion(data: FeedbackData): string | null {
+  if (typeof data.rewrite_example === 'string' && data.rewrite_example.trim().length > 0) {
+    return data.rewrite_example.trim();
+  }
+  if (typeof data.rewritten_bullet === 'string' && data.rewritten_bullet.trim().length > 0) {
+    return data.rewritten_bullet.trim();
+  }
+  if (
+    data.rewritten_bullet &&
+    typeof data.rewritten_bullet === 'object' &&
+    typeof data.rewritten_bullet.improved === 'string' &&
+    data.rewritten_bullet.improved.trim().length > 0
+  ) {
+    return data.rewritten_bullet.improved.trim();
+  }
+  return null;
+}
+
+async function openExternalUrl(url: string) {
+  const target = (url || '').trim();
+  if (!target) {
+    Alert.alert('Invalid link', 'This link is missing.');
+    return;
+  }
+  try {
+    const supported = await Linking.canOpenURL(target);
+    if (!supported) {
+      Alert.alert('Cannot open link', 'No app is available to open this URL on this device.');
+      return;
+    }
+    await Linking.openURL(target);
+  } catch (error) {
+    console.error('Failed to open external URL:', target, error);
+    Alert.alert('Link error', 'Unable to open this link right now.');
+  }
+}
 
 function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
   const colors = Colors[theme as keyof typeof Colors];
@@ -69,10 +119,14 @@ function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
 function DashboardView({
   username,
   data,
+  jobRecommendations,
+  onOpenLatestFeedback,
   theme,
 }: {
   username: string;
   data: FeedbackData;
+  jobRecommendations: JobRecommendation[];
+  onOpenLatestFeedback: () => void;
   theme: 'light' | 'dark';
 }) {
   const colors = Colors[theme as keyof typeof Colors];
@@ -86,7 +140,12 @@ function DashboardView({
   const weaknesses = Array.isArray(data.weaknesses) ? data.weaknesses : [];
   const improvements = Array.isArray(data.improvements) ? data.improvements : [];
   const priorityActions = buildPriorityActions(weaknesses, improvements);
-  const fixesCount = improvements.length + weaknesses.length;
+  const suggestionItems = getSuggestionItems(data);
+  const rewriteSuggestion = getRewriteSuggestion(data);
+  const actionSuggestionCount =
+    priorityActions.length +
+    suggestionItems.slice(0, 6).length +
+    (rewriteSuggestion ? 1 : 0);
   const atsPercent =
     data.literacy_score != null
       ? Math.min(100, Math.max(0, Number(data.literacy_score)))
@@ -119,24 +178,26 @@ function DashboardView({
       <ResumeStrengthCard score={displayScore} />
 
       <View className="flex-row gap-3 mb-8">
-        <View
+        <TouchableOpacity
           className="flex-1 p-5 rounded-2xl"
           style={[
             { backgroundColor: colors.tint as string },
             platformStyles.shadowCardTint,
           ]}
+          onPress={onOpenLatestFeedback}
+          activeOpacity={0.9}
         >
           <View className="w-8 h-8 rounded-lg bg-white/20 items-center justify-center mb-3">
             <Ionicons name="sparkles" size={18} color="#fff" />
           </View>
           <Text className="text-2xl font-bold text-white mb-0.5">
-            {fixesCount}
+            {actionSuggestionCount}
           </Text>
           <Text className="text-xs font-medium text-white/80">
-            Fixes Applied
+            Actions & Suggestions
           </Text>
-        </View>
-        <View
+        </TouchableOpacity>
+        <TouchableOpacity
           className="flex-1 p-5 rounded-2xl"
           style={[
             {
@@ -146,6 +207,8 @@ function DashboardView({
             },
             platformStyles.shadowCardSubtle,
           ]}
+          onPress={onOpenLatestFeedback}
+          activeOpacity={0.9}
         >
           <View
             className="w-8 h-8 rounded-lg items-center justify-center mb-3"
@@ -171,52 +234,97 @@ function DashboardView({
           >
             ATS Readability
           </Text>
-        </View>
+        </TouchableOpacity>
       </View>
 
-      <View className="mb-6">
-        <View className="flex-row justify-between items-end mb-4">
-          <Text
-            className="text-lg font-bold"
-            style={{ color: colors.text }}
+      <View
+        className="rounded-[20px] p-5 mb-6"
+        style={[
+          {
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor,
+          },
+          platformStyles.shadowCardSubtle,
+        ]}
+      >
+        <Text
+          className="text-lg font-bold mb-1.5"
+          style={{ color: colors.text }}
+        >
+          Recommended jobs
+        </Text>
+        <Text
+          className="text-sm mb-3"
+          style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+        >
+          Matches related to this resume.
+        </Text>
+        {jobRecommendations.length > 0 ? (
+          jobRecommendations.slice(0, 10).map((job) => (
+            <TouchableOpacity
+              key={job.id}
+              className="flex-row items-center rounded-2xl mb-2 p-3"
+              style={{ backgroundColor: (colors as any).slate?.[50] ?? '#F8FAFC' }}
+              onPress={() => {
+                void openExternalUrl(job.applyUrl);
+              }}
+              activeOpacity={0.85}
+            >
+              {job.logoUrl ? (
+                <Image
+                  source={{ uri: job.logoUrl }}
+                  className="w-10 h-10 rounded-xl mr-3"
+                  resizeMode="cover"
+                />
+              ) : (
+                <View
+                  className="w-10 h-10 rounded-xl mr-3 items-center justify-center"
+                  style={{ backgroundColor: colors.indigo[50] }}
+                >
+                  <Ionicons
+                    name="briefcase-outline"
+                    size={18}
+                    color={colors.indigo[600]}
+                  />
+                </View>
+              )}
+
+              <View className="flex-1">
+                <Text
+                  className="text-sm font-semibold"
+                  style={{ color: colors.text }}
+                  numberOfLines={1}
+                >
+                  {job.title}
+                </Text>
+                <Text
+                  className="text-xs mt-0.5"
+                  style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+                >
+                  {job.company}
+                  {job.location ? ` • ${job.location}` : ''}
+                </Text>
+              </View>
+
+              <Ionicons name="chevron-forward" size={18} color={colors.icon} />
+            </TouchableOpacity>
+          ))
+        ) : (
+          <View
+            className="rounded-2xl p-3"
+            style={{ backgroundColor: (colors as any).slate?.[50] ?? '#F8FAFC' }}
           >
-            Priority Actions
-          </Text>
-          <TouchableOpacity
-            onPress={() =>
-              router.push({
-                pathname: '/feedback',
-                params: { feedback: JSON.stringify(data) },
-              })
-            }
-          >
-            <Text className="text-xs font-semibold text-tint">View All</Text>
-          </TouchableOpacity>
-        </View>
-        {priorityActions.slice(0, 3).map((item) => (
-          <DesignActionCard
-            key={item.id}
-            title={item.title}
-            description={item.description}
-            iconType={item.iconType}
-            colorClass={item.colorClass}
-            onPress={() =>
-              router.push({
-                pathname: '/feedback',
-                params: { feedback: JSON.stringify(data) },
-              })
-            }
-          />
-        ))}
-        {priorityActions.length === 0 && (
-          <Text
-            className="text-sm italic py-4"
-            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
-          >
-            No priority actions. Upload a resume to get feedback.
-          </Text>
+            <Text
+              className="text-sm"
+              style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+            >
+              No job recommendations yet for this resume.
+            </Text>
+          </View>
         )}
       </View>
+
       <View className="h-8" />
     </ScrollView>
   );
@@ -225,9 +333,14 @@ function DashboardView({
 export default function HomeScreen() {
   const [user, setUser] = useState<any>(null);
   const [resumeDataLoading, setResumeDataLoading] = useState(true);
+  const [hasLoadedResumeData, setHasLoadedResumeData] = useState(false);
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
   const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
+  const [lastJobRecommendations, setLastJobRecommendations] = useState<
+    JobRecommendation[]
+  >([]);
+  const [lastResumeId, setLastResumeId] = useState<string | null>(null);
   const [hasHistoryOnly, setHasHistoryOnly] = useState(false);
   // const colorScheme = useColorScheme();
   const { theme, colors } = useTheme();
@@ -253,7 +366,9 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!user?.uid) return;
-      setResumeDataLoading(true);
+      if (!hasLoadedResumeData) {
+        setResumeDataLoading(true);
+      }
 
       (async () => {
         try {
@@ -279,6 +394,12 @@ export default function HomeScreen() {
 
             if (meaningful) {
               setLastFeedback(normalized);
+              setLastJobRecommendations(
+                Array.isArray(latest.jobRecommendations)
+                  ? latest.jobRecommendations
+                  : [],
+              );
+              setLastResumeId(latest.id ?? null);
               setHasHistoryOnly(false);
               return;
             }
@@ -286,6 +407,12 @@ export default function HomeScreen() {
 
           if (latest) {
             setLastFeedback(null);
+            setLastJobRecommendations(
+              Array.isArray(latest.jobRecommendations)
+                ? latest.jobRecommendations
+                : [],
+            );
+            setLastResumeId(latest.id ?? null);
             setHasHistoryOnly(true);
             return;
           }
@@ -300,17 +427,37 @@ export default function HomeScreen() {
               improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
             };
             setLastFeedback(normalized);
+            setLastJobRecommendations([]);
+            setLastResumeId(null);
             setHasHistoryOnly(false);
           } else {
             setLastFeedback(null);
+            setLastJobRecommendations([]);
+            setLastResumeId(null);
             setHasHistoryOnly(false);
           }
         } finally {
-  setResumeDataLoading(false);
-}
+          setHasLoadedResumeData(true);
+          setResumeDataLoading(false);
+        }
       })();
-    }, [user?.uid]),
+    }, [hasLoadedResumeData, user?.uid]),
   );
+
+  const openLatestFeedback = useCallback(() => {
+    if (!lastFeedback) return;
+
+    router.push({
+      pathname: '/feedback',
+      params: {
+        feedback: JSON.stringify(lastFeedback),
+        ...(lastJobRecommendations.length > 0
+          ? { jobs: JSON.stringify(lastJobRecommendations) }
+          : {}),
+        ...(lastResumeId ? { resumeId: lastResumeId } : {}),
+      },
+    });
+  }, [lastFeedback, lastJobRecommendations, lastResumeId]);
 
   if (!loading && !user) {
     return <Redirect href="../login" />;
@@ -342,7 +489,13 @@ export default function HomeScreen() {
       }}
     >
       {hasFeedback && lastFeedback ? (
-        <DashboardView username={username} data={lastFeedback} theme={theme} />
+        <DashboardView
+          username={username}
+          data={lastFeedback}
+          jobRecommendations={lastJobRecommendations}
+          onOpenLatestFeedback={openLatestFeedback}
+          theme={theme}
+        />
       ) : hasHistoryOnly ? (
         <View className="flex-1 justify-center items-center px-8" style={{ backgroundColor: colors.background }}>
           <Text className="text-2xl font-bold mb-2 text-center" style={{ color: colors.text }}>
