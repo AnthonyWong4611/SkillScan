@@ -1,7 +1,6 @@
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
 import { ThemedText } from '@/components/themed-text';
 import {
-  APPLY_FIXES_ENDPOINT,
   JOB_RECOMMENDATIONS_ENDPOINT,
   LAST_FEEDBACK_STORAGE_KEY,
 } from '@/constants/api';
@@ -17,7 +16,6 @@ import {
   setLatestEditableResumeSession,
 } from '@/utils/latestEditableResume';
 import { buildPriorityActions } from '@/utils/feedback';
-import { getSourceUploadFile } from '@/utils/pendingUpload';
 import {
   buildEditableSuggestions,
   buildSuggestionsEmailBody,
@@ -30,7 +28,6 @@ import {
   Alert,
   Image,
   Linking,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -56,27 +53,19 @@ type MergedPriorityItem = {
 function ActionCard({
   item,
   expanded,
-  checked,
-  applied,
   cardBg,
   borderColor,
-  surfaceBg,
   textColor,
   chevronColor,
   onToggle,
-  onToggleChecked,
 }: {
   item: MergedPriorityItem;
   expanded: boolean;
-  checked: boolean;
-  applied: boolean;
   cardBg: string;
   borderColor: string;
-  surfaceBg: string;
   textColor: string;
   chevronColor: string;
   onToggle: () => void;
-  onToggleChecked: () => void;
 }) {
   const iconName =
     item.iconType === 'warning'
@@ -123,33 +112,6 @@ function ActionCard({
           <Text className="text-sm leading-[20px]" style={{ color: textColor }}>
             {item.detail}
           </Text>
-          <TouchableOpacity
-            className={`flex-row items-center mt-3 ${uiPatterns.nestedSurface}`}
-            style={{
-              backgroundColor: checked || applied ? '#16A34A' : surfaceBg,
-              borderWidth: 1,
-              borderColor: checked || applied ? '#16A34A' : borderColor,
-            }}
-            onPress={onToggleChecked}
-            activeOpacity={0.85}
-            disabled={applied}
-          >
-            <View
-              className="w-5 h-5 rounded border items-center justify-center mr-2"
-              style={{
-                borderColor: checked || applied ? '#1D4ED8' : '#94A3B8',
-                backgroundColor: checked || applied ? '#1D4ED8' : cardBg,
-              }}
-            >
-              {(checked || applied) && <Ionicons name="checkmark" size={13} color="#fff" />}
-            </View>
-            <Text
-              className="text-sm font-medium"
-              style={{ color: checked || applied ? '#FFFFFF' : textColor }}
-            >
-              {applied ? 'Added to resume changes' : 'Add change to resume'}
-            </Text>
-          </TouchableOpacity>
         </View>
       )}
     </View>
@@ -246,10 +208,17 @@ export default function FeedbackScreen() {
   );
 
   useEffect(() => {
+    setLoadedFeedback(feedback ?? null);
+    setJobRecommendations(parseJobs(jobs));
+  }, [feedback, jobs, resumeId]);
+
+  useEffect(() => {
     const loadFromFirestore = async () => {
       if (!resumeId) return;
       const user = auth.currentUser;
       if (!user) return;
+      setLoadedFeedback(null);
+      setJobRecommendations([]);
       const snap = await getDoc(
         doc(db, 'users', user.uid, 'resumes', resumeId)
       );
@@ -287,11 +256,6 @@ export default function FeedbackScreen() {
   const priorityActions = buildPriorityActions(weaknesses, improvements);
   const suggestionBullets = getSuggestionText(data);
   const [expandedActionId, setExpandedActionId] = React.useState<string | null>(null);
-  const [selectedActionIds, setSelectedActionIds] = React.useState<Set<string>>(new Set());
-  const [appliedActionIds, setAppliedActionIds] = React.useState<Set<string>>(new Set());
-  const [isApplying, setIsApplying] = React.useState(false);
-  const [applyError, setApplyError] = React.useState<string | null>(null);
-  const [applyMessage, setApplyMessage] = React.useState<string | null>(null);
   const jobsFallbackFetchedRef = React.useRef<string | null>(null);
 
   const cardBg = colors.card;
@@ -350,142 +314,12 @@ export default function FeedbackScreen() {
     return [...baseActions, ...suggestionActions];
   }, [priorityActions, suggestionEntries]);
 
-  const toggleActionSelected = (actionId: string) => {
-    setSelectedActionIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(actionId)) {
-        next.delete(actionId);
-      } else {
-        next.add(actionId);
-      }
-      return next;
-    });
-  };
-
   const sendSuggestionsEmail = React.useCallback(() => {
     const recipient = auth.currentUser?.email ?? '';
     const subject = encodeURIComponent(`SkillScan suggestions for ${name ?? 'your resume'}`);
     const body = encodeURIComponent(buildSuggestionsEmailBody(data, editableSuggestions));
     void openExternalUrl(`mailto:${encodeURIComponent(recipient)}?subject=${subject}&body=${body}`);
   }, [data, editableSuggestions, name]);
-
-  const applySelectedChanges = () => {
-    const run = async () => {
-      try {
-        setApplyError(null);
-        setApplyMessage(null);
-        const selectedItems = mergedPriorityActions.filter((item) =>
-          selectedActionIds.has(item.id),
-        );
-
-        if (selectedItems.length === 0) {
-          setApplyError('Select at least one action first.');
-          return;
-        }
-
-        if (!uri) {
-          setApplyError('Resume file missing. Re-upload your resume to generate an updated PDF.');
-          return;
-        }
-
-        setIsApplying(true);
-        if (Platform.OS === 'web') {
-          const formData = new FormData();
-          const sourceFile = getSourceUploadFile();
-          if (sourceFile) {
-            formData.append('file', sourceFile, sourceFile.name || name || 'resume.pdf');
-          } else {
-            if (!uri.startsWith('blob:') && !uri.startsWith('data:') && !uri.startsWith('http')) {
-              setApplyError('Unsupported file source. Please re-upload and try again.');
-              return;
-            }
-            const fileBlob = await fetch(uri).then((res) => res.blob());
-            formData.append('file', fileBlob, name ?? 'resume.pdf');
-          }
-          formData.append('changes', JSON.stringify(selectedItems.map((item) => item.detail)));
-
-          const response = await fetch(APPLY_FIXES_ENDPOINT, {
-            method: 'POST',
-            body: formData,
-          });
-          if (!response.ok) {
-            const payload = await response.json().catch(() => ({}));
-            const message =
-              (payload && typeof payload.error === 'string' && payload.error) ||
-              `Failed to generate updated PDF (${response.status})`;
-            setApplyError(message);
-            return;
-          }
-
-          const pdfBlob = await response.blob();
-          const downloadUrl = URL.createObjectURL(pdfBlob);
-          const downloadName = (name ?? 'resume').replace(/\.pdf$/i, '') + '-updated.pdf';
-          const link = document.createElement('a');
-          link.href = downloadUrl;
-          link.download = downloadName;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
-          setApplyMessage('Updated PDF generated and download started.');
-        } else {
-          if (!uri.startsWith('file://') && !uri.startsWith('content://') && !uri.startsWith('http')) {
-            setApplyError('Unsupported file source. Please re-upload and try again.');
-            return;
-          }
-
-          const formData = new FormData();
-          formData.append('file', {
-            uri,
-            name: name ?? 'resume.pdf',
-            type: type ?? 'application/pdf',
-          } as any);
-          formData.append('changes', JSON.stringify(selectedItems.map((item) => item.detail)));
-          formData.append('delivery', 'url');
-
-          const response = await fetch(APPLY_FIXES_ENDPOINT, {
-            method: 'POST',
-            body: formData,
-          });
-          if (!response.ok) {
-            const payload = await response.json().catch(() => ({}));
-            const message =
-              (payload && typeof payload.error === 'string' && payload.error) ||
-              `Failed to generate updated PDF (${response.status})`;
-            setApplyError(message);
-            return;
-          }
-
-          const payload = await response.json().catch(() => ({}));
-          const downloadUrl =
-            payload && typeof payload.downloadUrl === 'string' ? payload.downloadUrl : '';
-          if (!downloadUrl) {
-            setApplyError('Updated PDF was generated but no download link was returned.');
-            return;
-          }
-
-          await openExternalUrl(downloadUrl);
-          setApplyMessage('Updated PDF generated and opened.');
-        }
-
-        setAppliedActionIds((prev) => {
-          const next = new Set(prev);
-          selectedItems.forEach((item) => next.add(item.id));
-          return next;
-        });
-        setSelectedActionIds(new Set());
-      } finally {
-        setIsApplying(false);
-      }
-    };
-
-    void run().catch((error) => {
-      console.error('Apply all changes failed:', error);
-      setApplyError('Unable to generate updated PDF right now.');
-    });
-  };
 
   useEffect(() => {
     if (!loadedFeedback || !uri || !name || !type) return;
@@ -590,18 +424,13 @@ export default function FeedbackScreen() {
               Priority actions
             </ThemedText>
             {mergedPriorityActions.map((item) => {
-              const isSelected = selectedActionIds.has(item.id);
-              const isApplied = appliedActionIds.has(item.id);
               return (
                 <ActionCard
                   key={item.id}
                   item={item}
                   expanded={expandedActionId === item.id}
-                  checked={isSelected}
-                  applied={isApplied}
                   cardBg={cardBg}
                   borderColor={borderColor}
-                  surfaceBg={surfaceBg}
                   textColor={colors.text}
                   chevronColor={colors.icon}
                   onToggle={() =>
@@ -609,34 +438,9 @@ export default function FeedbackScreen() {
                       current === item.id ? null : item.id,
                     )
                   }
-                  onToggleChecked={() => toggleActionSelected(item.id)}
                 />
               );
             })}
-            <TouchableOpacity
-              className={`${uiPatterns.ctaButtonInline} mt-2`}
-              style={{
-                backgroundColor:
-                  isApplying || selectedActionIds.size === 0 ? '#93C5FD' : '#1D4ED8',
-              }}
-              onPress={applySelectedChanges}
-              disabled={isApplying || selectedActionIds.size === 0}
-              activeOpacity={0.85}
-            >
-              <Text className="text-white font-semibold">
-                {isApplying ? 'GENERATING PDF…' : 'APPLY ALL CHANGES'}
-              </Text>
-            </TouchableOpacity>
-            {applyError ? (
-              <Text className="text-xs mt-2" style={{ color: '#B91C1C' }}>
-                {applyError}
-              </Text>
-            ) : null}
-            {applyMessage ? (
-              <Text className="text-xs mt-2" style={{ color: '#166534' }}>
-                {applyMessage}
-              </Text>
-            ) : null}
           </View>
         )}
 

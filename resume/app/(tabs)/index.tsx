@@ -1,50 +1,95 @@
-import { DesignActionCard } from '@/components/design-action-card';
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
-import { useTheme } from '@/contexts/ThemeProvider';
 import { LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
-import { Colors } from '@/constants/theme';
+import { uiPatterns } from '@/constants/ui-patterns';
+import { useTheme } from '@/contexts/ThemeProvider';
 import type { FeedbackData } from '@/types/feedback';
+import type { Resume } from '@/types/resume';
+import { getLatestEditableResumeSession } from '@/utils/latestEditableResume';
 import { buildPriorityActions } from '@/utils/feedback';
 import { fetchLatestResume } from '@/utils/resumeUtils';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect, router } from 'expo-router';
-import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { onAuthStateChanged } from 'firebase/auth';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
-  const colors = Colors[theme as keyof typeof Colors];
+function normalizeFeedback(raw: unknown, fallbackScore?: number): FeedbackData {
+  if (typeof raw !== 'object' || raw == null) {
+    return fallbackScore != null ? { score: fallbackScore } : {};
+  }
+
+  return {
+    ...raw,
+    score: (raw as any)?.score != null ? (raw as any).score : fallbackScore,
+    strengths: Array.isArray((raw as any)?.strengths) ? (raw as any).strengths : undefined,
+    weaknesses: Array.isArray((raw as any)?.weaknesses) ? (raw as any).weaknesses : undefined,
+    improvements: Array.isArray((raw as any)?.improvements) ? (raw as any).improvements : undefined,
+  };
+}
+
+function hasMeaningfulFeedback(data: FeedbackData | null) {
+  if (!data) return false;
+  return (
+    data.literacy_score != null ||
+    data.score != null ||
+    (data.improvements?.length ?? 0) > 0 ||
+    (data.weaknesses?.length ?? 0) > 0
+  );
+}
+
+function SecondaryActionButton({
+  title,
+  icon,
+  onPress,
+  colors,
+}: {
+  title: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+  colors: ReturnType<typeof useTheme>['colors'];
+}) {
+  return (
+    <TouchableOpacity
+      className={`${uiPatterns.secondaryButton} flex-row gap-2 mt-2`}
+      style={{
+        backgroundColor: colors.card,
+        borderColor: colors.slate[100],
+        borderWidth: 1,
+      }}
+      onPress={onPress}
+      activeOpacity={0.84}
+    >
+      <Ionicons name={icon} size={18} color={colors.text} />
+      <Text className="font-semibold" style={{ color: colors.text }}>
+        {title}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+function EmptyStateView({ colors }: { colors: ReturnType<typeof useTheme>['colors'] }) {
   return (
     <View
       className="flex-1 justify-center items-center px-8"
       style={{ backgroundColor: colors.background }}
-    >  
-    <View className="w-24 h-24 rounded-full bg-indigo-100 justify-center items-center mb-6">
-        <Ionicons
-          name="cloud-upload"
-          size={40}
-          color={colors.tint as string}
-        />
-      </View>
-      <Text
-        className="text-2xl font-bold mb-2 text-center"
-        style={{ color: colors.text }}
+    >
+      <View
+        className="w-24 h-24 rounded-full justify-center items-center mb-6"
+        style={{ backgroundColor: colors.indigo[50] }}
       >
+        <Ionicons name="cloud-upload" size={40} color={colors.tint as string} />
+      </View>
+      <Text className="text-2xl font-bold mb-2 text-center" style={{ color: colors.text }}>
         No Resume Found
       </Text>
       <Text
         className="text-sm leading-[22px] text-center mb-8 max-w-[260px]"
-        style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
+        style={{ color: colors.slate[500] }}
       >
         Upload your resume to get an instant AI score and job match analysis.
       </Text>
@@ -58,166 +103,159 @@ function EmptyStateView({ theme }: { theme: 'light' | 'dark' }) {
         activeOpacity={0.9}
       >
         <Ionicons name="scan" size={18} color="#fff" />
-        <Text className="text-white text-sm font-semibold">
-          Upload & Scan
-        </Text>
+        <Text className="text-white text-sm font-semibold">Upload & Scan</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
-function DashboardView({
+function ActivityDashboard({
   username,
+  latestResume,
   data,
-  theme,
+  canEditNow,
+  colors,
 }: {
   username: string;
+  latestResume: Resume;
   data: FeedbackData;
-  theme: 'light' | 'dark';
+  canEditNow: boolean;
+  colors: ReturnType<typeof useTheme>['colors'];
 }) {
-  const colors = Colors[theme as keyof typeof Colors];
-  const borderColor = (colors as any).slate?.[100] ?? '#E2E8F0';
   const rawScore = data.score ?? data.literacy_score;
-  const score =
-    rawScore != null
-      ? Math.min(100, Math.max(0, Number(rawScore)))
-      : null;
-  const displayScore = score ?? 80;
+  const score = rawScore != null ? Math.min(100, Math.max(0, Number(rawScore))) : null;
   const weaknesses = Array.isArray(data.weaknesses) ? data.weaknesses : [];
   const improvements = Array.isArray(data.improvements) ? data.improvements : [];
-  const priorityActions = buildPriorityActions(weaknesses, improvements);
-  const fixesCount = improvements.length + weaknesses.length;
-  const atsPercent =
-    data.literacy_score != null
-      ? Math.min(100, Math.max(0, Number(data.literacy_score)))
-      : Math.min(100, Math.max(0, (score ?? displayScore) + 13));
+  const topPriority = buildPriorityActions(weaknesses, improvements)[0] ?? null;
+
+  const feedbackParams =
+    latestResume.id != null
+      ? { pathname: '/feedback' as const, params: { resumeId: latestResume.id } }
+      : { pathname: '/feedback' as const, params: { feedback: JSON.stringify(data) } };
 
   return (
     <ScrollView
       className="flex-1"
-      style={{ backgroundColor: (colors as any).slate?.[50] ?? '#F8FAFC' }}
-      contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 24 }}
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 36, paddingBottom: 16 }}
       showsVerticalScrollIndicator={false}
     >
-      <View className="mb-8">
-        <View>
-          <Text
-            className="text-2xl font-bold tracking-tight"
-            style={{ color: colors.text }}
-          >
-            Hello, {username || 'there'}
-          </Text>
-          <Text
-            className="text-sm mt-0.5"
-            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
-          >
-            Ready to land that job?
-          </Text>
-        </View>
+      <View className="mb-3">
+        <Text className="text-2xl font-bold tracking-tight" style={{ color: colors.text }}>
+          Hello{username ? `, ${username}` : ''}
+        </Text>
+        <Text className="text-sm mt-0.5 leading-5" style={{ color: colors.slate[500] }}>
+          Here’s the current status of your latest resume.
+        </Text>
       </View>
 
-      <ResumeStrengthCard score={displayScore} />
+      <ResumeStrengthCard score={score} variant="detail" />
 
-      <View className="flex-row gap-3 mb-8">
-        <View
-          className="flex-1 p-5 rounded-2xl"
+      <View>
+        <Text className="text-lg font-bold mb-2" style={{ color: colors.text }}>
+          Next Steps
+        </Text>
+        <TouchableOpacity
+          className={`${uiPatterns.ctaButtonInline} flex-row gap-2`}
           style={[
             { backgroundColor: colors.tint as string },
             platformStyles.shadowCardTint,
           ]}
+          onPress={() => router.push(canEditNow ? '/resume-editor' : feedbackParams)}
+          activeOpacity={0.88}
         >
-          <View className="w-8 h-8 rounded-lg bg-white/20 items-center justify-center mb-3">
-            <Ionicons name="sparkles" size={18} color="#fff" />
-          </View>
-          <Text className="text-2xl font-bold text-white mb-0.5">
-            {fixesCount}
+          <Ionicons
+            name={canEditNow ? 'create-outline' : 'document-text-outline'}
+            size={18}
+            color="#fff"
+          />
+          <Text className="font-semibold text-white">
+            {canEditNow ? 'Edit Resume' : 'View Full Feedback'}
           </Text>
-          <Text className="text-xs font-medium text-white/80">
-            Fixes Applied
-          </Text>
-        </View>
-        <View
-          className="flex-1 p-5 rounded-2xl"
-          style={[
-            {
-              backgroundColor: colors.card,
-              borderWidth: 1,
-              borderColor,
-            },
-            platformStyles.shadowCardSubtle,
-          ]}
-        >
-          <View
-            className="w-8 h-8 rounded-lg items-center justify-center mb-3"
-            style={{
-              backgroundColor: (colors as any).green?.[100] ?? '#D1FAE5',
-            }}
-          >
-            <Ionicons
-              name="search"
-              size={18}
-              color={(colors as any).green?.[600] ?? '#059669'}
-            />
-          </View>
-          <Text
-            className="text-2xl font-bold mb-0.5"
-            style={{ color: colors.text }}
-          >
-            {atsPercent}%
-          </Text>
-          <Text
-            className="text-xs font-medium"
-            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
-          >
-            ATS Readability
-          </Text>
-        </View>
+        </TouchableOpacity>
+
+        <SecondaryActionButton
+          title={canEditNow ? 'View Full Feedback' : 'Scan New Resume'}
+          icon={canEditNow ? 'reader-outline' : 'scan'}
+          onPress={() => router.push(canEditNow ? feedbackParams : '/(tabs)/upload')}
+          colors={colors}
+        />
       </View>
 
-      <View className="mb-6">
-        <View className="flex-row justify-between items-end mb-4">
-          <Text
-            className="text-lg font-bold"
-            style={{ color: colors.text }}
-          >
-            Priority Actions
+      <Text className="text-lg font-bold mt-3 mb-2" style={{ color: colors.text }}>
+        Top Priority
+      </Text>
+
+      {topPriority ? (
+        <View
+          className={uiPatterns.surfaceCard}
+          style={{
+            backgroundColor: colors.card,
+            borderColor: colors.slate[100],
+            borderWidth: 1,
+          }}
+        >
+          <Text className="text-sm leading-6" style={{ color: colors.slate[500] }} numberOfLines={3}>
+            {topPriority.description}
           </Text>
-          <TouchableOpacity
-            onPress={() =>
-              router.push({
-                pathname: '/feedback',
-                params: { feedback: JSON.stringify(data) },
-              })
-            }
-          >
-            <Text className="text-xs font-semibold text-tint">View All</Text>
-          </TouchableOpacity>
         </View>
-        {priorityActions.slice(0, 3).map((item) => (
-          <DesignActionCard
-            key={item.id}
-            title={item.title}
-            description={item.description}
-            iconType={item.iconType}
-            colorClass={item.colorClass}
-            onPress={() =>
-              router.push({
-                pathname: '/feedback',
-                params: { feedback: JSON.stringify(data) },
-              })
-            }
-          />
-        ))}
-        {priorityActions.length === 0 && (
-          <Text
-            className="text-sm italic py-4"
-            style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}
-          >
-            No priority actions. Upload a resume to get feedback.
-          </Text>
-        )}
+      ) : (
+        <Text className="text-sm leading-6" style={{ color: colors.slate[500] }}>
+          No major issues are flagged right now.
+        </Text>
+      )}
+    </ScrollView>
+  );
+}
+
+function ResumeWithoutFeedbackView({
+  colors,
+}: {
+  colors: ReturnType<typeof useTheme>['colors'];
+}) {
+  return (
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 36, paddingBottom: 16 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="mb-3">
+        <Text className="text-2xl font-bold tracking-tight" style={{ color: colors.text }}>
+          Hello
+        </Text>
+        <Text className="text-sm mt-0.5 leading-5" style={{ color: colors.slate[500] }}>
+          Your latest resume does not have actionable feedback ready yet.
+        </Text>
       </View>
-      <View className="h-8" />
+
+      <View
+        className={uiPatterns.surfaceCardSpacious}
+        style={{
+          backgroundColor: colors.card,
+          borderColor: colors.slate[100],
+          borderWidth: 1,
+        }}
+      >
+        <Text className="text-lg font-bold mb-2" style={{ color: colors.text }}>
+          Next Steps
+        </Text>
+        <Text className="text-sm leading-6 mb-5" style={{ color: colors.slate[500] }}>
+          Run a fresh scan to generate resume strength and editing suggestions.
+        </Text>
+        <TouchableOpacity
+          className={`${uiPatterns.ctaButtonInline} flex-row gap-2`}
+          style={[
+            { backgroundColor: colors.tint as string },
+            platformStyles.shadowCardTint,
+          ]}
+          onPress={() => router.push('/(tabs)/upload')}
+          activeOpacity={0.88}
+        >
+          <Ionicons name="scan" size={18} color="#fff" />
+          <Text className="font-semibold text-white">Scan Resume</Text>
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
@@ -228,9 +266,8 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
   const [lastFeedback, setLastFeedback] = useState<FeedbackData | null>(null);
-  const [hasHistoryOnly, setHasHistoryOnly] = useState(false);
-  // const colorScheme = useColorScheme();
-  const { theme, colors } = useTheme();
+  const [latestResume, setLatestResume] = useState<Resume | null>(null);
+  const { colors } = useTheme();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -258,56 +295,28 @@ export default function HomeScreen() {
       (async () => {
         try {
           const latest = await fetchLatestResume(user.uid);
+          setLatestResume(latest);
 
           if (latest?.feedback) {
             const parsed = JSON.parse(latest.feedback) as unknown;
-            const normalized: FeedbackData = {
-              ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
-              score:
-                (parsed as any)?.score != null
-                  ? (parsed as any).score
-                  : latest.score,
-              strengths: Array.isArray((parsed as any)?.strengths) ? (parsed as any).strengths : undefined,
-              weaknesses: Array.isArray((parsed as any)?.weaknesses) ? (parsed as any).weaknesses : undefined,
-              improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
-            };
-            const meaningful =
-              normalized.literacy_score != null ||
-              normalized.score != null ||
-              (normalized.improvements?.length ?? 0) > 0 ||
-              (normalized.weaknesses?.length ?? 0) > 0;
+            const normalized = normalizeFeedback(parsed, latest.score);
 
-            if (meaningful) {
+            if (hasMeaningfulFeedback(normalized)) {
               setLastFeedback(normalized);
-              setHasHistoryOnly(false);
               return;
             }
           }
 
-          if (latest) {
-            setLastFeedback(null);
-            setHasHistoryOnly(true);
-            return;
-          }
-
           const raw = await AsyncStorage.getItem(LAST_FEEDBACK_STORAGE_KEY);
-          if (raw) {
+          if (raw && !latest) {
             const parsed = JSON.parse(raw) as unknown;
-            const normalized: FeedbackData = {
-              ...(typeof parsed === 'object' && parsed != null ? parsed : {}),
-              strengths: Array.isArray((parsed as any)?.strengths) ? (parsed as any).strengths : undefined,
-              weaknesses: Array.isArray((parsed as any)?.weaknesses) ? (parsed as any).weaknesses : undefined,
-              improvements: Array.isArray((parsed as any)?.improvements) ? (parsed as any).improvements : undefined,
-            };
-            setLastFeedback(normalized);
-            setHasHistoryOnly(false);
+            setLastFeedback(normalizeFeedback(parsed));
           } else {
             setLastFeedback(null);
-            setHasHistoryOnly(false);
           }
         } finally {
-  setResumeDataLoading(false);
-}
+          setResumeDataLoading(false);
+        }
       })();
     }, [user?.uid]),
   );
@@ -322,60 +331,35 @@ export default function HomeScreen() {
         className="flex-1 items-center justify-center"
         style={{ backgroundColor: colors.surface }}
       >
-        <Text>Loading...</Text>
+        <Text style={{ color: colors.slate[500] }}>Loading activity...</Text>
       </View>
     );
   }
 
-  const hasFeedback =
-    lastFeedback &&
-    (lastFeedback.literacy_score != null ||
-      lastFeedback.score != null ||
-      (lastFeedback.improvements?.length ?? 0) > 0 ||
-      (lastFeedback.weaknesses?.length ?? 0) > 0);
+  const latestEditableSession = getLatestEditableResumeSession();
+  const canEditNow = Boolean(
+    latestResume?.id &&
+      latestEditableSession?.resumeId &&
+      latestEditableSession.resumeId === latestResume.id &&
+      latestEditableSession.uri &&
+      latestEditableSession.name &&
+      latestEditableSession.type
+  );
 
   return (
-    <View
-      className="flex-1"
-      style={{
-        backgroundColor: colors.background,
-      }}
-    >
-      {hasFeedback && lastFeedback ? (
-        <DashboardView username={username} data={lastFeedback} theme={theme} />
-      ) : hasHistoryOnly ? (
-        <View className="flex-1 justify-center items-center px-8" style={{ backgroundColor: colors.background }}>
-          <Text className="text-2xl font-bold mb-2 text-center" style={{ color: colors.text }}>
-            Welcome back
-          </Text>
-          <Text className="text-sm leading-[22px] text-center mb-8 max-w-[260px]" style={{ color: (colors as any).slate?.[500] ?? '#64748B' }}>
-            You have resume history. Open history, or scan a new resume.
-          </Text>
-          <TouchableOpacity
-            className="flex-row items-center justify-center gap-2 w-full py-4 px-6 rounded-2xl mb-3"
-            style={[{ backgroundColor: colors.card }, platformStyles.shadowCta]}
-            onPress={() => router.push('/history')}
-            activeOpacity={0.9}
-          >
-            <Ionicons name="time-outline" size={18} color={colors.text} />
-            <Text className="text-sm font-semibold" style={{ color: colors.text }}>
-              View History
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="flex-row items-center justify-center gap-2 w-full py-4 px-6 rounded-2xl"
-            style={[{ backgroundColor: colors.tint as string }, platformStyles.shadowCta]}
-            onPress={() => router.push('/(tabs)/upload')}
-            activeOpacity={0.9}
-          >
-            <Ionicons name="scan" size={18} color="#fff" />
-            <Text className="text-white text-sm font-semibold">
-              Scan New Resume
-            </Text>
-          </TouchableOpacity>
-        </View>
+    <View className="flex-1" style={{ backgroundColor: colors.background }}>
+      {latestResume && hasMeaningfulFeedback(lastFeedback) ? (
+        <ActivityDashboard
+          username={username}
+          latestResume={latestResume}
+          data={lastFeedback as FeedbackData}
+          canEditNow={canEditNow}
+          colors={colors}
+        />
+      ) : latestResume ? (
+        <ResumeWithoutFeedbackView colors={colors} />
       ) : (
-        <EmptyStateView theme={theme} />
+        <EmptyStateView colors={colors} />
       )}
     </View>
   );
