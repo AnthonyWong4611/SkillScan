@@ -5,9 +5,10 @@ import { useTheme } from '@/contexts/ThemeProvider';
 import type { JobRecommendation } from '@/types/jobs';
 import type { Resume } from '@/types/resume';
 import { fetchResumes } from '@/utils/resumeUtils';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -87,34 +88,43 @@ export default function RecommendedJobsScreen() {
   const router = useRouter();
   const slate = colors.slate ?? {};
 
-  useEffect(() => {
-    const loadJobs = async () => {
-      const user = auth.currentUser;
-      if (!user) {
-        setLoading(false);
-        return;
-      }
+  const loadJobs = useCallback(async () => {
+    const user = auth.currentUser;
+    setLoading(true);
 
-      try {
-        const resumes = await fetchResumes(user.uid);
-        const grouped = resumes
-          .filter((resume) => Array.isArray(resume.jobRecommendations) && resume.jobRecommendations.length > 0)
-          .map((resume: Resume) => ({
-            resumeId: resume.id ?? '',
-            fileName: resume.fileName,
-            uploadedAt: resume.uploadedAt,
-            jobs: resume.jobRecommendations ?? [],
-          }))
-          .sort((a, b) => getTimestampValue(b.uploadedAt) - getTimestampValue(a.uploadedAt));
+    if (!user) {
+      setGroups([]);
+      setLoading(false);
+      return;
+    }
 
-        setGroups(grouped);
-      } finally {
-        setLoading(false);
-      }
-    };
+    try {
+      const resumes = await fetchResumes(user.uid);
+      const grouped = resumes
+        .filter((resume) => Array.isArray(resume.jobRecommendations) && resume.jobRecommendations.length > 0)
+        .map((resume: Resume) => ({
+          resumeId: resume.id ?? '',
+          fileName: resume.fileName,
+          uploadedAt: resume.uploadedAt,
+          jobs: resume.jobRecommendations ?? [],
+        }))
+        .sort((a, b) => getTimestampValue(b.uploadedAt) - getTimestampValue(a.uploadedAt));
 
-    void loadJobs();
+      setGroups(grouped);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadJobs();
+  }, [loadJobs]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadJobs();
+    }, [loadJobs])
+  );
 
   const stats = useMemo(() => {
     return {
