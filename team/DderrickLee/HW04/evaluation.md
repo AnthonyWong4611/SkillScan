@@ -1,0 +1,1 @@
+Junjie's HW submission was focused on UI/UX and other visual design elements. He fixed the global dark/light theme, changed some colors in light mode to make it easier on the user's eyes, and polished the user upload and login interface. Overall, his work served to polish up the look of the app while also improving the user experience.
