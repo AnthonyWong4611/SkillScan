@@ -5,7 +5,7 @@ import {
   limit,
   orderBy,
   query,
-  serverTimestamp,
+  Timestamp,
   where,
 } from "firebase/firestore";
 import { db } from "@/constants/firebase";
@@ -31,7 +31,7 @@ export async function saveResume(
 
   const created = await addDoc(resumesRef, {
     ...resume,
-    uploadedAt: serverTimestamp(),
+    uploadedAt: Timestamp.now(),
   });
   return created.id;
 }

@@ -1,12 +1,16 @@
 import { ResumeStrengthCard } from '@/components/resume-strength-card';
 import { ThemedText } from '@/components/themed-text';
-import { LAST_FEEDBACK_STORAGE_KEY } from '@/constants/api';
+import {
+  JOB_RECOMMENDATIONS_ENDPOINT,
+  LAST_FEEDBACK_STORAGE_KEY,
+} from '@/constants/api';
 import { auth, db } from '@/constants/firebase';
 import { platformStyles } from '@/constants/platform-styles';
 import { uiPatterns } from '@/constants/ui-patterns';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { FeedbackData, PriorityAction } from '@/types/feedback';
+import type { JobRecommendation } from '@/types/jobs';
 import {
   getLatestEditableResumeSession,
   setLatestEditableResumeSession,
@@ -19,6 +23,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
+import { doc, getDoc } from 'firebase/firestore';
 import React, { useEffect } from 'react';
 import {
   Alert,
@@ -29,7 +34,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { doc, getDoc } from 'firebase/firestore';
 
 const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   red: '#FEE2E2',
@@ -37,13 +41,108 @@ const iconBgByColorClass: Record<PriorityAction['colorClass'], string> = {
   blue: '#DBEAFE',
 };
 
-type PriorityListItem = {
+type MergedPriorityItem = {
   id: string;
   title: string;
   detail: string;
   iconType: PriorityAction['iconType'];
   colorClass: PriorityAction['colorClass'];
 };
+
+function ActionCard({
+  item,
+  expanded,
+  cardBg,
+  borderColor,
+  textColor,
+  chevronColor,
+  onToggle,
+}: {
+  item: MergedPriorityItem;
+  expanded: boolean;
+  cardBg: string;
+  borderColor: string;
+  textColor: string;
+  chevronColor: string;
+  onToggle: () => void;
+}) {
+  const iconName =
+    item.iconType === 'warning'
+      ? 'warning'
+      : item.iconType === 'bulb'
+        ? 'bulb-outline'
+        : 'create-outline';
+  const iconBg = iconBgByColorClass[item.colorClass];
+
+  return (
+    <View
+      className={uiPatterns.expandableCard}
+      style={[
+        {
+          backgroundColor: cardBg,
+          borderWidth: 1,
+          borderColor,
+        },
+        platformStyles.shadowCardSubtle,
+      ]}
+    >
+      <View className="flex-row items-center p-4">
+        <View className={`${uiPatterns.iconTile} mr-3`} style={{ backgroundColor: iconBg }}>
+          <Ionicons name={iconName as any} size={20} color="#1a1a1a" />
+        </View>
+        <View className="flex-1">
+          <Text className="text-[15px] font-semibold" style={{ color: textColor }}>
+            {item.title}
+          </Text>
+        </View>
+        <TouchableOpacity onPress={onToggle} activeOpacity={0.8} className="flex-row items-center">
+          <Text className="text-xs font-semibold mr-1.5" style={{ color: '#1D4ED8' }}>
+            {expanded ? 'Hide' : 'See more'}
+          </Text>
+          <Ionicons
+            name={expanded ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={chevronColor}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {expanded && (
+        <View className="px-4 pb-4">
+          <Text className="text-sm leading-[20px]" style={{ color: textColor }}>
+            {item.detail}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function parseJobs(raw: string | undefined): JobRecommendation[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function buildJobQuery(data: FeedbackData): string {
+  const strengths = Array.isArray(data.strengths) ? data.strengths : [];
+  const improvements = Array.isArray(data.improvements) ? data.improvements : [];
+  const base = [data.overall, strengths[0], improvements[0]]
+    .filter((part) => typeof part === 'string' && part.trim().length > 0)
+    .join(' ')
+    .trim();
+  if (!base) return 'professional roles';
+  return base.slice(0, 180);
+}
+
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string');
+}
 
 function getSuggestionText(data: FeedbackData): string[] {
   if (Array.isArray(data.improvements) && data.improvements.length > 0) {
@@ -93,29 +192,41 @@ async function openExternalUrl(url: string) {
 }
 
 export default function FeedbackScreen() {
-  const { feedback, resumeId, uri, name, type } = useLocalSearchParams<{
+  const { feedback, resumeId, jobs, uri, name, type } = useLocalSearchParams<{
     feedback?: string;
     resumeId?: string;
+    jobs?: string;
     uri?: string;
     name?: string;
     type?: string;
   }>();
-  const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(
-    feedback ?? null
+  const [loadedFeedback, setLoadedFeedback] = React.useState<string | null>(feedback ?? null);
+  const [jobRecommendations, setJobRecommendations] = React.useState<JobRecommendation[]>(
+    parseJobs(jobs),
   );
+  const [expandedActionId, setExpandedActionId] = React.useState<string | null>(null);
+  const jobsFallbackFetchedRef = React.useRef<string | null>(null);
+
+  useEffect(() => {
+    setLoadedFeedback(feedback ?? null);
+    setJobRecommendations(parseJobs(jobs));
+  }, [feedback, jobs, resumeId]);
 
   useEffect(() => {
     const loadFromFirestore = async () => {
       if (!resumeId) return;
       const user = auth.currentUser;
       if (!user) return;
-      const snap = await getDoc(
-        doc(db, 'users', user.uid, 'resumes', resumeId)
-      );
+      setLoadedFeedback(null);
+      setJobRecommendations([]);
+      const snap = await getDoc(doc(db, 'users', user.uid, 'resumes', resumeId));
       if (snap.exists()) {
         const saved = snap.data();
         if (saved.feedback) {
           setLoadedFeedback(saved.feedback);
+        }
+        if (Array.isArray(saved.jobRecommendations)) {
+          setJobRecommendations(saved.jobRecommendations as JobRecommendation[]);
         }
       }
     };
@@ -138,25 +249,50 @@ export default function FeedbackScreen() {
   const strengths = data.strengths ?? [];
   const weaknesses = data.weaknesses ?? [];
   const improvements = data.improvements ?? [];
+  const rewriteSuggestion = getRewriteSuggestion(data);
+  const hasError = !!data.error;
   const priorityActions = buildPriorityActions(weaknesses, improvements);
   const suggestionBullets = getSuggestionText(data);
-  const rewriteSuggestion = getRewriteSuggestion(data);
-  const jobRecommendations: any[] = [];
-  const hasError = !!data.error;
 
   const cardBg = colors.card;
   const surfaceBg = colors.surface ?? colors.background;
-  const editableSuggestions = React.useMemo(
-    () => buildEditableSuggestions(data),
-    [data]
-  );
+  const borderColor = colors.slate?.[100] ?? '#E2E8F0';
+  const editableSuggestions = React.useMemo(() => buildEditableSuggestions(data), [data]);
   const editableSuggestionCount = editableSuggestions.length;
   const editNowLabel =
     editableSuggestionCount === 1
       ? 'Edit now (1 suggestion)'
       : `Edit now (${editableSuggestionCount} suggestions)`;
-  const priorityListItems = React.useMemo(() => {
-    const baseItems: PriorityListItem[] = priorityActions.map((item) => ({
+  const latestEditableSession = getLatestEditableResumeSession();
+  const canEditNow = Boolean(
+    latestEditableSession?.uri &&
+      latestEditableSession?.name &&
+      latestEditableSession?.type &&
+      ((resumeId && latestEditableSession.resumeId === resumeId) ||
+        (!resumeId && uri && latestEditableSession.uri === uri)),
+  );
+
+  const suggestionEntries = React.useMemo(() => {
+    const entries: { id: string; title: string; text: string }[] = [];
+    if (rewriteSuggestion) {
+      entries.push({
+        id: 'rewrite',
+        title: 'Suggested rewrite',
+        text: rewriteSuggestion,
+      });
+    }
+    suggestionBullets.slice(0, 6).forEach((bullet, index) => {
+      entries.push({
+        id: `add-${index}`,
+        title: `Add this bullet ${index + 1}`,
+        text: bullet,
+      });
+    });
+    return entries;
+  }, [rewriteSuggestion, suggestionBullets]);
+
+  const mergedPriorityActions = React.useMemo(() => {
+    const baseActions: MergedPriorityItem[] = priorityActions.map((item) => ({
       id: item.id,
       title: item.title,
       detail: item.description,
@@ -164,36 +300,16 @@ export default function FeedbackScreen() {
       colorClass: item.colorClass,
     }));
 
-    const suggestionItems: PriorityListItem[] = [];
-    if (rewriteSuggestion) {
-      suggestionItems.push({
-        id: 'suggested-rewrite',
-        title: 'Suggested rewrite',
-        detail: rewriteSuggestion,
-        iconType: 'create',
-        colorClass: 'blue',
-      });
-    }
-    suggestionBullets.slice(0, 6).forEach((bullet, index) => {
-      suggestionItems.push({
-        id: `suggestion-${index}`,
-        title: `Suggestion ${index + 1}`,
-        detail: bullet,
-        iconType: 'bulb',
-        colorClass: 'blue',
-      });
-    });
+    const suggestionActions: MergedPriorityItem[] = suggestionEntries.map((entry, index) => ({
+      id: `suggestion-${entry.id}`,
+      title: entry.title,
+      detail: entry.text,
+      iconType: index % 2 === 0 ? 'bulb' : 'create',
+      colorClass: 'blue',
+    }));
 
-    return [...baseItems, ...suggestionItems];
-  }, [priorityActions, rewriteSuggestion, suggestionBullets]);
-  const latestEditableSession = getLatestEditableResumeSession();
-  const canEditNow = Boolean(
-    latestEditableSession?.uri &&
-      latestEditableSession?.name &&
-      latestEditableSession?.type &&
-      ((resumeId && latestEditableSession.resumeId === resumeId) ||
-        (!resumeId && uri && latestEditableSession.uri === uri))
-  );
+    return [...baseActions, ...suggestionActions];
+  }, [priorityActions, suggestionEntries]);
 
   const sendSuggestionsEmail = React.useCallback(() => {
     const recipient = auth.currentUser?.email ?? '';
@@ -247,6 +363,48 @@ export default function FeedbackScreen() {
     }
   }, [feedback]);
 
+  useEffect(() => {
+    const fetchJobsFallback = async () => {
+      if (!loadedFeedback) return;
+      if (jobsFallbackFetchedRef.current === loadedFeedback) return;
+      if (jobRecommendations.length > 0) {
+        jobsFallbackFetchedRef.current = loadedFeedback;
+        return;
+      }
+
+      let parsed: FeedbackData = {};
+      try {
+        parsed = JSON.parse(loadedFeedback);
+      } catch {
+        return;
+      }
+
+      try {
+        const response = await fetch(JOB_RECOMMENDATIONS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: buildJobQuery(parsed),
+            targetRoles: toStringArray(parsed.target_roles),
+            roleKeywords: toStringArray(parsed.role_keywords),
+            resultsPerPage: 8,
+          }),
+        });
+
+        jobsFallbackFetchedRef.current = loadedFeedback;
+        if (!response.ok) return;
+        const payload = await response.json().catch(() => ({}));
+        if (Array.isArray(payload?.recommendations)) {
+          setJobRecommendations(payload.recommendations as JobRecommendation[]);
+        }
+      } catch {
+        jobsFallbackFetchedRef.current = loadedFeedback;
+      }
+    };
+
+    void fetchJobsFallback();
+  }, [loadedFeedback, jobRecommendations.length]);
+
   return (
     <View className="flex-1" style={{ backgroundColor: surfaceBg }}>
       <ScrollView
@@ -268,6 +426,28 @@ export default function FeedbackScreen() {
           overall={overall}
           improvementsCount={(data.improvements ?? []).length}
         />
+
+        {mergedPriorityActions.length > 0 && (
+          <View className="mb-5">
+            <ThemedText type="subtitle" className="mb-3">
+              Priority actions
+            </ThemedText>
+            {mergedPriorityActions.map((item) => (
+              <ActionCard
+                key={item.id}
+                item={item}
+                expanded={expandedActionId === item.id}
+                cardBg={cardBg}
+                borderColor={borderColor}
+                textColor={colors.text}
+                chevronColor={colors.icon}
+                onToggle={() =>
+                  setExpandedActionId((current) => (current === item.id ? null : item.id))
+                }
+              />
+            ))}
+          </View>
+        )}
 
         {strengths.length > 0 && (
           <View
@@ -311,9 +491,7 @@ export default function FeedbackScreen() {
           >
             <Text
               className="font-semibold text-center"
-              style={{
-                color: colorScheme === 'dark' ? '#11181C' : '#fff',
-              }}
+              style={{ color: colorScheme === 'dark' ? '#11181C' : '#fff' }}
             >
               Email me these suggestions
             </Text>
@@ -328,13 +506,13 @@ export default function FeedbackScreen() {
 
         <View
           className={`${uiPatterns.surfaceCard} mb-4 border border-slate-100`}
-          style={[{ backgroundColor: cardBg, display: 'none' }, platformStyles.shadowCardSubtle]}
+          style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
         >
           <ThemedText type="subtitle" className="mb-1.5">
-            Priority actions & suggestions
+            Recommended jobs
           </ThemedText>
           <ThemedText className="text-sm mb-3" style={{ color: colors.icon }}>
-            Focus on these updates before your next application.
+            Matches related to this resume.
           </ThemedText>
           {jobRecommendations.length > 0 ? (
             jobRecommendations.slice(0, 10).map((job) => (
@@ -358,11 +536,7 @@ export default function FeedbackScreen() {
                     className="w-10 h-10 rounded-xl mr-3 items-center justify-center"
                     style={{ backgroundColor: colors.indigo[50] }}
                   >
-                    <Ionicons
-                      name="briefcase-outline"
-                      size={18}
-                      color={colors.indigo[600]}
-                    />
+                    <Ionicons name="briefcase-outline" size={18} color={colors.indigo[600]} />
                   </View>
                 )}
 
@@ -388,58 +562,23 @@ export default function FeedbackScreen() {
           )}
         </View>
 
-        <View
-          className={`${uiPatterns.surfaceCard} mb-4 border border-slate-100`}
-          style={[{ backgroundColor: cardBg }, platformStyles.shadowCardSubtle]}
-        >
-          <ThemedText type="subtitle" className="mb-1.5">
-            Priority actions & suggestions
-          </ThemedText>
-          <ThemedText className="text-sm mb-3" style={{ color: colors.icon }}>
-            Focus on these updates before your next application.
-          </ThemedText>
-          {priorityListItems.length > 0 ? (
-            priorityListItems.map((item) => {
-              const iconName =
-                item.iconType === 'warning'
-                  ? 'warning'
-                  : item.iconType === 'bulb'
-                    ? 'bulb-outline'
-                    : 'create-outline';
-              return (
-                <View
-                  key={item.id}
-                  className={`${uiPatterns.nestedSurface} mb-2`}
-                  style={{ backgroundColor: surfaceBg }}
-                >
-                  <View className="flex-row items-start">
-                    <View
-                      className="w-10 h-10 rounded-xl mr-3 items-center justify-center"
-                      style={{ backgroundColor: iconBgByColorClass[item.colorClass] }}
-                    >
-                      <Ionicons name={iconName as any} size={18} color="#1a1a1a" />
-                    </View>
-                    <View className="flex-1">
-                      <ThemedText type="defaultSemiBold" className="mb-1">
-                        {item.title}
-                      </ThemedText>
-                      <ThemedText className="text-sm" style={{ color: colors.icon }}>
-                        {item.detail}
-                      </ThemedText>
-                    </View>
-                  </View>
-                </View>
-              );
-            })
-          ) : (
-            <View className={uiPatterns.nestedSurface} style={{ backgroundColor: surfaceBg }}>
-              <ThemedText className="text-sm" style={{ color: colors.icon }}>
-                No priority actions yet for this resume.
-              </ThemedText>
-            </View>
-          )}
+        <View className="flex-row gap-3 mt-6">
+          <TouchableOpacity
+            className={`${uiPatterns.ctaButtonInline} min-w-[120px]`}
+            style={{ backgroundColor: colors.tint }}
+            onPress={() => router.push('/(tabs)/upload')}
+          >
+            <Text className="font-semibold" style={{ color: colorScheme === 'dark' ? '#11181C' : '#fff' }}>
+              Upload another
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className={`${uiPatterns.ctaButtonInline} min-w-[120px] bg-transparent border border-slate-500`}
+            onPress={() => router.push('/(tabs)')}
+          >
+            <ThemedText type="defaultSemiBold">Home</ThemedText>
+          </TouchableOpacity>
         </View>
-
       </ScrollView>
     </View>
   );

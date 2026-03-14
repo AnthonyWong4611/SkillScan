@@ -5,9 +5,10 @@ import { useTheme } from '@/contexts/ThemeProvider';
 import type { Resume } from '@/types/resume';
 import { getLatestEditableResumeSession } from '@/utils/latestEditableResume';
 import { fetchResumes } from '@/utils/resumeUtils';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 function getTimestampValue(value: unknown) {
@@ -73,28 +74,37 @@ export default function HistoryScreen() {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const user = auth.currentUser;
   const { colors } = useTheme();
   const slate = colors.slate ?? {};
   const latestEditableSession = getLatestEditableResumeSession();
 
+  const loadResumes = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    setLoading(true);
+
+    if (!currentUser) {
+      setResumes([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const items = await fetchResumes(currentUser.uid);
+      setResumes(items);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    const loadResumes = async () => {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const items = await fetchResumes(user.uid);
-        setResumes(items);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     void loadResumes();
-  }, [user]);
+  }, [loadResumes]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadResumes();
+    }, [loadResumes])
+  );
 
   const stats = useMemo(() => {
     const scored = resumes.filter((resume) => typeof resume.score === 'number');
