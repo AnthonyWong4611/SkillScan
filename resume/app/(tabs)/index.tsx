@@ -257,34 +257,6 @@ function ActivityDashboard({
         </TouchableOpacity>
       </View>
 
-      <View className="mb-6">
-        <Text className="text-lg font-bold mb-2" style={{ color: colors.text }}>
-          Next Steps
-        </Text>
-        <TouchableOpacity
-          className={`${uiPatterns.ctaButtonInline} flex-row gap-2`}
-          style={[{ backgroundColor: colors.tint as string }, platformStyles.shadowCardTint]}
-          onPress={() => router.push(canEditNow ? '/resume-editor' : feedbackParams)}
-          activeOpacity={0.88}
-        >
-          <Ionicons
-            name={canEditNow ? 'create-outline' : 'document-text-outline'}
-            size={18}
-            color="#fff"
-          />
-          <Text className="font-semibold text-white">
-            {canEditNow ? 'Edit Resume' : 'View Full Feedback'}
-          </Text>
-        </TouchableOpacity>
-
-        <SecondaryActionButton
-          title={canEditNow ? 'View Full Feedback' : 'Scan New Resume'}
-          icon={canEditNow ? 'reader-outline' : 'scan'}
-          onPress={() => router.push(canEditNow ? feedbackParams : '/(tabs)/upload')}
-          colors={colors}
-        />
-      </View>
-
       <Text className="text-lg font-bold mb-2" style={{ color: colors.text }}>
         Top Priority
       </Text>
@@ -308,6 +280,11 @@ function ActivityDashboard({
         </Text>
       )}
 
+        
+    <Text className="text-lg font-bold mb-2" style={{ color: colors.text }}>
+      Matched for you
+    </Text>
+
       <View
         className="rounded-[20px] p-5 mb-6"
         style={[
@@ -319,9 +296,6 @@ function ActivityDashboard({
           platformStyles.shadowCardSubtle,
         ]}
       >
-        <Text className="text-lg font-bold mb-1.5" style={{ color: colors.text }}>
-          Recommended jobs
-        </Text>
         <Text className="text-sm mb-3" style={{ color: colors.slate[500] }}>
           Matches related to this resume.
         </Text>

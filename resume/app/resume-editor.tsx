@@ -55,6 +55,12 @@ const inlineToneByColorClass = {
   blue: { bg: '#EEF2FF', border: '#A5B4FC' },
 } as const;
 
+const darkInlineToneByColorClass = {
+  red: { bg: '#3A1F24', border: '#B91C1C', text: '#FFE4E6' },
+  amber: { bg: '#3A3117', border: '#D97706', text: '#FEF3C7' },
+  blue: { bg: '#1F2940', border: '#4F46E5', text: '#E0E7FF' },
+} as const;
+
 function normalizeSuggestionText(text: string) {
   return text
     .replace(/^[•*\-\d.\s]+/, '')
@@ -119,11 +125,18 @@ function formatDateBits(
 function InlineSuggestion({
   item,
   textColor,
+  isDarkTheme,
 }: {
   item: EditableResumeSuggestion;
   textColor: string;
+  isDarkTheme: boolean;
 }) {
-  const tone = inlineToneByColorClass[item.colorClass];
+  const tone = isDarkTheme
+    ? darkInlineToneByColorClass[item.colorClass]
+    : inlineToneByColorClass[item.colorClass];
+  const suggestionTextColor = isDarkTheme
+    ? darkInlineToneByColorClass[item.colorClass].text
+    : textColor;
 
   return (
     <View
@@ -134,7 +147,10 @@ function InlineSuggestion({
         borderWidth: 1,
       }}
     >
-      <Text className="text-[11px] leading-5" style={{ color: textColor }}>
+      <Text
+        className="text-[11px] leading-5"
+        style={{ color: suggestionTextColor }}
+      >
         {item.text.startsWith('•') ? item.text : `• ${item.text}`}
       </Text>
     </View>
@@ -143,7 +159,7 @@ function InlineSuggestion({
 
 export default function ResumeEditorScreen() {
   const session = getLatestEditableResumeSession();
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(session?.suggestions.map((item) => item.id) ?? [])
@@ -153,6 +169,7 @@ export default function ResumeEditorScreen() {
   const [exportError, setExportError] = useState<string | null>(null);
 
   const slate = colors.slate ?? {};
+  const isDarkTheme = theme === 'dark';
   const previewHeight = Math.min(Math.max(screenHeight * 0.44, 300), 500);
   const previewWidth = Math.min(screenWidth - 48, 420);
   const fileName = session?.name?.toLowerCase() || '';
@@ -454,9 +471,9 @@ export default function ResumeEditorScreen() {
           className="rounded-[28px] overflow-hidden self-center"
           style={{
             width: previewWidth,
-            backgroundColor: slate[50] ?? colors.surface,
+            backgroundColor: isDarkTheme ? colors.card : slate[50] ?? colors.surface,
             borderWidth: 1,
-            borderColor: slate[100],
+            borderColor: isDarkTheme ? slate[400] ?? slate[100] : slate[100],
           }}
         >
           <View className="px-5 py-5">
@@ -467,7 +484,13 @@ export default function ResumeEditorScreen() {
               Parsed resume reconstruction
             </Text>
 
-            <View className="mb-3" style={{ borderBottomWidth: 1, borderBottomColor: slate[100] }} />
+            <View
+              className="mb-3"
+              style={{
+                borderBottomWidth: 1,
+                borderBottomColor: isDarkTheme ? slate[400] ?? slate[100] : slate[100],
+              }}
+            />
 
             {(parsedResume.summary || summarySuggestions.length > 0) && (
               <View className="mb-4">
@@ -484,6 +507,7 @@ export default function ResumeEditorScreen() {
                     key={item.id}
                     item={item}
                     textColor={colors.text}
+                    isDarkTheme={isDarkTheme}
                   />
                 ))}
               </View>
@@ -515,6 +539,7 @@ export default function ResumeEditorScreen() {
                           key={suggestion.id}
                           item={suggestion}
                           textColor={colors.text}
+                          isDarkTheme={isDarkTheme}
                         />
                       ))}
                   </View>
@@ -525,6 +550,7 @@ export default function ResumeEditorScreen() {
                       key={suggestion.id}
                       item={suggestion}
                       textColor={colors.text}
+                      isDarkTheme={isDarkTheme}
                     />
                   ))}
               </View>
@@ -551,6 +577,7 @@ export default function ResumeEditorScreen() {
                           key={suggestion.id}
                           item={suggestion}
                           textColor={colors.text}
+                          isDarkTheme={isDarkTheme}
                         />
                       ))}
                   </View>
@@ -561,6 +588,7 @@ export default function ResumeEditorScreen() {
                       key={suggestion.id}
                       item={suggestion}
                       textColor={colors.text}
+                      isDarkTheme={isDarkTheme}
                     />
                   ))}
               </View>
@@ -582,6 +610,7 @@ export default function ResumeEditorScreen() {
                     key={suggestion.id}
                     item={suggestion}
                     textColor={colors.text}
+                    isDarkTheme={isDarkTheme}
                   />
                 ))}
               </View>
@@ -609,6 +638,7 @@ export default function ResumeEditorScreen() {
                     key={suggestion.id}
                     item={suggestion}
                     textColor={colors.text}
+                    isDarkTheme={isDarkTheme}
                   />
                 ))}
               </View>
@@ -624,6 +654,7 @@ export default function ResumeEditorScreen() {
                     key={suggestion.id}
                     item={suggestion}
                     textColor={colors.text}
+                    isDarkTheme={isDarkTheme}
                   />
                 ))}
               </View>
