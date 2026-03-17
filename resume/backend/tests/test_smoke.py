@@ -17,10 +17,12 @@ def client():
 
 
 def test_health_check(client):
-    """GET / should return 200 and the health message."""
+    """GET / should return 200 and the backend index page."""
     response = client.get("/")
     assert response.status_code == 200
-    assert b"backend alive" in response.data
+    assert b"SkillScan Backend" in response.data
+    assert b"This backend is running. Available endpoints:" in response.data
+    assert b"/analyze" in response.data
 
 
 def test_analyze_no_file(client):

@@ -40,7 +40,7 @@ PORT=5050 uv run python server.py
 
 No need to activate a venv — `uv run` uses the project environment. Server runs at `http://0.0.0.0:5050` (default port 5050).
 
-- **GET /** — health check (`"backend alive"`)
+- **GET /** — backend index page with service status and endpoint list
 - **POST /analyze** — form field `file` (PDF or image); returns JSON with:
   - `score`, `ats_score`, `overall`
   - `strengths`, `weaknesses`, `improvements`, `rewrite_example`
