@@ -84,7 +84,74 @@ def _quota_error_response(err: Exception):
 
 @app.get("/")
 def health():
-    return "backend alive"
+    return """
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>SkillScan Backend</title>
+        <style>
+          body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.5;
+            margin: 2rem auto;
+            max-width: 900px;
+            padding: 0 1rem;
+            color: #1f2937;
+          }
+          h1, h2 {
+            margin-bottom: 0.5rem;
+          }
+          ul {
+            padding-left: 1.25rem;
+          }
+          li {
+            margin-bottom: 1rem;
+          }
+          code {
+            background: #f3f4f6;
+            border-radius: 4px;
+            padding: 0.15rem 0.35rem;
+          }
+          .method {
+            font-weight: 700;
+            color: #0f766e;
+          }
+        </style>
+      </head>
+      <body>
+        <h1>SkillScan Backend</h1>
+        <p>This backend is running. Available endpoints:</p>
+        <ul>
+          <li>
+            <span class="method">GET</span> <code>/</code><br>
+            Shows this endpoint index page.
+          </li>
+          <li>
+            <span class="method">POST</span> <code>/analyze</code><br>
+            Accepts a resume file in the <code>file</code> form field, analyzes it, and returns structured resume feedback plus a literacy score.
+          </li>
+          <li>
+            <span class="method">POST</span> <code>/resume/apply-fixes</code><br>
+            Applies AI-generated edits to resume content and returns the updated result.
+          </li>
+          <li>
+            <span class="method">GET</span> <code>/resume/generated/&lt;token&gt;.pdf</code><br>
+            Downloads a generated PDF for a previously rendered styled resume draft.
+          </li>
+          <li>
+            <span class="method">POST</span> <code>/resume/render-styled-draft</code><br>
+            Renders a styled resume draft and prepares a downloadable PDF version.
+          </li>
+          <li>
+            <span class="method">POST</span> <code>/jobs/recommendations</code><br>
+            Accepts resume- and search-related JSON input, queries job listings, and returns normalized recommendations.
+          </li>
+        </ul>
+      </body>
+    </html>
+    """
 
 
 @app.post("/analyze")
