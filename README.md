@@ -130,7 +130,6 @@ The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask
 <img width="383" height="753" alt="image" src="https://github.com/user-attachments/assets/59834e7b-b7a3-46d1-a92a-489e76c8fe59" />
 <img width="379" height="742" alt="image" src="https://github.com/user-attachments/assets/66a25447-7c23-4b24-bfd7-0e343cb9b04b" />
 <img width="373" height="763" alt="image" src="https://github.com/user-attachments/assets/e3ae7fc3-7fec-4595-8cb9-8c3e73f81a4c" />
-<img width="854" height="1912" alt="image" src="https://github.com/user-attachments/assets/3f9db8eb-542c-4b97-8e5c-3337b67da1fc" />
 <img width="397" height="815" alt="image" src="https://github.com/user-attachments/assets/ccfcf1ff-0dc8-4456-accc-48931df15b70" />
 
 
