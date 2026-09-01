@@ -124,6 +124,16 @@ The resume analysis API lives in **[\`resume/backend\`](resume/backend)** (Flask
 - Ayala Wang
 - Junjie Liu
 
+## Screenshots
+<img width="370" height="750" alt="image" src="https://github.com/user-attachments/assets/ca8f2512-8b84-4db1-9891-c8835c0859e0" />
+<img width="365" height="746" alt="image" src="https://github.com/user-attachments/assets/8f42b2a8-6417-40b5-9fb5-cadce6e99dc5" />
+<img width="383" height="753" alt="image" src="https://github.com/user-attachments/assets/59834e7b-b7a3-46d1-a92a-489e76c8fe59" />
+<img width="379" height="742" alt="image" src="https://github.com/user-attachments/assets/66a25447-7c23-4b24-bfd7-0e343cb9b04b" />
+<img width="373" height="763" alt="image" src="https://github.com/user-attachments/assets/e3ae7fc3-7fec-4595-8cb9-8c3e73f81a4c" />
+<img width="854" height="1912" alt="image" src="https://github.com/user-attachments/assets/3f9db8eb-542c-4b97-8e5c-3337b67da1fc" />
+<img width="397" height="815" alt="image" src="https://github.com/user-attachments/assets/ccfcf1ff-0dc8-4456-accc-48931df15b70" />
+
+
 ## Deployment
 - Instructions at https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/tag/v2.0.0
 - Apk to test on android: https://github.com/ucsb-cs184-w26/team09-SkillScan/releases/download/v2.0.0/skillscan_final.apk
